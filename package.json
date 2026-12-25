@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.js",
     "lint": "eslint .",
     "balans": "node tools/balans.mjs",
+    "prolaz": "npm run build && node tools/prolaz.cjs",
     "start": "npm run build && npx http-server dist -p 8080 -c-1"
   },
   "devDependencies": {

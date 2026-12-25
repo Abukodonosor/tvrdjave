@@ -29,4 +29,24 @@ prolaz kroz pravi pregledač (tastatura 1280x720, telefon 844x390 sa dodirom). M
 5. Kraći put do cilja: poglavlja po oblastima (62 tvrđave po 4 do 8 minuta je dugo bez međuciljeva).
 6. Veličina paketa: bitka učitava oko 3,5 MB skripte bez sažimanja, a modovi koji se ne koriste su i dalje unutra.
 
-Ovaj krug radi greške i stavke 1 do 3. Stavke 4 do 6 su sledeće.
+Greške i stavke 1 do 3 su urađene. Stavke 4 do 6 su sledeće.
+
+## Šta je urađeno
+
+1. **Balans** (`content/modes/bitka.js`, tabela `FOE`): posebna jačina za odbranu i napad po težini.
+2. **Napredak** (`svet/napredak.js`, kartica Riznica): četiri pojačanja sa po pet nivoa. Poraz donosi četvrtinu nagrade,
+   a odbrana tvrđave kojoj niko ne preti je vežba sa malom nagradom, da ne bi mogla da se ponavlja za dukate.
+3. **Različitost** (`svet/osobine.js`): pet osobina posade i pet opasnosti predela, uvek najavljenih na tlu. Osobina se u
+   editoru može promeniti.
+
+Mereno botom, 12 bitaka po polju (dve tvrđave, tri junaka, dva semena), pobede:
+
+| Težina | Odbrana bez pojačanja | Odbrana sa pojačanjima | Napad bez | Napad sa | Odbrana kad igrač stoji |
+|---|---|---|---|---|---|
+| 1 | 12 | 12 | 12 | 12 | 0 od 8 |
+| 2 | 12 | 12 | 12 | 12 | 0 od 8 |
+| 3 | 12 | 12 | 12 | 12 | 0 od 8 |
+| 4 | 10 | 12 | 7 | 11 | 0 od 8 |
+| 5 | 8 | 11 | 8 | 10 | 0 od 8 |
+
+„Sa pojačanjima" znači svako pojačanje na nivou težina minus jedan. Bot nije čovek: brojke treba proveriti igranjem.
