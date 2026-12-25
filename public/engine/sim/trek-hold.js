@@ -52,7 +52,7 @@ export function tickHold(s, T, ch, arena, dt, say) {
   // cela kapija drzi neprijatelje napolju; nasi izlaze i ulaze slobodno
   for (const g of T.posts) {
     if (g.dead) {
-      if (!g.fell) ((g.fell = true), say(s, 'breach', {}));
+      if (!g.fell) ((g.fell = true), say(s, 'breach', { x: g.x, z: g.z }));
       continue;
     }
     for (const e of s.enemies)

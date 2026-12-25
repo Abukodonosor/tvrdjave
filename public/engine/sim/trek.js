@@ -165,7 +165,8 @@ export function tickTrek(s, dt) {
   if (T.foes.every(e => e.dead)) {
     if (T.state === 'boss') return finish(s, T, ch);
     T.stage++;
-    if (arena.stages[T.stage - 1].gate) say(s, 'gate', {});
+    const g = arena.stages[T.stage - 1].gate;
+    if (g) say(s, 'gate', { x: g.x, z: g.z });
     step(s, T, ch, arena);
   } else if (s.heroes.every(h => h.dead)) {
     // tim je pao: pohod nastavlja od istog stupnja

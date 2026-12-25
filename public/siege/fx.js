@@ -1989,6 +1989,17 @@ export function createFx({ audio, content = null } = {}) {
       case 'boss':
         onBoss(ev);
         return;
+      case 'trek':
+        audio?.event?.(ev);
+        if (ev.kind === 'breach' || ev.kind === 'gate')
+          run(
+            [
+              { fx: 'shock', r: 6, w: 0.5, dur: 0.8, dust: true },
+              { fx: 'shake', amp: 0.6, dur: 0.6 },
+            ],
+            { ...ctxBase, x: ev.x, z: ev.z, tx: ev.x, tz: ev.z, at: 'point', color: '#ffb347' },
+          );
+        return;
       case 'spawn':
         if (ev.boss) {
           const ctx = { ...ctxBase, x: ev.x, z: ev.z, tx: ev.x, tz: ev.z, at: 'point', color: '#c060ff' };

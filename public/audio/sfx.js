@@ -24,6 +24,18 @@ export const EVENT_SFX = {
   // kontekstno dugme (docs/KOMBO.md): samo uspeh zvuci, pritisak bez udarca je tih
   guard: ev => (ev.ok ? (ev.mode === 'parry' ? 'parry' : 'dodge') : null),
   finisher: () => 'finisher',
+  // bitka za tvrdjavu: rog za talas, lom za kapiju, pad izvora
+  trek: ev => TREK_SFX[ev.kind] ?? null,
+};
+const TREK_SFX = {
+  act: 'wave',
+  wave: 'wave',
+  gate: 'cleared',
+  army: 'chime',
+  breach: 'slam',
+  lost: 'lost',
+  wipe: 'lost',
+  nature: 'thunder',
 };
 
 export function sfxForEvent(ev) {

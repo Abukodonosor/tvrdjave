@@ -62,13 +62,24 @@ function connect(room) {
 
 window.__ui = ui; // za proveru (tools/phone-b-check.cjs)
 
+const outer = () => {
+  try {
+    return top.document;
+  } catch {
+    return document; // igra je ugradjena u tudju stranicu
+  }
+};
+// domacin je pokriven ovim ekranom i nikad ne vidi dodir, a zvuk sme da krene samo iz dodira
+addEventListener('pointerup', () => parent !== window && parent.__siege?.unlock());
+
 // prvi dodir: ceo ekran i (gde moze) landscape, jer se u igri drzi sa dva palca
 addEventListener(
   'pointerdown',
   () =>
     !desk &&
-    document.documentElement
-      .requestFullscreen?.()
+    // cela igra ide na ceo ekran, ne samo kontroler: inace nestanu „Mapa" i ekran sa rezultatom
+    outer()
+      .documentElement.requestFullscreen?.()
       .then(() => screen.orientation?.lock?.('landscape'))
       .catch(() => {}),
   { once: true },

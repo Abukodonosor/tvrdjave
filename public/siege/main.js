@@ -967,6 +967,7 @@ window.__siege = {
     return roomCfg.pin;
   },
   start: startGame,
+  unlock: () => audio.unlock(),
   autoPlay: () => startGame({ autoPlay: true }),
   watch: watchAction,
   lobbyAction,

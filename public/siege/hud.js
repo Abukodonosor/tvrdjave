@@ -312,11 +312,8 @@ export function createHud(opts) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? '')) return; // nadimak i PIN se kucaju
     if (mode === 'lobby') {
       if (e.code === 'KeyL') nextLang();
-      if (e.code === 'KeyG')
-        setLevel(((level - 1 + (e.shiftKey ? -1 : 1) + progress.top(gameMode)) % progress.top(gameMode)) + 1);
       if (e.code === 'KeyF') toggleFx();
       if (e.code === 'KeyV') toggleModels();
-      if (e.code === 'KeyY') cycleMode();
       return;
     }
     // 7/8/9: prvo zelja (kratko traje), pa poboljsanje nivoa
@@ -521,10 +518,10 @@ export function createHud(opts) {
             people.map(p => (p.id === hostId ? HOST_NAME : p.name)),
           )
         : null;
-    setText($('end-level'), opened ? tx('levelOpened', { name: levelName(opened) }) : '');
+    setText($('end-level'), opened && !s.mode.fortDiff ? tx('levelOpened', { name: levelName(opened) }) : '');
     setText(
       $('end-stats'),
-      `${tx('difficulty')} ${levelName(s.difficulty)} · ${tx('time')} ${clock(realSec(s.t))} · ${compact(s.kills ?? 0)} ${tx('kills')} · ${tx('wave')} ${s.dir?.wave ?? 0}`,
+      `${s.mode.fortDiff ? `${tx('difficulty')} ${s.mode.fortDiff}/5` : `${tx('difficulty')} ${levelName(s.difficulty)}`} · ${tx('time')} ${clock(realSec(s.t))} · ${compact(s.kills ?? 0)} ${tx('kills')} · ${tx('wave')} ${s.dir?.wave ?? 0}`,
     );
     const head = ['', tx('statLevel'), tx('statKills'), tx('statDamage'), tx('statGold')];
     const rows = list.map(p => {
@@ -802,6 +799,8 @@ export function createHud(opts) {
           of: hold ? (actOf(trek, chap).waves?.length ?? 0) : 0,
           a: trek.act + 1,
           as: chap.acts?.length ?? 1,
+          g: hold ? trek.posts.filter(p => !p.dead).length : 0,
+          gs: hold ? trek.posts.length : 0,
           hp: hold ? Math.ceil((100 * Math.max(0, trek.core.hp)) / trek.core.maxHp) : 0,
         });
       stage = `${name} · ${goal}`;
@@ -814,9 +813,13 @@ export function createHud(opts) {
       const w = s.well,
         ph = phaseOf(s),
         E = s.dir?.event;
-      setStyle($('h-well'), 'width', `${pct(w.hp, w.maxHp)}%`);
-      setText($('h-well-hp'), `${compact(Math.ceil(Math.max(0, w.hp)))} / ${compact(Math.ceil(w.maxHp))}`);
-      setClass($('h-wellbox'), 'low', w.hp / w.maxHp < 0.3);
+      // u odbrani se cuva izvor tvrdjave: on ide na veliku traku umesto bunara u logoru
+      const T = s.dir?.trek,
+        keep = T?.ph.hold && T.state !== 'camp' ? T.core : w;
+      setText($('h-wellbox').querySelector('.lbl'), tx(keep === w ? 'well' : 'spring'));
+      setStyle($('h-well'), 'width', `${pct(keep.hp, keep.maxHp)}%`);
+      setText($('h-well-hp'), `${compact(Math.ceil(Math.max(0, keep.hp)))} / ${compact(Math.ceil(keep.maxHp))}`);
+      setClass($('h-wellbox'), 'low', keep.hp / keep.maxHp < 0.3);
       setText($('h-phase'), ph?.text ? tx(ph.text) : stage || tx('obj.siege'));
       setText(
         $('h-obj'),
@@ -826,7 +829,7 @@ export function createHud(opts) {
       );
       if (trek) (setText($('h-phase'), trek.name), setText($('h-obj'), trek.goal));
       setClass($('h-obj'), 'event', !!E);
-      setText($('h-level'), s.difficulty);
+      setText($('h-level'), s.mode.fortDiff ?? s.difficulty);
       setText($('h-time'), clock(realSec(s.t)));
       setText($('h-kills'), compact(s.kills ?? 0));
       setText($('h-wave'), s.td ? s.td.wave : (s.dir?.wave ?? 0));
