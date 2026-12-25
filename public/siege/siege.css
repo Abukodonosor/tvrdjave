@@ -758,6 +758,15 @@ kbd {
   white-space: nowrap;
   pointer-events: none;
 }
+.banner.long {
+  width: max-content;
+  max-width: min(44rem, 72vw);
+  font-size: 1.15rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  white-space: normal;
+  text-align: center;
+}
 .banner::after {
   inset: -0.5rem 0.4rem;
 }

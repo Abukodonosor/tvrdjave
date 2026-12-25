@@ -2,13 +2,15 @@
 // (game.html) koji trazi podatke porukom. Napredak i izmene se cuvaju u ovom browseru.
 import { FORTS, START, GOSPODARI, VOJSKE, lordsOf } from './tvrdjave.js';
 import { AW, AH, ENTRY, PREDELI, baseLayout, layoutOf, makeMap } from './bojiste.js';
+import { OSOBINE, traitOf, hazardOf } from './osobine.js';
+import { POJACANJA, MAX, cost, cleanUp, cleanGold, reward, buy } from './napredak.js';
 import { validateMap } from '../engine/world/validate.js';
 import { createNav } from '../engine/world/nav.js';
 
 const $ = id => document.getElementById(id),
   KEY = 'tvrdjave.v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-const fresh = () => ({ forts: clone(FORTS), own: [...START], threat: null, log: '' });
+const fresh = () => ({ forts: clone(FORTS), own: [...START], threat: null, log: '', gold: 0, up: cleanUp(null) });
 
 function clean(d) {
   if (!d || !Array.isArray(d.forts)) return null;
@@ -32,7 +34,7 @@ function clean(d) {
   if (!forts.length) return null;
   const ids = new Set(forts.map(f => f.id));
   const own = (Array.isArray(d.own) ? d.own : []).filter(i => ids.has(i));
-  return { forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || '') };
+  return { forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || ''), gold: cleanGold(d.gold), up: cleanUp(d.up) };
 }
 let S;
 try {
@@ -97,6 +99,35 @@ let sel = S.own[0],
   zoom = 1,
   drag = null;
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+function drawTreasury() {
+  $('sheet').innerHTML =
+    `<h2>Riznica</h2><p>Dukate donose osvajanje i odbrana ugroženih tvrđava. Pojačanja su trajna i važe u svakoj bitki.</p>` +
+    `<p class="gold">${S.gold} dukata</p><ul class="ups">` +
+    Object.entries(POJACANJA)
+      .map(([id, p]) => {
+        const n = S.up[id],
+          top = n >= MAX;
+        return (
+          `<li><div><b>${p.name}</b> <span class="meta">nivo ${n} od ${MAX}</span><p>${n ? p.text(n) : 'Još nema pojačanja.'}</p>` +
+          (top ? '' : `<p class="meta">Sledeći nivo: ${p.text(n + 1)}</p>`) +
+          `</div><button data-up="${id}"${top || S.gold < cost(n) ? ' disabled' : ''}>${top ? 'Najviši nivo' : `Kupi za ${cost(n)}`}</button></li>`
+        );
+      })
+      .join('') +
+    `</ul>`;
+  $('sheet').querySelectorAll('[data-up]').forEach(b => {
+    b.onclick = () => {
+      const id = b.dataset.up,
+        r = buy(S, id);
+      if (!r) return;
+      Object.assign(S, r);
+      save();
+      drawSheet();
+      const again = $('sheet').querySelector(`[data-up="${id}"]`);
+      (again.disabled ? $('sheet').querySelector('[data-up]:enabled') : again)?.focus();
+    };
+  });
+}
 const tower = 'M-7 7V-6h3v3h2.5v-3h3v3H4v-3h3V7z';
 
 function drawMap() {
@@ -133,8 +164,9 @@ function drawSheet() {
     own = mine(f.id),
     can = own || reachable(f.id),
     kind = own ? 'odbrana' : 'napad';
-  $('count').textContent = `${S.own.length} od ${S.forts.length} tvrđava je vaše`;
+  $('count').textContent = `Osvojeno ${S.own.length} od ${S.forts.length} · ${S.gold} dukata`;
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+  if (tab === 'riznica') return drawTreasury();
   if (tab === 'igra') {
     const state = S.threat === f.id ? 'Pod napadom! Odbranite je pre sledeće bitke.' : own ? 'Vaša tvrđava' : can ? 'Neprijateljska, na dohvat vojske' : 'Neprijateljska, još je daleko';
     $('sheet').innerHTML =
@@ -143,11 +175,12 @@ function drawSheet() {
       `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
       `<p class="meta">${f.predanje ? 'Po narodnom predanju' : 'Priča izmišljena za igru'}</p>` +
       `<dl><div><dt>Težina</dt><dd>${f.diff} od 5</dd></div><div><dt>Napada</dt><dd>${lordsOf(f).length}</dd></div><div><dt>Vojska</dt><dd>${VOJSKE[f.pool]}</dd></div></dl>` +
+      `<h3>Šta vas čeka</h3><p><b>${OSOBINE[traitOf(f)].name}.</b> ${OSOBINE[traitOf(f)][kind]}</p>` +
+      `<p><b>${hazardOf(f).name}.</b> ${hazardOf(f).text}</p>` +
       `<h3>Bosovi</h3><ol>${lordsOf(f).map(l => `<li>${esc(GOSPODARI[l])}</li>`).join('')}</ol>` +
       `<div class="row"><button class="big ${own ? 'def' : 'att'}" id="go">${can ? (own ? 'Brani' : 'Napadni') : 'Probaj bitku'}</button>` +
       (S.threat && S.threat !== f.id ? `<button id="to-threat">Idi na ugroženu</button>` : '') +
-      `</div>` +
-      (can ? '' : '<p class="meta">Probna bitka ne menja mapu.</p>');
+      `</div><p class="meta">${can ? `Pobeda donosi ${reward({ diff: f.diff, kind, won: true, threat: S.threat === f.id })} dukata.${own && S.threat !== f.id ? ' Ovoj tvrđavi niko ne preti, pa je nagrada mala.' : ''}` : 'Probna bitka ne menja mapu i ne donosi dukate.'}</p>`;
     $('go').onclick = () => play(f, kind, !can);
     if ($('to-threat')) $('to-threat').onclick = () => pick(S.threat);
     return;
@@ -162,11 +195,12 @@ function drawSheet() {
     `<label>Težina<select id="e-diff">${[1, 2, 3, 4, 5].map(n => `<option${n === f.diff ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
     `<label>Predeo<select id="e-land">${opt(PREDELI, f.land)}</select></label>` +
     [0, 1, 2].map(i => `<label>${['Prvi bos', 'Drugi bos', 'Treći bos'][i]}<select id="e-lord${i}">${opt(i ? { '': 'Nema', ...GOSPODARI } : GOSPODARI, lordsOf(f)[i] ?? '')}</select></label>`).join('') +
-    `<label>Vojska<select id="e-pool">${opt(VOJSKE, f.pool)}</select></label></div>` +
+    `<label>Vojska<select id="e-pool">${opt(VOJSKE, f.pool)}</select></label>` +
+    `<label>Osobina<select id="e-trait">${opt(OSOBINE, traitOf(f))}</select></label></div>` +
     `<div class="row"><button class="big def" id="e-grid">Crtaj na mreži</button><button id="e-new">Nova tvrđava</button><button id="e-del">Obriši</button></div>` +
     `<div class="row"><button id="e-copy">Kopiraj mapu</button><button id="e-paste">Učitaj mapu</button><button id="e-reset">Počni ispočetka</button></div>` +
     `<div id="e-extra"></div>`;
-  for (const k of ['name', 'place', 'story', 'diff', 'land', 'pool'])
+  for (const k of ['name', 'place', 'story', 'diff', 'land', 'pool', 'trait'])
     $(`e-${k}`).onchange = e => {
       f[k] = k === 'diff' ? +e.target.value : e.target.value;
       if (k === 'story') f.predanje = false;
@@ -306,6 +340,7 @@ $('tabs').onclick = e => {
   tab = e.target.dataset.tab;
   document.body.dataset.tab = tab;
   draw();
+  $('sheet').scrollTop = 0;
 };
 
 // --- bitka
@@ -325,7 +360,7 @@ function play(f, kind, practice, back) {
   if (battle) return;
   const bad = layoutError(f);
   if (bad) return say(bad);
-  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, practice: !!practice, owned: S.own.length } };
+  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, practice: !!practice, owned: S.own.length, up: S.up } };
   const fr = document.createElement('iframe');
   fr.id = 'battle';
   fr.allow = 'fullscreen; autoplay';
@@ -355,7 +390,8 @@ addEventListener('message', e => {
 });
 // posle bitke: osvajanje ili gubitak; ugrozena tvrdjava koju nismo branili pada
 function result(f, kind, won) {
-  const log = [];
+  const log = [],
+    gain = reward({ diff: f.diff, kind, won, threat: S.threat === f.id });
   if (kind === 'odbrana') {
     if (won) log.push(`Tvrđava ${f.name} je odbranjena.`);
     else if (S.own.length > 1) ((S.own = S.own.filter(i => i !== f.id)), log.push(`Tvrđava ${f.name} je pala.`));
@@ -374,6 +410,8 @@ function result(f, kind, won) {
       log.push(`Neprijatelj kreće na tvrđavu ${fort(S.threat).name}!`);
     }
   }
+  S.gold = cleanGold(S.gold + gain);
+  if (gain) log.push(`Dobili ste ${gain} dukata.`);
   if (S.own.length === S.forts.length) log.push('Sve tvrđave su vaše. Pobedili ste!');
   S.log = log.join(' ');
   save();

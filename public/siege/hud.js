@@ -325,6 +325,7 @@ export function createHud(opts) {
     bannerText = text;
     const b = $('banner');
     setText(b, text);
+    setClass(b, 'long', text.length > 40); // recenica ide manjim slovima u vise redova
     b.dataset.kind = kind;
     b.hidden = false;
     replay(b, 'pop');
@@ -521,7 +522,7 @@ export function createHud(opts) {
     setText($('end-level'), opened && !s.mode.fortDiff ? tx('levelOpened', { name: levelName(opened) }) : '');
     setText(
       $('end-stats'),
-      `${s.mode.fortDiff ? `${tx('difficulty')} ${s.mode.fortDiff}/5` : `${tx('difficulty')} ${levelName(s.difficulty)}`} · ${tx('time')} ${clock(realSec(s.t))} · ${compact(s.kills ?? 0)} ${tx('kills')} · ${tx('wave')} ${s.dir?.wave ?? 0}`,
+      `${s.mode.fortDiff ? `${tx('difficulty')} ${s.mode.fortDiff}/5` : `${tx('difficulty')} ${levelName(s.difficulty)}`} · ${tx('time')} ${clock(realSec(s.t))} · ${compact(s.kills ?? 0)} ${tx('kills')}${s.mode.fortDiff ? '' : ` · ${tx('wave')} ${s.dir?.wave ?? 0}`}`,
     );
     const head = ['', tx('statLevel'), tx('statKills'), tx('statDamage'), tx('statGold')];
     const rows = list.map(p => {
@@ -726,6 +727,8 @@ export function createHud(opts) {
       // pohod: prica poglavlja, srusena kapija, jaca vojska, pobeda
       if (ev.e === 'trek') {
         if (ev.kind === 'story') banner(`${ev.name}. ${ev.text}`, ms, 8, 'phase');
+        if (ev.kind === 'trait') banner(`${ev.name}. ${ev.text}`, ms, 7, 'phase'); // pricu je igrac procitao na mapi
+        if (ev.kind === 'nature') banner(`${ev.name}. ${ev.text}`, ms, 2.6, 'danger');
         if (ev.kind === 'done') banner(ev.text, ms, 7, 'good');
         if (ev.kind === 'act') banner(`${tx('trek.act', { n: ev.n, of: ev.of })} ${ev.name}. ${ev.text}`, ms, 7, 'phase');
         if (ev.kind === 'gate') banner(tx('trek.gate'), ms, 2.5, 'good');
@@ -832,6 +835,7 @@ export function createHud(opts) {
       setText($('h-level'), s.mode.fortDiff ?? s.difficulty);
       setText($('h-time'), clock(realSec(s.t)));
       setText($('h-kills'), compact(s.kills ?? 0));
+      setHidden($('h-wave').parentElement, !!s.mode.fortDiff); // talas pise uz cilj bitke
       setText($('h-wave'), s.td ? s.td.wave : (s.dir?.wave ?? 0));
       // TD: talas i odbrojavanje gradnje (i telefonima kao `stage`)
       const td = s.td;
