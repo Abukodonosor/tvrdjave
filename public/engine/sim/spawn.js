@@ -52,7 +52,7 @@ export function spawnEnemy(s, kind, x, z, opts = {}) {
     maxHp: hp,
     dmg: d.dmg * (sc.dmg || 1) * (m.dmg || 1),
     armor: d.armor || 0,
-    speed: d.speed * (m.speed || 1),
+    speed: d.speed * (sc.speed || 1) * (m.speed || 1),
     range: d.range,
     atkCd: d.atkCd,
     gold: (d.gold || 0) * (sc.gold || 1) * (m.gold || 1),

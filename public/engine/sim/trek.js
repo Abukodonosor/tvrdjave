@@ -4,12 +4,15 @@
 // brojke, imena i price su podaci faze.
 //   phase: { kind: 'trek', first, pause, growth, gate: jedinica, army?: { every, cap, tiers: [{ kills, name, unit }] },
 //            chapters: [{ id, arena, name, story, power, stages: [[[jedinica, broj], ...]], boss, win, reward: { gold, xp } }] }
+//            foe?: { hp, dmg, speed } mnozioci obicne vojske, gateHp?: mnozilac kapije koju rusimo,
+//            nature?: { id, name, cue, every, dmg, lines?, effects } opasnost predela, trait?: { name, text }
 //   arena: stages: [{ gate?: { x, z }, spots: [{ x, z }] }]; dok kapija stoji, nasi ne prolaze severno od nje
 import { emit } from './units.js';
 import { spawnEnemy, spawnSummon } from './spawn.js';
 import { giveGold, giveXp } from './heroes.js';
 import { enterHold, tickHold } from './trek-hold.js';
 import { bossScale, waveScale, teleport, returnMain } from './director.js';
+import { runEffects } from './effects.js';
 
 const GATE_GAP = 1.3; // koliko juzno od ose kapije staje junak
 const say = (s, kind, o) => emit(s, { e: 'trek', kind, ...o });
@@ -28,6 +31,7 @@ export function initTrek(s, ph) {
     tries: 0,
     act: 0,
     guard: null,
+    natureT: ph.nature?.every ?? 0,
   };
 }
 
@@ -53,14 +57,42 @@ function tickArmy(s, T, dt) {
   }
 }
 
+// Jacina obicne vojske: rast po talasu puta tezina i osobina tvrdjave (ph.foe)
+export function foeScale(s, ph) {
+  const w = waveScale(s),
+    f = ph.foe;
+  return f ? { ...w, hp: w.hp * f.hp, dmg: w.dmg * f.dmg, speed: f.speed } : w;
+}
+
+// Opasnost predela: povremeno gadja mesto na kom stoji nasumican junak, uvek uz upozorenje na tlu.
+function tickNature(s, T, dt) {
+  const N = T.ph.nature;
+  if (!N || T.state === 'camp' || (T.natureT -= dt) > 0) return;
+  T.natureT = N.every;
+  const list = s.heroes.filter(h => !h.dead && h.area === s.area);
+  if (!list.length) return;
+  const h = list[Math.floor(s.rng.next() * list.length)];
+  for (const deg of N.lines ?? [0]) {
+    const a = h.face + (deg * Math.PI) / 180,
+      dir = { x: Math.cos(a), z: Math.sin(a) },
+      back = N.lines ? 0.5 * (N.effects[0].length ?? 0) : 0,
+      at = { x: h.x - dir.x * back, z: h.z - dir.z * back };
+    // nije jedinica na mapi; `boss` joj daje pravilo da prvi smrtonosni udarac junak prezivi
+    const caster = { type: 'nature', kind: N.id, id: 0, side: 1, boss: true, immune: true, dmg: N.dmg, statuses: [], buffs: [], r: 0, ...at };
+    const ctx = { caster, side: 1, level: 1, power: N.dmg, mult: 1, rmult: 1, tags: [], ability: N.id, origin: at, point: at, dir, target: null, area: s.area };
+    runEffects(s, ctx, N.effects);
+  }
+  say(s, 'nature', { name: N.name, text: N.cue, x: h.x, z: h.z });
+}
+
 function spawnStage(s, T, ch, arena) {
   const st = arena.stages[T.stage],
-    scale = waveScale(s),
+    scale = foeScale(s, T.ph),
     opts = { area: arena.id, scale, aggroR: 11 };
   T.foes = [];
   T.gate = null;
   if (st.gate) {
-    T.gate = spawnEnemy(s, T.ph.gate, st.gate.x, st.gate.z, { area: arena.id, scale });
+    T.gate = spawnEnemy(s, T.ph.gate, st.gate.x, st.gate.z, { area: arena.id, scale: { ...waveScale(s), hp: waveScale(s).hp * (T.ph.gateHp ?? 1) } });
     T.gate.face = Math.PI / 2; // licem ka jugu, odakle dolazi tim
     T.foes.push(T.gate);
   }
@@ -101,6 +133,7 @@ function enter(s, T, ch) {
   else teleport(s, arena);
   for (const h of s.heroes) if (h.dead) h.respawnT = Math.min(h.respawnT, 0.5);
   say(s, 'story', { n: T.idx + 1, of: T.ph.chapters.length, name: ch.name, text: ch.story });
+  if (T.ph.trait) say(s, 'trait', T.ph.trait);
   T.armyT = 0;
   if (!T.ph.hold) step(s, T, ch, arena);
 }
@@ -133,6 +166,7 @@ export function tickTrek(s, dt) {
     if ((T.t -= dt) <= 0) enter(s, T, ch);
     return false;
   }
+  tickNature(s, T, dt);
   const arena = s.areaDef;
   // pratilac prizvan iza zidina ne sme da ostane nedostupan (oklop bosa bi trajao zauvek)
   if (s.tick % 30 === 0) {

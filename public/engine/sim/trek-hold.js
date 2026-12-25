@@ -5,8 +5,8 @@
 //   chapter.acts: [{ name, text, waves: [[[jedinica, broj], ...], ...], boss, k, gold }]: vise napada zaredom, svaki sa bosom
 //   chapter.waves: mesta kapija su arena.stages[].gate, izvor je na arena.bossSpawn
 import { spawnEnemy, spawnSummon } from './spawn.js';
-import { waveScale, teleport } from './director.js';
-import { lordScale } from './trek.js';
+import { teleport } from './director.js';
+import { lordScale, foeScale } from './trek.js';
 import { giveGold } from './heroes.js';
 
 const LINE = 1.3;
@@ -91,7 +91,7 @@ export function tickHold(s, T, ch, arena, dt, say) {
     T.foes = T.foes.filter(e => !e.dead);
     let i = 0;
     for (const [kind, n] of A.waves[T.stage])
-      for (let k = 0; k < Math.round(n * team * (s.mods.count || 1)); k++) march(s, T, kind, i++, arena, waveScale(s));
+      for (let k = 0; k < Math.round(n * team * (s.mods.count || 1)); k++) march(s, T, kind, i++, arena, foeScale(s, T.ph));
     for (const p of [T.core, ...T.posts])
       if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (T.ph.hold.repair ?? 0.1));
     T.stage++;
