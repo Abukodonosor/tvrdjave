@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tvrđave</title>
+<meta name="claude:search" content="Strateška i akciona igra Tvrđave: mapa Srbije sa 62 tvrđave koje osvajaš i braniš u 3D bitkama sa junacima, vojskom i protivnicima iz predanja. Ima editor mape i editor tvrđave na mreži. Slično igrama Footman Frenzy, Blood Tournament i tower defense. Tamnozelena podloga, zlatna mapa, plave i crvene tvrđave.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12302b;--deep:#0b211d;--land:#d8ac4b;--ink:#f6eedb;--soft:#b9c9bd;--own:#1f5fc4;--foe:#b3202c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:0;border-radius:6px;background:#28504a;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="igra">
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;padding:12px 16px}
+h1{font-size:40px}
+#count{margin:0;color:var(--soft);order:3;flex:1 0 100%}
+#tabs{display:flex;gap:6px;margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#mapwrap{position:relative;background:var(--deep)}
+#mapbox{overflow:auto;height:min(62vh,150vw)}
+#map{display:block;margin:auto;touch-action:manipulation}
+[data-tab=editor] #map{touch-action:none}
+.land{fill:var(--land);stroke:#7a5519;stroke-width:2;stroke-linejoin:round}
+.river{fill:none;stroke:#2b8fb0;stroke-linecap:round;stroke-linejoin:round}
+.line{fill:none;stroke:#7a5519;stroke-width:1.2;stroke-dasharray:4 4}
+.road{stroke:#6b4a17;stroke-width:1;stroke-dasharray:2 3;fill:none}.road.on{stroke:var(--own);stroke-width:2.5;stroke-dasharray:none}
+.grid{stroke:#0b211d;stroke-width:.4;opacity:.7}
+.fort circle{fill:#7c6034;stroke:#f6eedb;stroke-width:1.2}.fort path{fill:#f6eedb}
+.fort.near circle{fill:var(--foe)}.fort.own circle{fill:var(--own)}
+.fort.sel circle{stroke:#fff;stroke-width:3}
+.fort.threat circle{animation:p 1s infinite alternate}@keyframes p{to{stroke:#ff4a3a;stroke-width:7}}
+.tag{font:700 15px "Alegreya Sans",sans-serif;fill:#1c1206;stroke:#f6eedb;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
+#zoom{position:absolute;right:12px;bottom:12px;background:var(--deep)}
+#sheet{padding:18px 16px 32px}
+#sheet h2{font-size:36px}#sheet p{margin:8px 0;max-width:60ch}.meta{color:var(--soft)}.log{font-weight:700;color:#ffd98a}
+h3{margin:14px 0 2px;font-size:17px;color:var(--soft);font-weight:400}ol{margin:0;padding-left:1.3em;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}dl div{display:contents}
+dl div{display:block}dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.big{font-size:20px;font-weight:700;padding:10px 28px}.def{background:var(--own)}.att{background:var(--foe)}
+label{display:block;margin:8px 0;color:var(--soft)}
+input,select,textarea{display:block;width:100%;min-height:44px;margin-top:3px;padding:8px 10px;border:1px solid #4b756d;border-radius:6px;background:var(--deep);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:9;width:max-content;max-width:90vw;padding:12px 18px;border-radius:6px;background:var(--ink);color:var(--deep);font-weight:700}
+#battle{position:fixed;inset:0;z-index:8;width:100%;height:100%;border:0;background:#000}
+@media(min-width:820px){#count{order:0;flex:1}main{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}#mapbox{height:calc(100vh - 80px)}#map{max-width:none}#sheet{padding:24px 28px;max-height:calc(100vh - 80px);overflow:auto}}
+</style>
+<header>
+<h1>Tvrđave</h1>
+<p id="count"></p>
+<div id="tabs"><button data-tab="igra" aria-pressed="true">Igra</button><button data-tab="editor" aria-pressed="false">Editor</button></div>
+</header>
+<main>
+<div id="mapwrap"><div id="mapbox"><svg id="map" viewBox="0 0 320 450" role="img" aria-label="Mapa tvrđava"></svg></div><button id="zoom">Uvećaj</button></div>
+<section id="sheet" aria-live="polite"><p>Učitavanje mape…</p></section>
+</main>
+<style>
+#gridview{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:12px}
+#gridview .in{max-width:1100px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#gridview h2{font-size:32px}
+#cells{display:block;width:100%;max-width:560px;margin:auto;touch-action:none;cursor:crosshair}
+#tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+#tools button{display:flex;align-items:center;gap:7px;padding:6px 8px;font-size:15px}
+#tools i{flex:none;width:18px;height:18px;border-radius:3px;border:1px solid #0b211d}
+#gridview .row{margin:0}
+@media(min-width:820px){#gridview .in{grid-template-columns:minmax(0,560px) minmax(0,1fr)}#gridview .side{order:2}}
+</style>
+<div id="gridview" hidden><div class="in">
+<div class="side"><h2 id="grid-title"></h2>
+<p class="meta">Neprijatelj dolazi sa dna. Dodir na kapiju je uklanja.</p>
+<div id="tools"></div>
+<div class="row" style="margin-top:10px"><button id="g-brush"></button><button id="g-mirror" aria-pressed="false">Ogledalo</button><button id="g-undo">Vrati</button><button id="g-base">Nova osnova</button></div></div>
+<canvas id="cells" aria-label="Mreža tvrđave"></canvas>
+<div class="row side"><button id="g-save" class="big def">Sačuvaj</button><button id="g-def">Probaj odbranu</button><button id="g-att">Probaj napad</button><button id="g-close">Zatvori</button></div>
+</div></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="svet.js"></script>
+</body>
+</html>

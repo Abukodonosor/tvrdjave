@@ -1,0 +1,21 @@
+// Kapija tvrdjave u pohodu: stoji i ne napada; dok je ziva, tim ne prolazi (sim/trek.js).
+export default {
+  id: 'kapija-grada',
+  name: 'Kapija tvrđave',
+  model: 'kapija',
+  boss: false,
+  desc: 'Okovana kapija. Dok stoji, niko ne prolazi.',
+  hp: 1500,
+  dmg: 0,
+  armor: 4,
+  speed: 0,
+  range: 0.5,
+  atkCd: 1,
+  gold: 60,
+  xp: 60,
+  share: 'team',
+  tags: ['key'],
+  behavior: 'still',
+  heavy: true,
+  radius: 1.4,
+};

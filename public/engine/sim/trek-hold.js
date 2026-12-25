@@ -1,0 +1,103 @@
+// Odbrana tvrdjave: poglavlje pohoda (`trek`) u fazi sa `hold`. Tim je unutra, brani izvor (jezgro) iza dve kapije, a
+// talasi dolaze sa juga; posle poslednjeg talasa dolazi boss. Kapije i izvor su nepokretne jedinice nase strane, pa ih
+// neprijatelji nalaze i ruse istim pravilima kao junake. Pali junaci ustaju kod izvora dok on stoji.
+//   phase.hold: { every, repair, core: { model, hp, armor, r }, gate: { model, hp, armor, r }, loss, retry }
+//   chapter.acts: [{ name, text, waves: [[[jedinica, broj], ...], ...], boss, k, gold }]: vise napada zaredom, svaki sa bosom
+//   chapter.waves: mesta kapija su arena.stages[].gate, izvor je na arena.bossSpawn
+import { spawnEnemy, spawnSummon } from './spawn.js';
+import { waveScale, teleport } from './director.js';
+import { lordScale } from './trek.js';
+import { giveGold } from './heroes.js';
+
+const LINE = 1.3;
+
+function post(s, T, d, x, z, arena) {
+  const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
+  const hp = d.hp * (1 + (T.ph.hold.growth ?? 0.4) * T.idx);
+  const u = { model: d.model, hp, armor: d.armor, radius: d.r, speed: 0, dmg: 0, dur: 1e6 };
+  const m = spawnSummon(s, ctx, u, x, z);
+  m.face = Math.PI / 2;
+  m.post = true;
+  return m;
+}
+
+export function enterHold(s, T, arena) {
+  const H = T.ph.hold,
+    c = arena.bossSpawn;
+  // junaci i vojska se stvaraju ispred izvora
+  teleport(s, { ...arena, entry: { x: c.x, z: c.z + 4 } });
+  T.state = 'hold';
+  T.t = T.ph.holdFirst ?? 5;
+  T.foes = [];
+  T.core = post(s, T, H.core, c.x, c.z, arena);
+  T.posts = arena.stages.filter(a => a.gate).map(a => post(s, T, H.gate, a.gate.x, a.gate.z, arena));
+}
+
+function march(s, T, kind, i, arena, scale, extra = {}) {
+  const a = i * 2.4,
+    r = 0.5 + (i % 6) * 0.5;
+  const x = arena.entry.x + Math.cos(a) * r,
+    z = arena.entry.z + Math.sin(a) * r * 0.6;
+  const at = s.nav.walkable(x, z) ? { x, z } : arena.entry;
+  const e = spawnEnemy(s, kind, at.x, at.z, { area: arena.id, scale, aggroR: 5.5, ...extra });
+  e.march = T.core;
+  T.foes.push(e);
+}
+
+export const actOf = (T, ch) => ch.acts?.[T.act] ?? ch;
+
+// Vraca 'won' kad je boss pao, 'lost' kad je izvor srusen, inace null.
+export function tickHold(s, T, ch, arena, dt, say) {
+  if (T.core.dead) return 'lost';
+  // cela kapija drzi neprijatelje napolju; nasi izlaze i ulaze slobodno
+  for (const g of T.posts) {
+    if (g.dead) {
+      if (!g.fell) ((g.fell = true), say(s, 'breach', {}));
+      continue;
+    }
+    for (const e of s.enemies)
+      if (!e.dead && e.area === s.area && e.z > g.z - 0.5 && e.z < g.z + LINE) e.z = g.z + LINE;
+  }
+  // boss priziva i pratioce: i oni idu na izvor
+  for (const e of s.enemies) if (!e.march && e.area === s.area) e.march = T.core;
+  const clear = T.foes.every(e => e.dead);
+  const A = actOf(T, ch);
+  if (T.state === 'boss') {
+    if (!clear) return null;
+    if (T.act + 1 >= (ch.acts?.length ?? 1)) return 'won';
+    // napad odbijen: zlato, popravka i kratak predah pre sledeceg
+    for (const h of s.heroes) giveGold(s, h, A.gold ?? 0);
+    for (const p of [T.core, ...T.posts]) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.4);
+    T.act++;
+    T.stage = 0;
+    T.state = 'hold';
+    T.t = T.ph.hold.rest ?? 14;
+    T.told = false;
+    const N = actOf(T, ch);
+    say(s, 'act', { n: T.act + 1, of: ch.acts.length, name: N.name, text: N.text });
+    return null;
+  }
+  T.t -= dt;
+  if (T.stage < A.waves.length) {
+    if (T.t > 0 && !(clear && T.stage > 0 && T.t > 3 && ((T.t = 3), true))) return null;
+    if (T.t > 0) return null;
+    const team = 1 + (s.heroes.length - 1) * (T.ph.perPlayer ?? 0.5);
+    s.dir.wave = Math.max(s.dir.wave, (ch.power ?? 0) + T.act * 2 + T.stage);
+    T.foes = T.foes.filter(e => !e.dead);
+    let i = 0;
+    for (const [kind, n] of A.waves[T.stage])
+      for (let k = 0; k < Math.round(n * team * (s.mods.count || 1)); k++) march(s, T, kind, i++, arena, waveScale(s));
+    for (const p of [T.core, ...T.posts])
+      if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (T.ph.hold.repair ?? 0.1));
+    T.stage++;
+    T.t = T.ph.hold.every ?? 28;
+    say(s, 'wave', { n: T.stage, of: A.waves.length });
+    return null;
+  }
+  if (clear) {
+    T.state = 'boss';
+    T.foes = [];
+    march(s, T, A.boss, 0, arena, lordScale(s, T.ph, A.boss, A.k), { aggroR: 7 });
+  }
+  return null;
+}
