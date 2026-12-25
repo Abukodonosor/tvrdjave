@@ -64,5 +64,7 @@
       const touch = (window.__touch = matchMedia('(pointer: coarse)').matches);
       sessionStorage.setItem('tda.create', JSON.stringify({ name: '', public: false, pin: null, locked: false, max: 8, mode: 'bitka', level: 1, pad: touch }));
     }
-  } catch {}
+  } catch {
+    // bez pamcenja: vaze podrazumevana podesavanja
+  }
 })();

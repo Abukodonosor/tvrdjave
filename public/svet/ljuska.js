@@ -214,7 +214,7 @@ function drawSheet() {
   $('e-paste').onclick = () => {
     $('e-extra').innerHTML = `<label>Nalepite tekst mape<textarea id="e-in" rows="4"></textarea></label><button id="e-load">Učitaj</button>`;
     $('e-load').onclick = () => {
-      let d = null;
+      let d;
       try {
         d = clean(JSON.parse($('e-in').value));
       } catch {

@@ -75,7 +75,7 @@ export function makeBattle({ fort, kind, owned = 1 }) {
     boss: id,
     k: k(a),
     gold: 150 + d * 60,
-    waves: Array.from({ length: a === lords.length - 1 ? 3 : 2 }, (_, i) => {
+    waves: Array.from({ length: a === lords.length - 1 ? 3 : 2 }, () => {
       const n = w++,
         power = 1.05 + n * 0.17;
       return a % 2 ? mix(group(pool, n, power * 0.65), group(help, n, power * 0.45)) : group(pool, n, power);

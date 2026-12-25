@@ -1,0 +1,60 @@
+// Balans: bot igra bitke, po procesima. Ispis: tezina, vrsta, junak -> pobede, trajanje, padovi tima, zivot bunara.
+//   node tools/balans.mjs [--owned 3] [--heroes marko,perun] [--forts a,b | --all] [--seeds 1,2]
+import { fork } from 'node:child_process';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { FORTS } from '../public/svet/tvrdjave.js';
+import { makeMap } from '../public/svet/bojiste.js';
+import { makeBattle } from '../public/content/modes/bitka.js';
+import index from '../public/content/index.js';
+import { createRegistry } from '../public/engine/content/registry.js';
+import { createNav } from '../public/engine/world/nav.js';
+import { createSiege } from '../public/engine/sim/siege.js';
+import { playMatch } from '../public/engine/sim/bot.js';
+
+function run({ id, kind, hero, seed, owned }) {
+  const fort = FORTS.find(f => f.id === id),
+    map = makeMap(fort),
+    content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned })] });
+  const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: hero, color: '#f00' }], seed });
+  const r = playMatch(s, { maxMin: 25 }),
+    h = s.heroes[0];
+  return { diff: fort.diff, id, kind, hero, over: r.over, min: r.t / 60, well: s.well.hp / s.well.maxHp, deaths: h.deaths ?? 0, tries: s.dir.trek.tries, level: h.level };
+}
+
+if (process.argv[2] === '--radnik') {
+  process.on('message', job => process.send(run(job)));
+} else {
+  const arg = (k, d) => {
+    const i = process.argv.indexOf(`--${k}`);
+    return i < 0 ? d : process.argv[i + 1];
+  };
+  const heroes = arg('heroes', 'marko,perun,vesna').split(','),
+    seeds = arg('seeds', '5').split(',').map(Number),
+    owned = +arg('owned', 3);
+  // bez --all: po dve tvrdjave za svaku tezinu
+  const pick = process.argv.includes('--all') ? FORTS : arg('forts', '') ? FORTS.filter(f => arg('forts').split(',').includes(f.id)) : [1, 2, 3, 4, 5].flatMap(d => FORTS.filter(f => f.diff === d).slice(0, 2));
+  const jobs = pick.flatMap(f => ['odbrana', 'napad'].flatMap(kind => heroes.flatMap(hero => seeds.map(seed => ({ id: f.id, kind, hero, seed, owned })))));
+  const rows = [],
+    self = fileURLToPath(import.meta.url),
+    n = Math.min(jobs.length, Math.max(1, os.cpus().length - 4));
+  await Promise.all(
+    Array.from({ length: n }, () =>
+      new Promise((ok, bad) => {
+        const w = fork(self, ['--radnik']);
+        const next = () => (jobs.length ? w.send(jobs.shift()) : (w.disconnect(), ok()));
+        w.on('message', r => (rows.push(r), next()));
+        w.on('error', bad);
+        w.on('exit', c => c && bad(new Error(`radnik je pao: ${c}`)));
+        next();
+      }),
+    ),
+  );
+  const avg = (l, k) => (l.reduce((a, r) => a + r[k], 0) / l.length).toFixed(1);
+  for (const kind of ['odbrana', 'napad'])
+    for (let d = 1; d <= 5; d++) {
+      const l = rows.filter(r => r.kind === kind && r.diff === d);
+      if (l.length) console.log(`${kind} ${d}: pobede ${l.filter(r => r.over === 'won').length}/${l.length}, ${avg(l, 'min')} min, smrti ${avg(l, 'deaths')}, padovi ${avg(l, 'tries')}, bunar ${avg(l, 'well')}, nivo ${avg(l, 'level')}`);
+    }
+  if (process.argv.includes('-v')) for (const r of rows) console.log(JSON.stringify(r));
+}

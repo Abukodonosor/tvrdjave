@@ -2,9 +2,9 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/', '.claude/', 'public/vendor/'] },
+  { ignores: ['node_modules/', '.claude/', 'dist/', 'public/vendor/'] },
   js.configs.recommended,
-  { files: ['public/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.browser } },
+  { files: ['public/**/*.js', 'src/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.browser } },
   {
     files: ['test/**/*.js', 'tools/**/*.mjs', 'eslint.config.js'],
     languageOptions: { sourceType: 'module', globals: globals.node },

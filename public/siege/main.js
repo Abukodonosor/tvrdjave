@@ -253,7 +253,7 @@ const net = hostRoom({
     roomCode = code;
     hud.room(code);
     setRoom({});
-    if (setup.pad) openPad(code);
+    if (setup.pad) openPad();
     hud.joinUrl(await fetchJoinUrl({ room: code, path: '/phone/' }));
   },
   onJoin: pid => {
@@ -421,7 +421,7 @@ function sendViews(ms) {
 // Domacin na uredjaju sa dodirom: ova stranica vodi igru, a preko nje stoji isti ekran koji imaju i ostali telefoni.
 // Dugme „Soba" prikaze lobi (podesavanja, izbacivanje, pocetak). Dok je pokriven, svet se ne crta dvaput.
 let pad = null;
-function openPad(code) {
+function openPad() {
   if (pad) return;
   const frame = document.createElement('iframe');
   frame.className = 'pad-frame';
@@ -540,19 +540,6 @@ function startGame({ autoPlay = false } = {}) {
       h.hp = h.maxHp;
       h.gold += 3000;
     }
-}
-function backToLobby() {
-  mode = 'lobby';
-  s = null;
-  useWorld(LOBBY_MAP);
-  auto.clear();
-  botBrains = [];
-  for (const [id, p] of [...players]) if (p.bot || p.gone) players.delete(id);
-  for (const p of players.values()) p.ready = false;
-  net.meta({ status: 'waiting' });
-  hud.show('lobby');
-  audio.music('lobby');
-  lobbyChanged();
 }
 
 // ---------------- racunar: igram / samo gledam (i usred partije: T ili dugme)
