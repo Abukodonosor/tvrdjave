@@ -43,9 +43,11 @@
     b.className = 'btn map-back';
     b.textContent = '✕ Mapa';
     b.onclick = () => {
-      if (b.dataset.on) return parent.postMessage({ tv: 'back' }, '*');
+      const g = window.__siege,
+        started = g?.mode === 'game' && !g.state?.over;
+      if (b.dataset.on || !started) return parent.postMessage({ tv: 'back', started }, '*');
       b.dataset.on = 1;
-      b.textContent = 'Prekini bitku?';
+      b.textContent = window.__CFG?.practice ? 'Prekini probu?' : 'Povlačenje je poraz. Sigurno?';
       setTimeout(() => (delete b.dataset.on, (b.textContent = '✕ Mapa')), 2500);
     };
     document.body.append(b);

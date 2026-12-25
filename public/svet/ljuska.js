@@ -322,24 +322,32 @@ const layoutError = f => {
   return null;
 };
 function play(f, kind, practice, back) {
+  if (battle) return;
   const bad = layoutError(f);
   if (bad) return say(bad);
-  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, owned: S.own.length } };
+  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, practice: !!practice, owned: S.own.length } };
   const fr = document.createElement('iframe');
   fr.id = 'battle';
   fr.allow = 'fullscreen; autoplay';
   fr.src = 'game.html';
+  // tastatura mora odmah u bitku: inace Enter ponovo pritisne dugme na mapi
+  fr.onload = () => fr.contentWindow.focus();
   document.body.append(fr);
 }
 function closeBattle() {
   $('battle')?.remove();
   battle = null;
   draw();
+  $('go')?.focus({ preventScroll: true });
 }
 addEventListener('message', e => {
   if (!battle || e.source !== $('battle')?.contentWindow || !e.data?.tv) return;
   if (e.data.tv === 'ask') e.source.postMessage({ tv: 'cfg', cfg: battle.cfg }, '*');
-  if (e.data.tv === 'back') closeBattle();
+  if (e.data.tv === 'back') {
+    // povlacenje iz zapocete bitke je poraz (inace se svaki gubitak izbegne izlaskom)
+    if (e.data.started === true && !battle.done && !battle.practice) result(fort(battle.id), battle.kind, false);
+    closeBattle();
+  }
   if (e.data.tv === 'over' && !battle.done) {
     battle.done = true;
     if (!battle.practice) result(fort(battle.id), battle.kind, e.data.won === true);
