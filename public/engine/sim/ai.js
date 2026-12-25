@@ -43,6 +43,15 @@ function step(s, u, dx, dz, dt) {
   return Math.abs(nx) + Math.abs(nz) > 1e-4;
 }
 
+// Smer ka meti: pravo dok nista ne smeta, a oko zidova po flow field-u (inace bos zauvek stoji uz bedem).
+function toward(s, u, t) {
+  const dx = t.x - u.x,
+    dz = t.z - u.z;
+  if (u.fly || s.nav.clearLine(u.x, u.z, t.x, t.z)) return { x: dx, z: dz };
+  const v = s.nav.dirTo(s.nav.flowTo(t.x, t.z), u.x, u.z);
+  return v.x || v.z ? v : { x: dx, z: dz };
+}
+
 function hitTarget(s, u, t) {
   if (u.type === 'enemy' && heavyStrike(s, u, t)) return; // kombo: najavljen tezak udarac elitnih
   const amt = u.dmg * (1 + buffSum(u, 'dmg'));
@@ -154,8 +163,9 @@ export function tickEnemy(s, e, dt) {
       if (inReach(e, t, e.range)) {
         if (e.atkT <= 0) hitTarget(s, e, t);
       } else {
-        dx = t.x - e.x;
-        dz = t.z - e.z;
+        const v = toward(s, e, t);
+        dx = v.x;
+        dz = v.z;
       }
     } else if (e.march && !e.march.dead) {
       // napad na tvrdjavu (trek-hold.js): put ide kroz kapije do izvora
@@ -245,10 +255,16 @@ export function tickSummon(s, m, dt) {
     if (t) {
       if (inReach(m, t, m.range)) {
         if (m.atkT <= 0) hitTarget(s, m, t);
-      } else moved = step(s, m, t.x - m.x, t.z - m.z, dt);
+      } else {
+        const v = toward(s, m, t);
+        moved = step(s, m, v.x, v.z, dt);
+      }
     } else {
       const lead = m.home || m.owner; // prizvani TD kule cuvaju kulu, ostali prate junaka
-      if (lead && !lead.dead && m.speed > 0 && dist2(m, lead) > 9) moved = step(s, m, lead.x - m.x, lead.z - m.z, dt);
+      if (lead && !lead.dead && m.speed > 0 && dist2(m, lead) > 9) {
+        const v = toward(s, m, lead);
+        moved = step(s, m, v.x, v.z, dt);
+      }
     }
   }
   if (m.animLock <= 0) setAnim(m, moved ? 'walk' : 'idle');

@@ -33,6 +33,21 @@ export function createNav(map) {
 
   const walkable = (x, z) => cellWalk(Math.floor(x), Math.floor(z));
 
+  // Da li se od tacke do tacke moze pravo, bez zida, vode i litice (uzorak na manje od pola polja).
+  function clearLine(ax, az, bx, bz) {
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4);
+    let from = Math.floor(az) * w + Math.floor(ax);
+    for (let k = 1; k <= n; k++) {
+      const cx = Math.floor(ax + ((bx - ax) * k) / n),
+        cz = Math.floor(az + ((bz - az) * k) / n),
+        i = cz * w + cx;
+      if (i === from) continue;
+      if (!inside(cx, cz) || !step(from, i)) return false;
+      from = i;
+    }
+    return true;
+  }
+
   // Visina: bilinearno izmedju centara polja, ali samo ka prohodnim susedima preko stepenika; uz liticu, zid i
   // vodu ostaje ravno, pa junak na ivici ne "propada".
   function height(x, z) {
@@ -323,6 +338,7 @@ export function createNav(map) {
     kind,
     level,
     walkable,
+    clearLine,
     height,
     move,
     flowToWell,

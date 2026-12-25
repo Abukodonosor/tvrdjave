@@ -137,10 +137,12 @@ export function tickTrek(s, dt) {
   // pratilac prizvan iza zidina ne sme da ostane nedostupan (oklop bosa bi trajao zauvek)
   if (s.tick % 30 === 0) {
     const lead = T.guard && !T.guard.dead ? T.guard : null,
-      b = lead ?? arena.bossSpawn,
+      // u odbrani je bossSpawn nas izvor: tamo se zalutali ne smeju vratiti, nego uz svog bosa ili na ulaz
+      b = lead ?? (T.ph.hold ? (T.foes.find(e => !e.dead && e.boss) ?? s.map.arenas.find(a => a.id === ch.arena).entry) : arena.bossSpawn),
       f = s.nav.flowTo(b.x, b.z);
     // pomocnici gospodara traze tim, ne cekaju da ih neko nadje
-    if (T.state === 'boss' || (lead && lead.hp < lead.maxHp)) for (const e of s.enemies) if (!e.dead && e.area === s.area) e.aggroR = Math.max(e.aggroR, 40);
+    // (u odbrani idu na izvor, pa im domet ostaje mali)
+    if (!T.ph.hold && (T.state === 'boss' || (lead && lead.hp < lead.maxHp))) for (const e of s.enemies) if (!e.dead && e.area === s.area) e.aggroR = Math.max(e.aggroR, 40);
     for (const e of s.enemies)
       if (!e.dead && !e.fly && e.area === s.area && e !== T.gate && !Number.isFinite(s.nav.distTo(f, e.x, e.z)))
         ((e.x = b.x), (e.z = b.z + 1));

@@ -9,7 +9,7 @@ import { createRegistry } from '../public/engine/content/registry.js';
 import { validate } from '../public/engine/content/schema.js';
 import { validateMap } from '../public/engine/world/validate.js';
 import { createNav } from '../public/engine/world/nav.js';
-import { createSiege } from '../public/engine/sim/siege.js';
+import { createSiege, siegeTick, takeEvents, STEP } from '../public/engine/sim/siege.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
 const setup = (fort, kind) => {
@@ -40,4 +40,18 @@ test('nacrtana mreza ide na bojiste', () => {
   const L = baseLayout(FORTS[0]);
   L.grid[15] = L.grid[15].slice(0, 20) + '~~~~' + L.grid[15].slice(24);
   assert.match(makeMap({ ...FORTS[0], ...L }).terrain.ground[45 + 15], /~~~~/);
+});
+// Regresija: bos sa metom iza zida isao je pravo u bedem i zauvek stajao kod prve kapije.
+test('odbrana: bos nadje put oko zida i stigne u tvrdjavu', () => {
+  const { map, content } = setup(FORTS.find(f => f.id === 'golubac'), 'odbrana');
+  const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: 'marko', color: '#f00' }], seed: 5 });
+  const T = s.dir.trek,
+    gate = Math.max(...map.arenas[0].stages.filter(q => q.gate).map(q => q.gate.z));
+  let inside = false;
+  for (let i = 0; i < 30 * 240 && !inside; i++) {
+    siegeTick(s, STEP);
+    takeEvents(s);
+    inside = T.state === 'boss' && T.foes[0].z < gate - 10;
+  }
+  assert.ok(inside, `bos: ${T.state} z=${T.foes[0]?.z}, kapija z=${gate}`);
 });

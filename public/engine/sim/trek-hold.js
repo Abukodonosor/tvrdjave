@@ -56,7 +56,12 @@ export function tickHold(s, T, ch, arena, dt, say) {
       continue;
     }
     for (const e of s.enemies)
-      if (!e.dead && e.area === s.area && e.z > g.z - 0.5 && e.z < g.z + LINE) e.z = g.z + LINE;
+      if (!e.dead && e.area === s.area && e.z > g.z - 0.5 && e.z < g.z + LINE) {
+        e.z = g.z + LINE;
+        // ko je iza kapije ne moze da mu bude meta: rusi kapiju (inace je junak iza nje cuva samim stajanjem)
+        const t = s.byId.get(e.aggro);
+        if (!t || t.z < g.z) e.aggro = g.id;
+      }
   }
   // boss priziva i pratioce: i oni idu na izvor
   for (const e of s.enemies) if (!e.march && e.area === s.area) e.march = T.core;
