@@ -24,12 +24,14 @@ Grana `feat/pojacanje`, bez pusha i deploya.
 | Male kartice junaka za 4 do 5 igrača | gotovo | [računar](slike/racunar-5.jpg), [telefon](slike/telefon-5.jpg) |
 | Držanje desnog klika ili desnog palca neprekidno napada | gotovo | test `npm run prolaz` |
 | Brzo učitavanje u paketima | gotovo | [merenja](PLAN.md) |
-| Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu | delimično: prototip radi samo na Smederevu (računar i telefon); za ostale se čeka vaša ocena, kako je i traženo | [slika](slike/strateski-odbrana.jpg) |
+| Strateški pogled kao mod igre: jasno vidljiv izbor uz Odbranu i Napad, na svih 70 tvrđava, za obe vrste bitke, pamti se | gotovo | [izbor](slike/meni-mod.jpg), [tri tvrđave](slike/strateski-sve.jpg) |
+| Sve novo važi na svakoj mapi (strateški pogled, traka, statistika, magije, talenti, cilj, strelice, kule, visine, ubrzanje) | gotovo | test `test/svaka-mapa.test.js` |
+| Usporenje na Smederevu kod kapije | gotovo | [merenje](#kako-je-provereno) |
 | Plan, greške i širenje igre iz tiketa | gotovo | [PLAN.md](PLAN.md) |
 
 ## Kako je provereno
 
-- **Testovi i lint:** `npm test` (118 testova) i `npx eslint .` prolaze.
+- **Testovi i lint:** `npm test` (122 testa) i `npx eslint .` prolaze.
 - **Balans, sve tvrđave × obe vrste bitke × 3 junaka (426 bitaka, bot, pojačanja po težini):** pobede u odbrani po
   težini 1 do 5: 6/6, 28/30, 56/57, 80/87, 22/30; u napadu 6/6, 30/30, 53/57, 73/87, 24/33. Nijednu tvrđavu ne gube sva
   tri junaka. Ko samo stoji gubi svaku odbranu. Posle toga je početak odbrane premešten na prvu kapiju, pa je
@@ -42,8 +44,16 @@ Grana `feat/pojacanje`, bez pusha i deploya.
   otvorena i slikana u igri.
   Posle poslednje izmene ponovo je pušten ceo prolaz (tastatura i telefon) i izmereno je da se na položenom telefonu
   otvoren panel junaka ne preklapa sa najavom i ciljem.
-- **Brzina:** Kruševac je kao pre izmena (28 do 33 ms po frejmu). Smederevo je 23 ms u dvorištu, a 33 do 40 ms usred borbe
-  kod kapije, gde je ranije bilo oko 20: sporije je, jer se sada tamo vidi više kula i borbe. Telefon (emulacija): 29 ms.
+- **Na svakoj mapi:** `test/svaka-mapa.test.js` prolazi svih 70 tvrđava i završnu, odbranu i napad, po pravom nacrtu: cilj i
+  strelica (mesto za kulu, svaka kapija redom, izvor; u napadu prodavnica i prva kapija), kula se zaista gradi tamo gde
+  strelica pokazuje, bedem daje domet i štetu, zgrade postoje, statistika, magije i talenti imaju vrednosti. Isti test
+  pada ako prikaz, crtač ili pravila pomenu neku tvrđavu po imenu. Nađeno i popravljeno: strateški pogled je bio zaključan na
+  Smederevo i na računaru pretaman.
+- **Strateški pogled u igri:** pogledan na Petrovaradinu, Kruševcu i Golupcu (računar) i Golupcu (telefon); delovi trake se ne
+  preklapaju. Ostale tvrđave koriste isti kod, ali nisu slikane u tom pogledu.
+- **Brzina:** vreme crtanja istog kadra kod prve kapije, najviši kvalitet, integrisani Intel UHD: Smederevo sa 67 na 36 ms,
+  Kruševac sada 36 ms. Slika je ista osim sitnica (do 0,3% piksela, iskre i treperenje). Kad računar ne stiže, automatski
+  kvalitet i dalje spušta nivo: srednji je 28 ms (bio je 51), niski 13 (bio je 27).
 
 **Nije provereno:** pravi telefon i više igrača na pravim uređajima, osećaj težine kod čoveka (merio je bot), zvuk po sluhu.
 Mesta koja su u izvorima nejasna nisu dopunjavana kao činjenice, nego su upisana kao pretpostavka.

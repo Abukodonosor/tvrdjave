@@ -119,11 +119,18 @@ Mereno `TDA_GPU=1 node tools/merenje.cjs golubac`, prazan keš, gzip:
 Bitka preuzima oko 570 KB (pre 578): dobitak je u tome što sve kreće odjednom i što se modeli prave brzo. Od veličine bitke oko dve trećine je Three.js, koji treba svakoj bitki. Alati, stari lobi i serverski deo Bunar Sage ne
 ulaze u paket; TD kod ulazi jer ga odbrana koristi.
 
-### Strateški pogled (prototip)
+### Strateški pogled (mod igre)
 
-Prekidač na tabli tvrđave, zasad samo za Smederevo i samo na računaru (`PROTOTIP` u `svet/ljuska.js`). Isti motor, pravila
-i tasteri; menja se kamera (stalan ugao, skoro paralelna projekcija), svetlo i donja komandna traka. Sve je naše: modeli,
-ikonice i boje iz igre. Za sve tvrđave se otvara tek kad prototip bude odobren.
+Izbor „Mod igre” (Uz junaka / Strateški) stoji na tabli svake tvrđave odmah iznad Odbrane i Napada, važi za obe vrste
+bitke i pamti se. Isti motor, pravila i tasteri; menja se kamera (stalan ugao, skoro paralelna projekcija) i, na računaru,
+donja komandna traka. Svetlo je isto jutarnje kao u običnom prikazu. Sve je naše: modeli, ikonice i boje iz igre.
+Počeo je kao prototip na Smederevu; sada nijedan deo prikaza ne zna za pojedinačnu tvrđavu (`test/svaka-mapa.test.js`).
+
+### Brzina kod kapije
+
+Usko grlo je bila boja piksela, ne broj trouglova. Dve izmene u `render/three` daju istu sliku: piksel preskače tačkasto
+svetlo koje do njega ne dopire (u bazenu ih je 12), a teren prvo upisuje samo dubinu, pa se šum i svetla računaju jednom po
+pikselu iako se zidovi i kule preklapaju. Važi za svaku mapu, jer je u crtaču.
 
 ## Četvrti krug: složeni zamkovi, svih 70 nacrta, izbor vrste bitke, novi bosovi
 

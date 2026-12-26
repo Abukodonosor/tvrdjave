@@ -25,7 +25,9 @@ const Z = [
   ['Male kartice junaka za 4 do 5 igrača', G, [img('slike/racunar-5.jpg', 'računar'), img('slike/telefon-5.jpg', 'telefon')]],
   ['Držanje desnog klika ili desnog palca neprekidno napada', G, ['test `npm run prolaz`']],
   ['Brzo učitavanje u paketima', G, ['[merenja](PLAN.md)']],
-  ['Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu', 'delimično: prototip radi samo na Smederevu (računar i telefon); za ostale se čeka vaša ocena, kako je i traženo', [img('slike/strateski-odbrana.jpg')]],
+  ['Strateški pogled kao mod igre: jasno vidljiv izbor uz Odbranu i Napad, na svih 70 tvrđava, za obe vrste bitke, pamti se', G, [img('slike/meni-mod.jpg', 'izbor'), img('slike/strateski-sve.jpg', 'tri tvrđave')]],
+  ['Sve novo važi na svakoj mapi (strateški pogled, traka, statistika, magije, talenti, cilj, strelice, kule, visine, ubrzanje)', G, ['test `test/svaka-mapa.test.js`']],
+  ['Usporenje na Smederevu kod kapije', G, ['[merenje](#kako-je-provereno)']],
   ['Plan, greške i širenje igre iz tiketa', G, ['[PLAN.md](PLAN.md)']],
 ];
 const rows = [];
