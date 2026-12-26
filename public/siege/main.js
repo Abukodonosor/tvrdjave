@@ -47,7 +47,8 @@ import { createMinimap } from './minimap.js';
 import { createFx } from './fx.js';
 import { createHud } from './hud.js';
 import { createLobbyScene } from './lobby-scene.js';
-import { createIzbor, MAX_MATES } from './izbor-junaka.js';
+import { createSoba } from './soba.js';
+import { createIzbor, PREDLOG, MAX_MATES } from './izbor-junaka.js';
 import { guideOf, phoneGoal } from './vodic.js';
 import { statsOf } from './ui-format.js';
 import { pickView, abilityIcon } from './pick-view.js';
@@ -160,7 +161,7 @@ function worldFor(id) {
       : { map: m, height: w.nav.height },
   );
   w.cam = w.director.cam;
-  w.minimap = createMinimap({ map: m, content });
+  w.minimap = createMinimap({ map: m, content, scale: strat ? 0.7 : 1 });
   worlds.set(id, w);
   return w;
 }
@@ -226,6 +227,7 @@ const keep = (k, v) => {
     // pamcenje nije obavezno
   }
 };
+let stays = false; // igrac za tastaturom je rekao da igra i uz telefone
 let hostPlays = pref('tda.hostPlays', '0') === '1',
   botCount = Math.max(1, Math.min(8, +pref('tda.bots', '4') || 4)),
   fillBots = pref('tda.fill', '0') === '1';
@@ -251,13 +253,18 @@ const slotOf = color => {
   return i < 0 ? undefined : i;
 };
 const namesOf = except => [...players.values()].filter(p => p.id !== except).map(p => p.name);
+// prvi predlog za novog igraca: junaci laki za pocetak koje jos niko nema, pa ostali redom
+const startHero = () => {
+  const used = new Set([...players.values()].map(p => p.hero));
+  return [...Object.keys(PREDLOG), ...HEROES.map(h => h.id)].find(id => !used.has(id) && HEROES.some(h => h.id === id)) ?? HEROES[0].id;
+};
 function addPlayer(id, pid) {
   if (!players.has(id))
     players.set(id, {
       id,
       pid,
       name: id === HOST ? freeNick(loadNick(), namesOf(id)) : '',
-      hero: (id === HOST && HEROES.find(h => h.id === pref('tda.hero', ''))?.id) || HEROES[players.size % HEROES.length].id,
+      hero: (id === HOST && HEROES.find(h => h.id === pref('tda.hero', ''))?.id) || startHero(),
       ready: false,
       color: colorFor(),
     });
@@ -270,10 +277,17 @@ const net = hostRoom({
     hud.room(code);
     setRoom({});
     if (setup.pad) openPad();
-    hud.joinUrl(await fetchJoinUrl({ room: code, path: '/phone/' }));
+    if (!window.__MREZA) return; // bez servera nema ko da primi telefon
+    const url = await fetchJoinUrl({ room: code, path: '/phone.html' });
+    hud.joinUrl(url);
+    soba.link(url, code);
   },
   onJoin: pid => {
+    // telefon ne zna koja je bitka dok mu ne kazemo; izbliza vidi svog junaka i kad je ovde strateski pogled
+    if (window.__MREZA) net.to(pid, { k: 'cfg', cfg: { ...window.__CFG, view: 'obican' } });
     addPlayer(idOf(pid), pid);
+    // prvi telefon: ovaj ekran postaje samo prikaz (igrac za tastaturom se vraca jednim dugmetom)
+    if (window.__MREZA && mode === 'lobby' && hostPlays && !stays) setHostPlays(false);
     if (mode === 'game') joinMidGame(idOf(pid));
     audio.sfx('join');
     lobbyChanged();
@@ -284,6 +298,7 @@ const net = hostRoom({
     if (mode === 'lobby') players.delete(id);
     else if (players.has(id)) ((players.get(id).gone = true), setAuto(id, true));
     if (!s?.players[id]) players.delete(id);
+    if (window.__MREZA && mode === 'lobby' && !remotes().length && !hostPlays) setHostPlays(true); // opet sam
     lobbyChanged();
   },
   onAway: () => lobbyChanged(),
@@ -469,7 +484,7 @@ const remotes = () => [...players.values()].filter(p => p.pid !== null && p.pid 
 
 // priprema pred bitku se preskace: dugme na vodicu ili Enter (samo kad ne igra jos neko sa telefona)
 function skipPrep() {
-  const T = mode === 'game' && !phonesInMatch() ? s?.dir?.trek : null;
+  const T = mode === 'game' && (!phonesInMatch() || !hostPlays) ? s?.dir?.trek : null;
   if (T && !s.over && T.t > 0.3 && (T.state === 'camp' || (T.state === 'hold' && T.stage === 0))) T.t = 0.3;
 }
 
@@ -489,6 +504,13 @@ const izbor = setup.pad
       onMates: d => lobbyAction({ k: 'mates', d }),
       onMore: () => $('lobby').classList.toggle('more'),
     });
+// QR i spisak igraca pored table za izbor; kad svi igraju telefonom, ovo je jedina tabla na ekranu
+const soba = createSoba({
+  root: $('lobby'),
+  heroName: id => content.hero(id)?.name ?? '',
+  onHost: () => ((stays = !hostPlays), setHostPlays(!hostPlays)),
+  onStart: () => startGame(),
+});
 function lobbyChanged() {
   if (hostPlays) addPlayer(HOST, null);
   else if (mode === 'lobby') players.delete(HOST);
@@ -496,6 +518,7 @@ function lobbyChanged() {
   hud.lobby(list, { hostPlays, botCount, fillBots, bots: botsFor(false) });
   izbor?.update(list, players.get(HOST), botsFor(false));
   const phones = list.filter(p => p.id !== HOST);
+  soba.update(phones, hostPlays);
   clearTimeout(autoStart);
   autoStart = mode === 'lobby' && phones.length && phones.every(p => p.ready) ? setTimeout(startGame, 3000) : null;
   for (const id of players.keys()) sendView(id, true);
@@ -692,6 +715,29 @@ const desktop = createDesktop({
   canUse: i => hud.canUse(i),
   onPanel: p => hud.panel(p),
   onKey: code => hud.tdKey(code),
+  walk: strat && {
+    hero: () => s?.players[HOST],
+    ground: groundAt,
+    // put oko zidova i kroz kapije: isto polje pravaca koje koriste botovi
+    dir(goal) {
+      const h = s.players[HOST],
+        near = nav.clearLine(h.x, h.z, goal.x, goal.z),
+        d = near ? { x: goal.x - h.x, z: goal.z - h.z } : nav.dirTo(nav.flowTo(goal.x, goal.z), h.x, h.z),
+        l = Math.hypot(d.x, d.z) || 1;
+      return [d.x / l, d.z / l];
+    },
+    foe(x, y) {
+      const g = groundAt(x, y),
+        h = s.players[HOST];
+      let best = null,
+        bd = 1.6;
+      for (const e of g && h ? s.enemies : []) {
+        const d = Math.hypot(e.x - g.x, e.z - g.z) - (e.r ?? 0.5);
+        if (!e.dead && e.area === s.area && d < bd) ((bd = d), (best = e));
+      }
+      return best && { x: best.x, z: best.z, r: Math.max(1, (h.range ?? 1.5) * 0.9) };
+    },
+  },
   heroScreen: () => {
     const h = s?.players[HOST];
     return h ? worldToScreen(h.x, 1, h.z) : null;
@@ -937,6 +983,8 @@ function frame(ms) {
     if (s.over && !s.told) ((s.told = true), parent.postMessage({ tv: 'over', won: s.over === 'won', tries: s.dir.trek?.tries ?? 0, min: s.t / TEMPO / 60 }, '*'));
     if (s.over && covered()) pad.show(false); // kraj partije: domacin vidi rezultat i dugme za novu
     if (covered()) return (hud.tick(s, ms), loadFrame());
+    if (strat) desktop.tick(ms); // junak ide ka kliknutom mestu i kad mis miruje
+    document.body.classList.toggle('gledam', spectating());
     director.game(s, dt, aspect);
     hud.placeSel(); // panel izabrane TD kule prati kulu dok se kamera pomera
     hud.placeGates(); // strelica ka sledecem ulazu kad je izvan kadra
@@ -961,7 +1009,6 @@ function frame(ms) {
     });
     minimap.draw(s, cam);
     if (board) {
-      if (minimap.canvas.parentNode !== board.mini) board.mini.append(minimap.canvas);
       const me = s.players[HOST];
       if (ms - boardAt > 100) ((boardAt = ms), board.update(s, s.over ? null : viewFor(s, HOST), { xpNeed: me ? xpToNext(s, me.level) : 0 }));
     }
@@ -1037,6 +1084,9 @@ window.__siege = {
   // kuke za proveru (screenshotovi borbe, merenja): agenti i alati ih koriste umesto menjanja main.js
   get director() {
     return director;
+  },
+  get goal() {
+    return desktop.goal;
   },
   get content() {
     return content;

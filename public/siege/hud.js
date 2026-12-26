@@ -951,7 +951,7 @@ export function createHud(opts) {
       // Racuna se istim pravilom kao minimap.js (ne meri DOM: platno je skriveno dok se prvi put ne nacrta).
       if (map?.size && mmKey !== `${innerWidth}x${innerHeight}`) {
         mmKey = `${innerWidth}x${innerHeight}`;
-        const L = minimapLayout(map, innerWidth, innerHeight);
+        const L = minimapLayout(map, innerWidth, innerHeight, document.body.classList.contains('strat') ? 0.7 : 1);
         setStyle(document.documentElement, '--mm-w', `${L.w + L.margin}px`);
         setStyle(document.documentElement, '--mm-h', `${L.h + L.margin}px`);
       }

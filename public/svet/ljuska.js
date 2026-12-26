@@ -366,7 +366,7 @@ function play(f, kind, practice, back) {
       ft = { ...clone(f), ...plan };
     const bad = own ? (await import('./provera.js')).layoutError(ft) : null;
     if (bad) throw new Error(bad);
-    return { fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level, view: S.view };
+    return { bid: Date.now().toString(36), fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level, view: S.view };
   })();
   B.cfg.catch(e => battle === B && (closeBattle(), say(e.message || 'Bitka nije mogla da se otvori.')));
   const fr = document.createElement('iframe');

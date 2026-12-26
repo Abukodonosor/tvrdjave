@@ -10,7 +10,6 @@ import { parseRoomCode } from '../logic/net.js';
 import { NAME_MAX } from '../logic/names.js';
 import { saveNick, nickField } from '../net/nick.js';
 import { createPinch, pinchZone, zoomLimits, clampZoom, stepZoom, viewScale, BASE, WHEEL } from './zoom.js';
-import { logoSvg } from '../lobby/logo.js';
 import { createTdPanel } from '../engine/ui/td-panel.js';
 import kule from '../content/td/kule.js';
 import { kip } from '../content/td/sinergije.js';
@@ -117,9 +116,7 @@ export function createPhoneUI(root, opts = {}) {
     opts.onPin?.(pinIn.value);
   };
   for (const e of [codeIn, nickIn, pinIn]) e.addEventListener('keydown', ev => ev.key === 'Enter' && doJoin());
-  // isti nacrtan naslov kao na pocetnoj; tekst je za citace ekrana
-  const logo = h('h1', { class: 'title' }, h('span', { class: 'sr', 'data-t': 'join.title' }));
-  logo.insertAdjacentHTML('beforeend', logoSvg(['BUNAR SAGA'], 'pl'));
+  const logo = h('h1', { class: 'title', text: 'Tvrđave' });
   scr.join.append(
     logo,
     h(

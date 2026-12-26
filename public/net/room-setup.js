@@ -49,7 +49,7 @@ export function takeRoomSetup(store = globalThis.sessionStorage) {
   const n = read(store, NEW);
   if (n) {
     write(store, NEW, null);
-    write(store, HOST, null); // nova igra = nova soba, ne povratak u staru
+    if (n.keep !== true) write(store, HOST, null); // nova igra = nova soba; `keep`: sledeca bitka, isti telefoni
     const room = cleanRoom(n);
     write(store, ROOM, { ...room, pad: n.pad === true });
     return { room, create: { mode: String(n.mode ?? ''), level: n.level }, pad: n.pad === true };

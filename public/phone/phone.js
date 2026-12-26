@@ -4,6 +4,7 @@ import { joinRoom } from '../net/rooms.js';
 import { createPhoneUI } from './ui.js';
 import { blockZoom } from './no-zoom.js';
 import { loadNick } from '../net/nick.js';
+import { parseRoomCode } from '../logic/net.js';
 
 blockZoom();
 
@@ -19,12 +20,16 @@ const ownPin = () => {
   }
 };
 
+// telefon koji je skenirao QR (veza preko servera), inace kontroler u stranici domacina
+const mreza = window.__MREZA === true,
+  fromUrl = mreza ? parseRoomCode(location.href) : 'SOLO';
 let conn = null;
 const ui = createPhoneUI(document.getElementById('app'), {
   desk,
   viewMode: 'B',
   send: m => conn?.send(m),
-  onJoin: room => connect(room),
+  // drugi kod ili kontroler bez podataka bitke: ispocetka, preko tel.js
+  onJoin: room => (mreza && (!window.__CFG || room !== fromUrl) ? location.assign(`?room=${room}`) : connect(room)),
   onPin: pin => (conn?.pin(pin), ui.showWait('wait.connecting')),
 });
 
@@ -43,7 +48,11 @@ function connect(room) {
     onHello: hello,
     onResync: hello,
     // snimak sveta (prikaz B) ide u 3D; sve ostalo je pogled
-    onData: d => (d?.k === 'snap' ? ui.setSnap(d, JSON.stringify(d).length) : ui.setView(d)),
+    onData: d => {
+      // nova bitka: druga tvrdjava trazi druge modele, pa se kontroler ucitava ponovo (mesto u sobi ostaje)
+      if (d?.k === 'cfg') return void (d.cfg?.bid !== window.__CFG?.bid && location.reload());
+      return d?.k === 'snap' ? ui.setSnap(d, JSON.stringify(d).length) : ui.setView(d);
+    },
     onPin: wrong => {
       const own = ownPin();
       if (own && !wrong) return conn.pin(own);
@@ -85,7 +94,6 @@ addEventListener(
   { once: true },
 );
 
-const fromUrl = 'SOLO';
 // link ili QR kod bez nadimka: prvo se pita za nadimak, kod je vec upisan
-if (fromUrl && loadNick()) connect(fromUrl);
-else (ui.setCode(fromUrl), ui.showJoin());
+if (fromUrl && loadNick() && !window.__SOBA) connect(fromUrl);
+else (ui.setCode(fromUrl ?? ''), ui.showJoin(window.__SOBA));

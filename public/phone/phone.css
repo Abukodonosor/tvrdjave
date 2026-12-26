@@ -2736,3 +2736,21 @@ button.pk-ready.on {
 .phone:not(.desk) .bag-slot.empty {
   display: none;
 }
+
+/* telefon ceka veliki ekran (tel.js) i naslov ulaza */
+.tel-wait {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  font: 700 22px var(--serif);
+  text-align: center;
+  color: var(--gold);
+}
+h1.title {
+  color: var(--gold);
+  font-size: 44px;
+  text-align: center;
+}

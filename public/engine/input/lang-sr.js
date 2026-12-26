@@ -11,7 +11,7 @@ export default {
   'join.bad': 'Kod ima 4 slova.',
   'wait.connecting': 'Povezujem se…',
   'wait.lost': 'Veza je prekinuta. Pokušavam ponovo…',
-  'wait.reconnecting': 'Veliki ekran se ponovo povezuje…',
+  'wait.reconnecting': 'Čekamo sledeću bitku na velikom ekranu…',
   'wait.host': 'Čekamo veliki ekran…',
   'pick.title': 'Izaberi junaka',
   'pick.ready': 'Spreman!',

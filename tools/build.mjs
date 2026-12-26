@@ -8,7 +8,7 @@ fs.rmSync(D, { recursive: true, force: true });
 fs.mkdirSync(D + 'img', { recursive: true });
 // zajednicki deo (three, modeli, engine) ide u svoj fajl, pa ga domacin i kontroler na telefonu ucitaju samo jednom
 const built = await esbuild.build({
-  entryPoints: { svet: P + 'svet/ljuska.js', siege: P + 'siege/start.js', phone: P + 'phone/phone.js' },
+  entryPoints: { svet: P + 'svet/ljuska.js', siege: P + 'siege/start.js', phone: P + 'phone/phone.js', tel: P + 'phone/tel.js' },
   bundle: true,
   splitting: true,
   minify: true,
@@ -56,5 +56,5 @@ fs.writeFileSync(
 );
 fs.writeFileSync(
   D + 'phone.html',
-  fs.readFileSync(P + 'phone/index.html', 'utf8').replace(eng, '').replace('/phone/phone.css', 'phone.css').replace('<script type="module" src="/phone/phone.js">', '<script>window.PHONE = true;</script>\n<script src="relay.js">'),
+  fs.readFileSync(P + 'phone/index.html', 'utf8').replace(eng, '').replace('/phone/phone.css', 'phone.css').replace(/<title>.*?<\/title>/, '<title>Tvrđave, kontroler</title>').replace('<script type="module" src="/phone/phone.js">', '<script>window.PHONE = true;</script>\n<script src="relay.js">'),
 );

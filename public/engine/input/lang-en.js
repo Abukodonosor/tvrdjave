@@ -11,7 +11,7 @@ export default {
   'join.bad': 'The code has 4 letters.',
   'wait.connecting': 'Connecting…',
   'wait.lost': 'Connection lost. Retrying…',
-  'wait.reconnecting': 'The big screen is reconnecting…',
+  'wait.reconnecting': 'Waiting for the next battle on the big screen…',
   'wait.host': 'Waiting for the big screen…',
   'pick.title': 'Pick your hero',
   'pick.ready': 'Ready!',

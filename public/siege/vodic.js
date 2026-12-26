@@ -92,10 +92,11 @@ export function createVodic({ root, onGo = () => {}, store = globalThis.localSto
       setText(goal, g.goal);
       setText(tip, g.tip);
       setHidden(tip, !g.tip);
-      const show = g.prep && full;
+      const show = g.prep && full,
+        strat = document.body.classList.contains('strat'); // tamo desni klik vodi junaka
       setHidden(steps, !g.prep || !g.steps.length);
       setHidden(keys, !show);
-      setHtml(keys, KEYS.filter(([k]) => g.hold || k !== 'G').map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join(''));
+      setHtml(keys, KEYS.filter(([k]) => g.hold || k !== 'G').map(([k, t]) => `<span><kbd>${k}</kbd> ${strat && k === 'desni klik' ? 'idi ili napadni' : t}</span>`).join(''));
       setHidden(hide, !show);
       const now = g.steps.find(q => !q.done);
       setHtml(steps, g.steps.map(q => `<li class="${q.done ? 'done' : ''}${q === now ? ' now' : ''}">${esc(q.text)}</li>`).join(''));

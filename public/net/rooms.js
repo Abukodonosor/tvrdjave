@@ -138,6 +138,12 @@ export function joinRoom(room, { onHello, onData, onWait, onError, onLost, onRes
       lastPin = String(v ?? '');
       send({ t: 'pin', pin: lastPin });
     },
+    // prekini vezu, ali zadrzi mesto (sledeca veza se vraca istim tokenom)
+    detach() {
+      done = true;
+      document.removeEventListener('visibilitychange', wake);
+      ws.close();
+    },
     leave() {
       done = true;
       send({ t: 'leave' });
