@@ -116,13 +116,15 @@ function regionLine(f) {
     o = OBLASTI[id];
   return `<p class="region"><b>${o.name}</b> ${r.have} od ${r.of}. ${r.done ? 'Relikvija je vaša' : 'Cela oblast donosi relikviju'}: ${o.relic.name}. ${o.relic.text}</p>`;
 }
-// Strateski pogled je prototip: samo Smederevo (racunar i telefon). Kad bude odobren, ovde se otvara za sve.
-const PROTOTIP = ['smederevo'];
-const stratOk = f => PROTOTIP.includes(f.id);
-const viewPick = f =>
-  stratOk(f)
-    ? `<label class="view"><input type="checkbox" id="view"${S.view === 'strateski' ? ' checked' : ''}><span><b>Strateški pogled</b> (proba) Kosi pogled odozgo, a na računaru i komandna traka dole.</span></label>`
-    : '';
+// Mod prikaza: vidi se kao i Odbrana/Napad, vazi za sve tvrdjave i obe vrste bitke, i pamti se
+const MODOVI = {
+  obican: { name: 'Uz junaka', text: 'kamera prati junaka', icon: '<circle cx="12" cy="7" r="4"/><path d="M4 22c0-6 3-9 8-9s8 3 8 9z"/>' },
+  strateski: { name: 'Strateški', text: 'pogled odozgo, komande dole', icon: '<path d="M12 2l10 6-10 6L2 8z"/><path d="M2 16h20v6H2z"/>' },
+};
+const viewPick = () =>
+  `<h3 id="view-h">Mod igre</h3><div class="views" role="radiogroup" aria-labelledby="view-h">${Object.entries(MODOVI)
+    .map(([id, m]) => `<button role="radio" aria-checked="${S.view === id}" data-view="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><span><b>${m.name}</b><small>${m.text}</small></span></button>`)
+    .join('')}</div>`;
 // zvezdice su tezina koju igrac bira; pamti se za sve tvrdjave
 const levelPick = () =>
   `<div class="level" role="radiogroup" aria-label="Težina bitke">${TEZINE.map(
@@ -216,7 +218,7 @@ function drawSheet() {
       `<p class="lord">Gospodar: <b>${esc(GOSPODARI[lordsOf(f).at(-1)])}</b></p>` +
       `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
       levelPick() +
-      viewPick(f) +
+      viewPick() +
       `<div class="modes">${VRSTE.map(k => `<button class="big ${k === 'odbrana' ? 'def' : 'att'}" id="go-${k}" aria-describedby="why-${k}"><b>${k === 'odbrana' ? 'Odbrana' : 'Napad'}</b><small>${k === 'odbrana' ? 'junak i kule' : 'junak i vojska'}</small></button>`).join('')}</div>` +
       (stakeText(st, 'odbrana') === stakeText(st, 'napad')
         ? `<p class="meta why" id="why-odbrana">${stakeText(st, 'napad')}</p>`
@@ -239,7 +241,16 @@ function drawSheet() {
       $('units').innerHTML = m.units(f, 'odbrana').map(u => `<p><b>${esc(u.name)}.</b> ${esc(u.desc)}</p>`).join('');
     });
     for (const k of VRSTE) $(`go-${k}`).onclick = () => play(f, k, !can);
-    if ($('view')) $('view').onchange = e => ((S.view = e.target.checked ? 'strateski' : 'obican'), save());
+    $('sheet')
+      .querySelectorAll('[data-view]')
+      .forEach(b => {
+        b.onclick = () => {
+          S.view = b.dataset.view;
+          save();
+          drawSheet();
+          $('sheet').querySelector(`[data-view="${S.view}"]`).focus();
+        };
+      });
     $('sheet')
       .querySelectorAll('[data-level]')
       .forEach(b => {
@@ -359,7 +370,7 @@ function play(f, kind, practice, back) {
       ft = { ...clone(f), ...plan };
     const bad = own ? (await import('./provera.js')).layoutError(ft) : null;
     if (bad) throw new Error(bad);
-    return { fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level, view: stratOk(f) ? S.view : 'obican' };
+    return { fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level, view: S.view };
   })();
   B.cfg.catch(e => battle === B && (closeBattle(), say(e.message || 'Bitka nije mogla da se otvori.')));
   const fr = document.createElement('iframe');

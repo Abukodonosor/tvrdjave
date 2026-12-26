@@ -1,4 +1,4 @@
-// Strateski pogled (prototip): kosi pogled odozgo sa stalnim uglom, dnevno svetlo i donja komandna traka. Raspored je
+// Strateski pogled: kosi pogled odozgo sa stalnim uglom, dnevno svetlo i donja komandna traka. Raspored je
 // klasican za strategije: mala mapa | izabrana jedinica i njena statistika | magije i talenti | komande i torba u mrezi
 // 3 x 3, saborci i resursi su jezicci iznad levog i desnog kraja trake. Pravila i komande su iste kao u obicnom prikazu.
 import { el, esc, setHtml, setText, setStyle, setHidden, setClass } from './ui-dom.js';
@@ -11,8 +11,8 @@ import { createPortraits } from '../phone/portrait.js';
 import { abilityIcon } from './pick-view.js';
 import { MOODS } from '../render/common.js';
 
-// dan bez izmaglice (kamera je daleko), malo zasiceniji da se jedinice odvoje od tla
-const MOOD = { ...MOODS.day, clear: true, sun: [1.45, 1.36, 1.18], amb: [1.35, 1.38, 1.42], grade: { ...MOODS.day.grade, sat: 1.14, con: 0.08, expo: 1.25 } };
+// isto jutarnje svetlo kao u obicnom prikazu i na telefonu, bez izmaglice jer je kamera daleko
+const MOOD = { ...MOODS.zora, clear: true };
 // mali vidni ugao = skoro paralelna projekcija; sirina kadra je stalna
 export const KAMERA = { pitch: 0.94, fovy: 0.16, view: [36, 20] };
 
