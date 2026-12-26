@@ -42,7 +42,7 @@ import { createSiegeDraw } from './draw.js';
 import { toPhoneView } from './phone-view.js';
 import { route, takesControl } from './route.js';
 import { createSnapshotter } from './snapshots.js';
-import { createDirector } from './camera-director.js';
+import { createDirector, TUNING } from './camera-director.js';
 import { createMinimap } from './minimap.js';
 import { createFx } from './fx.js';
 import { createHud } from './hud.js';
@@ -74,6 +74,8 @@ await loadPack(); // modeli tvrdjave (start.js ih je vec zatrazio)
 // navigacija, kamera, mini-mapa) koji se pravi jednom, kad zatreba, i cuva (worldFor); `map`, `nav`, `terrain`,
 // `director`, `cam` i `minimap` su uvek svet koji se sada crta (useWorld).
 const LOBBY_MAP = 'bojiste';
+// strateski pogled (izbor pred bitku): isti motor i komande, druga kamera, svetlo i raspored
+const strat = window.__CFG?.view === 'strateski' ? await import('./strateski.js') : null;
 const lobbyMap = content.map(LOBBY_MAP),
   lobbyNav = createNav(lobbyMap);
 let map = lobbyMap,
@@ -148,7 +150,11 @@ function worldFor(id) {
   const noGates = content.modes.some(md => (md.map ?? LOBBY_MAP) === id && md.castle?.gates === false);
   w = { map: m, nav: id === LOBBY_MAP ? lobbyNav : createNav(m) };
   w.terrain = createTerrain(r, m, { drawProp, castleStructures: !noGates, buildingState: bstate });
-  w.director = createDirector({ map: m });
+  w.director = createDirector(
+    strat
+      ? { map: m, tuning: { ...TUNING, minView: strat.KAMERA.view, biasMin: -0.35, biasMax: 0.6, threatZoom: 1 }, camera: { pitch: strat.KAMERA.pitch, fovy: strat.KAMERA.fovy } }
+      : { map: m },
+  );
   w.cam = w.director.cam;
   w.minimap = createMinimap({ map: m, content });
   worlds.set(id, w);
@@ -171,6 +177,7 @@ const styleBtn = !PLAYER_CHOICES.modelStyle
       label: st => `${tx('modelStyle')}: ${tx(`style.${st}`)}`,
     });
 if ($('settings')) mountAudioSliders($('settings'), audio);
+const board = strat?.createStrateski({ r, content, hostId: HOST, send: m => onMessage(HOST, m), onPanel: p => hud.panel(p) });
 const fx = createFx({ audio });
 useWorld(LOBBY_MAP);
 loadMark('world', loadStart); // teren, lobi, crtanje, kamera
@@ -859,6 +866,7 @@ function drawTags() {
   );
 }
 
+let boardAt = 0;
 let last = performance.now(),
   styleShown = ''; // stil i jezik koje dugme stila sada pokazuje
 function frame(ms) {
@@ -916,6 +924,11 @@ function frame(ms) {
       follow: director.followId,
     });
     minimap.draw(s, cam);
+    if (board) {
+      if (minimap.canvas.parentNode !== board.mini) board.mini.append(minimap.canvas);
+      const me = s.players[HOST];
+      if (ms - boardAt > 100) ((boardAt = ms), board.update(s, s.over ? null : viewFor(s, HOST), { picks: hud.picks, xpNeed: me ? xpToNext(s, me.level) : 0 }));
+    }
     drawTags();
   } else {
     tags.clear();

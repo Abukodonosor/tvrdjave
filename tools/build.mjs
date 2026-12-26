@@ -39,7 +39,7 @@ const back = `
 /* na dodir: gore izmedju zivota i dugmadi, da ne prekriju izbor junaka i magije */
 @media(pointer:coarse){.map-back,.pad-menu{bottom:auto;top:8px;min-height:36px;font-size:12px;padding:4px 10px;opacity:.9;transform:none}.map-back{left:calc(50% + 2px)}.pad-menu{left:auto;right:calc(50% + 2px)}}
 `;
-fs.writeFileSync(D + 'siege.css', css(['siege/siege.css', ...names]) + back + '.card.join,#room-bar,.roombar,#h-room,#set-mode,.set-row.diff{display:none!important}\n');
+fs.writeFileSync(D + 'siege.css', css(['siege/siege.css', 'siege/strateski.css', ...names]) + back + '.card.join,#room-bar,.roombar,#h-room,#set-mode,.set-row.diff{display:none!important}\n');
 fs.writeFileSync(D + 'phone.css', css(['phone/phone.css', ...names]));
 for (const f of ['naslovna-tel.webp', 'naslovna.webp']) fs.copyFileSync(P + 'lobby/img/' + f, D + 'img/' + f);
 // mapa: svi njeni delovi u prvom krugu zahteva

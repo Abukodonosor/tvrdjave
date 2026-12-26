@@ -67,8 +67,8 @@ export function sceneParams(look, mood) {
     env: night ? 0.3 : 0.45,
     sky: lerp(mood?.sky ?? look.sky, [0.05, 0.06, 0.12], night ? 0.3 : 0),
     fog,
-    fogRange: [look.fogNear, look.fogFar],
-    haze: night ? 0.005 : 0.003,
+    fogRange: mood?.clear ? [1e4, 2e4] : [look.fogNear, look.fogFar], // daleka kamera strateskog pogleda
+    haze: mood?.clear ? 0 : night ? 0.005 : 0.003,
     mistColor: night ? [0.3, 0.36, 0.5] : [0.7, 0.75, 0.82],
     rim: mul(lerp(sun, [0.6, 0.66, 0.85], 0.5), [0.9, 0.95, 1.1]),
     exposure: (g.expo ?? 1) * (night ? 1.05 : 1),

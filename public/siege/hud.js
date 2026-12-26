@@ -918,6 +918,9 @@ export function createHud(opts) {
       }
       if (s.over && !endShown) ((endShown = true), showEnd(s, list));
     },
+    get picks() {
+      return pickPanel.count;
+    },
     // --- racunar kao igrac (main.js ih vezuje za desktop ulaz)
     // desktop.onPanel: 'shop' | 'inv' | null
     panel: name => {

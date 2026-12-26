@@ -115,9 +115,9 @@ const lowFx = () => {
 };
 
 // opts.listen = false: bez tastature i tocka (testovi)
-export function createDirector({ map, listen = true, tuning = TUNING }) {
+export function createDirector({ map, listen = true, tuning = TUNING, camera = {} }) {
   const T = tuning;
-  const cam = createCamera({ bounds: map.play, x: map.well.x, z: map.well.z, minView: T.minView });
+  const cam = createCamera({ bounds: map.play, x: map.well.x, z: map.well.z, minView: T.minView, ...camera });
   const st = {
     t: 0,
     bias: 0,

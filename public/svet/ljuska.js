@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id),
   KEY = 'tvrdjave.v1';
 const clone = o => JSON.parse(JSON.stringify(o));
 const VERSION = 2; // 2: nove tvrdjave, zvezde i pohodi
-const fresh = () => ({ v: VERSION, forts: clone(FORTS), own: [...START], threat: null, log: '', gold: 0, up: cleanUp(null), stars: {}, round: 0, level: 2 });
+const fresh = () => ({ v: VERSION, forts: clone(FORTS), own: [...START], threat: null, log: '', gold: 0, up: cleanUp(null), stars: {}, round: 0, level: 2, view: 'obican' });
 
 const ALL = [...FORTS, FINAL];
 
@@ -40,7 +40,7 @@ function clean(d) {
   if (!(d.v >= VERSION)) for (const f of FORTS) if (!forts.some(o => o.id === f.id)) forts.push(clone(f));
   const ids = new Set(forts.map(f => f.id));
   const own = (Array.isArray(d.own) ? d.own : []).filter(i => ids.has(i));
-  return { v: VERSION, level: cleanLevel(d.level), stars: cleanStars(d.stars, ids), round: Math.min(20, Math.max(0, Math.floor(Number(d.round)) || 0)), forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || ''), gold: cleanGold(d.gold), up: cleanUp(d.up) };
+  return { v: VERSION, level: cleanLevel(d.level), view: d.view === 'strateski' ? 'strateski' : 'obican', stars: cleanStars(d.stars, ids), round: Math.min(20, Math.max(0, Math.floor(Number(d.round)) || 0)), forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || ''), gold: cleanGold(d.gold), up: cleanUp(d.up) };
 }
 let S;
 try {
@@ -114,6 +114,13 @@ function regionLine(f) {
     o = OBLASTI[id];
   return `<p class="region"><b>${o.name}</b> ${r.have} od ${r.of}. ${r.done ? 'Relikvija je vaša' : 'Cela oblast donosi relikviju'}: ${o.relic.name}. ${o.relic.text}</p>`;
 }
+// Strateski pogled je prototip: samo Smederevo i samo racunar. Kad bude odobren, ovde se otvara za sve.
+const PROTOTIP = ['smederevo'];
+const stratOk = f => PROTOTIP.includes(f.id) && !matchMedia('(pointer: coarse)').matches;
+const viewPick = f =>
+  stratOk(f)
+    ? `<label class="view"><input type="checkbox" id="view"${S.view === 'strateski' ? ' checked' : ''}><span><b>Strateški pogled</b> (proba) Kosi pogled odozgo i komandna traka dole.</span></label>`
+    : '';
 // zvezdice su tezina koju igrac bira; pamti se za sve tvrdjave
 const levelPick = () =>
   `<div class="level" role="radiogroup" aria-label="Težina bitke">${TEZINE.map(
@@ -207,6 +214,7 @@ function drawSheet() {
       `<p class="lord">Gospodar: <b>${esc(GOSPODARI[lordsOf(f).at(-1)])}</b></p>` +
       `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
       levelPick() +
+      viewPick(f) +
       `<div class="row"><button class="big ${own ? 'def' : 'att'}" id="go">${can ? (own ? 'Brani' : 'Napadni') : 'Probaj bitku'}</button>` +
       (S.threat && S.threat !== f.id ? `<button id="to-threat">Idi na ugroženu</button>` : '') +
       (S.own.length === S.forts.length && S.own.includes(FINAL.id) ? `<button id="again">Kreni u ${S.round + 2}. pohod</button>` : '') +
@@ -224,6 +232,7 @@ function drawSheet() {
       $('units').innerHTML = m.units(f, kind).map(u => `<p><b>${esc(u.name)}.</b> ${esc(u.desc)}</p>`).join('');
     });
     $('go').onclick = () => play(f, kind, !can);
+    if ($('view')) $('view').onchange = e => ((S.view = e.target.checked ? 'strateski' : 'obican'), save());
     $('sheet')
       .querySelectorAll('[data-level]')
       .forEach(b => {
@@ -343,7 +352,7 @@ function play(f, kind, practice, back) {
       ft = { ...clone(f), ...plan };
     const bad = own ? (await import('./provera.js')).layoutError(ft) : null;
     if (bad) throw new Error(bad);
-    return { fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level };
+    return { fort: ft, kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round, level: S.level, view: stratOk(f) ? S.view : 'obican' };
   })();
   B.cfg.catch(e => battle === B && (closeBattle(), say(e.message || 'Bitka nije mogla da se otvori.')));
   const fr = document.createElement('iframe');
