@@ -102,13 +102,19 @@ void pbrMat(float mat, vec3 wp, vec3 n, inout vec3 c, out float rough, out float
 }
 `;
 
+// Tackasto svetlo ima ostar domet (dalje je tacno 0), a Three ipak racuna puno osvetljenje za svako svetlo u bazenu.
+// Preskakanje daje istu sliku, a na integrisanoj grafici vraca nekoliko ms po frejmu.
+const CALL = 'RE_Direct( directLight,';
+const LIGHTS_GLSL = THREE.ShaderChunk.lights_fragment_begin.replace(CALL, `if ( directLight.visible ) ${CALL}`);
+if (!LIGHTS_GLSL.includes(`visible ) ${CALL}`)) console.warn('[three] nova verzija: preskakanje dalekih svetala ne vazi');
+
 const FOG_GLSL = `
 {
   // izmaglica van mape (dekor u daljini se stapa sa noci), atmosfera po daljini, niska magla pri tlu
   vec2 outM = max(abs(vWp.xz - uMap.xy) - uMap.zw, 0.0);
   float fogF = smoothstep(uFogRange.x, uFogRange.y, length(outM)) * 0.9;
   float haze = 1.0 - exp(-uHaze * length(vWp - cameraPosition));
-  float mist = uMist * exp(-max(vWp.y, 0.0) * 1.3) * (0.45 + 0.55 * fbm(vWp.xz * 0.09 + vec2(uTime * 0.03, -uTime * 0.02)));
+  float mist = uMist <= 0.0 ? 0.0 : uMist * exp(-max(vWp.y, 0.0) * 1.3) * (0.45 + 0.55 * fbm(vWp.xz * 0.09 + vec2(uTime * 0.03, -uTime * 0.02)));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uMistColor, clamp(mist, 0.0, 0.85));
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, clamp(max(fogF, haze), 0.0, 1.0));
 }
@@ -246,6 +252,7 @@ diffuseColor.rgb *= 1.0 - 0.85 * vGM.x;
 }
 #endif`,
       )
+      .replace('#include <lights_fragment_begin>', LIGHTS_GLSL)
       .replace(
         '#include <aomap_fragment>',
         `#include <aomap_fragment>

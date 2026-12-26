@@ -172,6 +172,9 @@ export function createRenderer(canvas) {
   // ---------------- oblici: po obliku tri prolaza sa istim mrezama, instance rastu po potrebi
   const solidMat = patchMaterial(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), shared, 'shape'),
     staticMat = patchMaterial(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), shared, 'static'),
+    // samo dubina terena, malo gurnuta unazad: zidovi i kule se preklapaju, a boja (sum, svetla) je skupa, pa se ovako
+    // racuna jednom po pikselu
+    depthMat = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }),
     glassMat = patchMaterial(
       new THREE.MeshStandardMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide }),
       shared,
@@ -657,12 +660,15 @@ void main() {
       return lastCam;
     },
     staticLayer(name) {
-      const st = { n: 0, visible: true, mesh: null, count: MESHES[name].length / 6 };
+      const st = { n: 0, visible: true, mesh: null, depth: null, count: MESHES[name].length / 6 };
+      const drop = () => {
+        if (st.mesh) (scene.remove(st.mesh, st.depth), st.mesh.geometry.dispose(), st.mesh.dispose(), st.depth.dispose());
+        st.mesh = st.depth = null;
+      };
       st.set = (data, n, mats = null) => {
         const stride = typeof mats === 'number' ? mats : 14;
         n ??= data.length / stride;
-        if (st.mesh) (scene.remove(st.mesh), st.mesh.geometry.dispose(), st.mesh.dispose());
-        st.mesh = null;
+        drop();
         st.n = n;
         if (!n) return;
         const x = instanced(name, staticMat, n),
@@ -689,14 +695,18 @@ void main() {
         x.mesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);
         x.mesh.castShadow = x.mesh.receiveShadow = true;
         x.mesh.computeBoundingSphere(); // odsecanje van kamere radi po celom sloju
-        x.mesh.visible = st.visible;
         st.mesh = x.mesh;
-        scene.add(st.mesh);
+        st.depth = new THREE.InstancedMesh(x.mesh.geometry, depthMat, 0);
+        st.depth.instanceMatrix = x.mesh.instanceMatrix;
+        st.depth.count = n;
+        st.depth.boundingSphere = x.mesh.boundingSphere;
+        st.depth.renderOrder = -10;
+        st.mesh.visible = st.depth.visible = st.visible;
+        scene.add(st.mesh, st.depth);
       };
       st.dispose = () => {
         statics.delete(st);
-        if (st.mesh) (scene.remove(st.mesh), st.mesh.geometry.dispose(), st.mesh.dispose());
-        st.mesh = null;
+        drop();
       };
       statics.add(st);
       return st;
@@ -806,7 +816,7 @@ void main() {
         p.intensity = Math.PI * m * d0 * d0;
       }
       for (const L of allLayers) L.flush();
-      for (const st of statics) if (st.mesh) st.mesh.visible = st.visible;
+      for (const st of statics) if (st.mesh) st.mesh.visible = st.depth.visible = st.visible;
       for (const b of [blobs, rings, decals, decalsAdd, sprites, overSprites]) b.flush();
       sprites.mesh.visible = sprites.n > 0 && !!atlasU.value;
       overSprites.mesh.visible = overSprites.n > 0 && !!atlasU.value;
