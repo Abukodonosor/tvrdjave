@@ -37,6 +37,12 @@ function group(pool, i, power, hold) {
     .map(([u, n], k) => [u, Math.round(n * power * (k && (i + k) % 2 ? 0.6 : 1))])
     .filter(([, n]) => n > 0);
 }
+// ko sve moze da se pojavi u bitki za tvrdjavu (za opis na mapi): njena vojska, pa pomocna
+export function poolUnits(fort, kind) {
+  const p = POOLS[fort.pool] ? fort.pool : 'vojska',
+    all = [...POOLS[p], ...POOLS[HELP[p][seedOf(fort.id) % 2]]];
+  return [...new Set(all.filter(u => kind === 'odbrana' || !u[3]).map(u => u[0]))];
+}
 const mix = (a, b) => {
   const m = new Map();
   for (const [u, n] of [...a, ...b]) m.set(u, (m.get(u) ?? 0) + n);

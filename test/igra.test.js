@@ -1,16 +1,18 @@
 // Svaka tvrdjava: ispravna mapa i mod; po jedna odbrana i napad do kraja; nacrtana osnova ostaje takva kakva je.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORTS, START, GOSPODARI } from '../public/svet/tvrdjave.js';
+import { FORTS, FINAL, START, GOSPODARI } from '../public/svet/tvrdjave.js';
 import { makeMap, baseLayout } from '../public/svet/bojiste.js';
-import { makeBattle } from '../public/content/modes/bitka.js';
+import { makeBattle, poolUnits } from '../public/content/modes/bitka.js';
 import index from '../public/content/index.js';
 import { createRegistry } from '../public/engine/content/registry.js';
 import { validate } from '../public/engine/content/schema.js';
 import { validateMap } from '../public/engine/world/validate.js';
 import { createNav } from '../public/engine/world/nav.js';
 import { createSiege, siegeTick, takeEvents, STEP } from '../public/engine/sim/siege.js';
-import { POJACANJA, MAX, buy, cost, cleanUp, cleanGold, reward } from '../public/svet/napredak.js';
+import { POJACANJA, MAX, buy, cost, cleanUp, cleanGold, reward, starsOf, cleanStars, rankOf } from '../public/svet/napredak.js';
+import { OBLASTI, relicsOf, relicEffect } from '../public/svet/oblasti.js';
+import { spawnEnemy } from '../public/engine/sim/spawn.js';
 import { OSOBINE, OPASNOSTI, traitOf, hazardOf } from '../public/svet/osobine.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
@@ -109,4 +111,63 @@ test('pojacanja menjaju bitku', () => {
   assert.ok(ph(all, 'napad').gateHp < ph({}, 'napad').gateHp);
   assert.ok(ph(all, 'napad').army.tiers[0].unit.hp.base > ph({}, 'napad').army.tiers[0].unit.hp.base);
   assert.equal(ph(all, 'napad').startLevel, ph({}, 'napad').startLevel + 5);
+});
+
+test('oblasti: svaka tvrdjava je u tacno jednoj, a relikvija vazi samo dok je oblast cela', () => {
+  const all = Object.values(OBLASTI).flatMap(o => o.forts);
+  assert.deepEqual([...all].sort(), FORTS.map(f => f.id).sort());
+  const own = OBLASTI.posavina.forts;
+  assert.deepEqual(relicsOf(FORTS, own), ['posavina']);
+  assert.deepEqual(relicsOf(FORTS, own.slice(1)), []);
+  assert.deepEqual(relicEffect(['nema', '__proto__', null]), relicEffect([]));
+  const md = makeBattle({ fort: FORTS[1], kind: 'napad', relics: ['posavina', 'zapad'] });
+  assert.equal(md.team.dmg, 0.1);
+});
+test('zvezde: pobeda, bez pada, na vreme; nagrada raste sa pohodom', () => {
+  const st = o => starsOf({ won: true, tries: 0, min: 1, kind: 'napad', diff: 3, ...o });
+  assert.deepEqual([st({ won: false }), st({ tries: 1 }), st({ min: 99 }), st({})], [0, 1, 2, 3]);
+  assert.deepEqual(cleanStars({ a: 9, b: -1, c: 2 }, new Set(['a', 'b'])), { a: 3 });
+  assert.ok(rankOf({}).name && rankOf(Object.fromEntries(FORTS.map(f => [f.id, 3]))).next === null);
+  const r = round => reward({ diff: 3, kind: 'napad', won: true, round });
+  assert.ok(r(1) > r(0));
+  assert.ok(makeBattle({ fort: FORTS[1], kind: 'napad', round: 1 }).phases[0].foe.hp > makeBattle({ fort: FORTS[1], kind: 'napad' }).phases[0].foe.hp);
+});
+test('svaki protivnik i bos se negde pojavljuje i ima model i opis', () => {
+  const units = new Set(FORTS.flatMap(f => poolUnits(f, 'odbrana'))),
+    lords = new Set([...FORTS, FINAL].flatMap(f => f.lords));
+  for (const id of ['strelac', 'zastavnik', 'ovan', 'lesnik', 'mora']) assert.ok(units.has(id), id);
+  for (const id of ['balacko', 'veliki-todor', 'morana', 'bascelik']) assert.ok(lords.has(id), id);
+  for (const id of [...units, ...lords]) {
+    const d = index.monsters.find(m => m.id === id) ?? index.bosses.find(m => m.id === id);
+    assert.ok(d?.desc && index.models.some(m => m.id === d.model), id);
+  }
+  assert.ok(!poolUnits(FORTS[1], 'napad').includes('ovan'));
+});
+test('Celicna tvrdjava: ispravna mapa i mod u obe vrste bitke', () => {
+  for (const kind of ['odbrana', 'napad']) {
+    const { map, content } = setup(FINAL, kind);
+    assert.deepEqual([validateMap(map), validate(content)], [[], []]);
+  }
+});
+test('ovan ne gleda junaka nego kapiju, a strelci stoje iza nje; srusena kapija se podize', () => {
+  const fort = FORTS.find(f => f.id === 'golubac'),
+    map = makeMap(fort),
+    content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind: 'odbrana', up: { strelci: 2 } })] });
+  const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: 'marko', color: '#f00' }], seed: 5 }),
+    T = s.dir.trek;
+  while (T.state === 'camp') (siegeTick(s, STEP), takeEvents(s));
+  assert.equal(T.archers.length, 2 * T.posts.length);
+  const g = T.posts[0],
+    ovan = spawnEnemy(s, 'ovan', g.x, g.z + 4, { area: s.area, aggroR: 5.5 }),
+    h = s.heroes[0];
+  ovan.hp = ovan.maxHp = 1e6; // da ga junak i strelci ne obore pre prvog udarca
+  Object.assign(h, { x: g.x + 1, z: g.z + 5, immune: true });
+  for (let i = 0; i < 30 * 8; i++) (siegeTick(s, STEP), takeEvents(s));
+  assert.ok(g.hp < g.maxHp && s.byId.get(ovan.aggro)?.post, 'ovan rusi kapiju');
+  // kraj prvog napada: bos pao, kapija srusena
+  g.dead = true;
+  T.state = 'boss';
+  T.foes = [];
+  siegeTick(s, STEP);
+  assert.ok(T.act === 1 && !T.posts[0].dead && T.posts[0].hp < T.posts[0].maxHp);
 });

@@ -1,7 +1,7 @@
 // Odbrana tvrdjave: poglavlje pohoda (`trek`) u fazi sa `hold`. Tim je unutra, brani izvor (jezgro) iza dve kapije, a
 // talasi dolaze sa juga; posle poslednjeg talasa dolazi boss. Kapije i izvor su nepokretne jedinice nase strane, pa ih
 // neprijatelji nalaze i ruse istim pravilima kao junake. Pali junaci ustaju kod izvora dok on stoji.
-//   phase.hold: { every, repair, heal, archers?: { count, unit }, core: { model, hp, armor, r }, gate: { model, hp, armor, r }, loss, retry }
+//   phase.hold: { every, repair, heal, rebuild, archers?: { count, unit }, core: { model, hp, armor, r }, gate: { model, hp, armor, r }, loss, retry }
 //   chapter.acts: [{ name, text, waves: [[[jedinica, broj], ...], ...], boss, k, gold }]: vise napada zaredom, svaki sa bosom
 //   chapter.waves: mesta kapija su arena.stages[].gate, izvor je na arena.bossSpawn
 import { spawnEnemy, spawnSummon } from './spawn.js';
@@ -99,6 +99,14 @@ export function tickHold(s, T, ch, arena, dt, say) {
     // napad odbijen: zlato, popravka i kratak predah pre sledeceg
     for (const h of s.heroes) giveGold(s, h, A.gold ?? 0);
     for (const p of [T.core, ...T.posts]) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (T.ph.hold.heal ?? 0.4));
+    // srusena kapija se podize oslabljena, pa svaki napad opet pocinje na zidinama
+    const gates = arena.stages.filter(a => a.gate);
+    T.posts = T.posts.map((p, i) => {
+      if (!p.dead) return p;
+      const g = post(s, T, T.ph.hold.gate, gates[i].gate.x, gates[i].gate.z, arena);
+      g.hp = g.seen = g.maxHp * (T.ph.hold.rebuild ?? 0.4);
+      return g;
+    });
     manWalls(s, T, arena);
     T.act++;
     T.stage = 0;

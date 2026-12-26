@@ -4,7 +4,7 @@ export default {
   name: 'Oklopni div',
   model: 'div',
   role: 'super',
-  desc: 'Svaki četvrti talas: ogroman, oklopljen, gazi junake.',
+  desc: 'Ogroman i oklopljen, gazi junake oko sebe. Držite se podalje dok udara.',
   hp: 1700,
   dmg: 45,
   armor: 10,
