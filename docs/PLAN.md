@@ -29,7 +29,7 @@ prolaz kroz pravi pregledač (tastatura 1280x720, telefon 844x390 sa dodirom). M
 5. Kraći put do cilja: poglavlja po oblastima (62 tvrđave po 4 do 8 minuta je dugo bez međuciljeva).
 6. Veličina paketa: bitka učitava oko 3,5 MB skripte bez sažimanja, a modovi koji se ne koriste su i dalje unutra.
 
-Greške i stavke 1 do 3 su urađene. Stavke 4 do 6 su sledeće.
+Sve stavke, 1 do 6, su urađene, a zatim je igra proširena (dole).
 
 ## Šta je urađeno
 
@@ -50,3 +50,41 @@ Mereno botom, 12 bitaka po polju (dve tvrđave, tri junaka, dva semena), pobede:
 | 5 | 8 | 11 | 8 | 10 | 0 od 8 |
 
 „Sa pojačanjima" znači svako pojačanje na nivou težina minus jedan. Bot nije čovek: brojke treba proveriti igranjem.
+
+## Drugi krug: ceo plan i širenje
+
+Mera iznad je iz prvog kruga. Posle širenja (12 bitaka po polju, odbrana / napad):
+
+| Težina | Bez pojačanja | Sa pojačanjima |
+|---|---|---|
+| 1 | 12 / 12 | 12 / 12 |
+| 2 | 12 / 12 | 12 / 12 |
+| 3 | 12 / 12 | 12 / 12 |
+| 4 | 12 / 8 | 12 / 12 |
+| 5 | 9 / 8 | 12 / 11 |
+
+Čelična tvrđava uz punu riznicu i sve relikvije: odbrana 11 od 12, napad 6 od 12. Ko samo stoji i dalje gubi svaku odbranu.
+
+### Odluke o dizajnu
+
+| Odluka | Zašto |
+|---|---|
+| Svaka kapija ima traku, uzbunu na 60% i 30%, strelicu i znak na mini-mapi | Kapija van ekrana je padala neprimetno |
+| Srušena kapija se između napada podiže na 40% | Jedna greška u prvom napadu je do kraja oduzimala prvu liniju |
+| Ovan vidi samo kapije i izvor | Tera igrača da izađe pred zid; pojavljuje se samo u odbrani |
+| Zastavnik, strelac, lesnik, mora | Svaki traži drugi odgovor: prvo nosioca zastave, priđi strelcu, beži od korenja, čuvaj se letača |
+| Balačko i Veliki Todor su novi bosovi, iz pesme i iz banatskog predanja | Bosovi su se prečesto ponavljali |
+| Morana može da padne, a mraz joj je blaži | Bila je napravljena samo za preživljavanje; kao bos je ubijala stajanjem u mrazu |
+| Baš Čelik samo u Čeličnoj tvrđavi, koja se otvara kad su sve ostale naše | Put dobija kraj, a ne samo poslednji broj |
+| Osam oblasti, svaka sa relikvijom koja važi dok je oblast cela | Međucilj na svakih 6 do 13 tvrđava, i razlog da se tvrđava brani |
+| Tri zvezde (pobeda, bez pada, na vreme) i zvanje po zbiru | Razlog da se laka tvrđava odigra ponovo; dukate donosi samo nova zvezda |
+| Novi pohod čuva riznicu i zvezde, a neprijatelj je 35% jači i nagrade 50% veće | Igra ne staje posle kraja |
+| Peto pojačanje: strelci na zidinama | Pojačanje koje se vidi u bitki, ne samo u brojkama |
+| Stara sačuvana igra dobija nove tvrđave; ono što je igrač obrisao posle toga se ne vraća | Niko ne gubi napredak |
+| Paket je umanjen i zajednički deo se učitava jednom (6,8 na 2 MB) | Telefon je isti kod učitavao dva puta |
+
+### Šta nije urađeno
+
+- Kod starih modova Bunar Sage (`public/lobby`, `public/host`, `public/dev`, `public/logic`, TD) je ostao u repou. Deo više
+  ničemu ne služi u ovoj igri, ali brisanje je zasebna odluka.
+- Bot nije čovek: težinu i dužinu bitke treba proveriti igranjem, a zvuk po sluhu i na pravom telefonu.
