@@ -635,6 +635,7 @@ export function createPhoneUI(root, opts = {}) {
     if (!sticksApi && !scr.play.hidden)
       sticksApi = bindSticks(layer, {
         ...stickOpts(),
+        facing: () => g3d?.heroFacing?.() ?? null,
         onInput: out => {
           input.update(out);
           const s = sticksApi?.sticks.snapshot();

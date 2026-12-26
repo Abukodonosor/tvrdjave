@@ -78,6 +78,27 @@ async function run(c, mobile) {
   await t.ev(`__svet.S.threat = null; __svet.pick('${target}')`);
   await enter();
   assert.equal(await t.ev(`${W}.__CFG.up.vojska`), 1, `${label}: pojacanje je u bitki`);
+  // drzanje desnog tastera (telefon: desnog palca) napada bez prekida, i kad mis predje preko panela
+  await t.ev(`(() => { const h = ${W}.__siege.state.heroes[0]; let v = h.atkT; ${W}.__hits = 0; Object.defineProperty(h, 'atkT', { get: () => v, set: x => { if (x > v) ${W}.__hits++; v = x; } }); })()`);
+  const mouse = (type, x, y, buttons) => t.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'right', buttons, clickCount: 1 });
+  const hits = () => t.ev(`${W}.__hits`);
+  const finger = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  await sleep(500);
+  if (mobile) await finger('touchStart', [{ x: 560, y: 230 }]);
+  else await mouse('mousePressed', 900, 300, 2);
+  await sleep(1800);
+  const first = await hits();
+  if (mobile) await finger('touchMove', [{ x: 530, y: 260 }]);
+  else for (const [x, y] of [[640, 40], [80, 660], [40, 160], [1000, 680]]) await mouse('mouseMoved', x, y, 2), await sleep(350);
+  await sleep(1800);
+  const second = await hits();
+  if (mobile) await finger('touchEnd', []);
+  else await mouse('mouseReleased', 1000, 680, 0);
+  await sleep(500);
+  const stop = await hits();
+  await sleep(1500);
+  assert.ok(first >= 1 && second > first, `${label}: drzanje napada (${first}, ${second})`);
+  assert.equal(await hits(), stop, `${label}: pusteno, stoji`);
   await t.ev(`${W}.document.querySelector('.map-back').click()`);
   await t.ev(`${W}.document.querySelector('.map-back').click()`);
   await t.until(`!document.getElementById('battle')`);

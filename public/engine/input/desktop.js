@@ -65,6 +65,7 @@ export function createDesktop(opts) {
   const sender = createInputSender({ send, minInterval: opts.minInterval ?? MIN_INTERVAL });
   const held = new Set();
   let mouse = null,
+    lastAim = null, // mis tik uz junaka ne prekida napad: vazi poslednji smer
     rmb = false;
 
   const moveVec = () => {
@@ -85,7 +86,9 @@ export function createDesktop(opts) {
   const output = () => {
     const [mx, my] = moveVec();
     const out = { mx, my };
-    const aim = aimMode === 'always' || rmb ? mouseAim() : null;
+    const on = aimMode === 'always' || rmb,
+      aim = on ? (mouseAim() ?? (rmb ? lastAim : null)) : null;
+    lastAim = rmb ? aim : null;
     if (aim) [out.ax, out.ay] = aim;
     return out;
   };
@@ -151,10 +154,16 @@ export function createDesktop(opts) {
       if (!active()) return null;
       return push(now);
     },
+    // mis ode sa platna (panel, ivica): drzanje desnog tastera traje dok se taster ne pusti
     mouseLeave(now) {
+      if (rmb) return null;
       mouse = null;
-      rmb = false;
       return push(now);
+    },
+    // dok se drzi: junak i kamera se pomeraju i kad mis miruje, pa se smer racuna iznova
+    tick: now => (rmb && active() ? push(now) : null),
+    get holding() {
+      return rmb;
     },
     // button: 0 levi (meta), 2 desni (nisan u 'hold' modu)
     mouseDown(button, x, y, now) {
@@ -248,6 +257,8 @@ export function edgePan(x, y, w, h, edge = 14) {
   return [ax, ay];
 }
 
+const HOLD_MS = 60;
+
 // DOM: tastatura na window-u, mis na `el` (platno igre). Vraca funkciju koja sve skida.
 export function bindDesktop(el, core, now = () => performance.now()) {
   let timer = null;
@@ -273,25 +284,41 @@ export function bindDesktop(el, core, now = () => performance.now()) {
     const r = el.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
-  const mm = e => arm(core.mouseMove(...xy(e), now()));
-  const md = e => arm(core.mouseDown(e.button, ...xy(e), now()));
+  // Desni taster: pocinje i preko panela, prati mis po celom prozoru, a gasi se samo pustanjem ili gubitkom fokusa.
+  let holdT = null;
+  const hold = () => {
+    if (!core.holding || holdT) return;
+    holdT = setInterval(() => (core.holding ? arm(core.tick(now())) : ((holdT = clearInterval(holdT)), undefined)), HOLD_MS);
+  };
+  const release = () => arm(core.mouseUp(2, now()));
+  const mm = e => {
+    // pusten van prozora: `mouseup` nikad nije stigao, ali `buttons` to kaze
+    if (core.holding && e.buttons !== undefined && !(e.buttons & 2)) release();
+    if (core.holding || e.target === el) arm(core.mouseMove(...xy(e), now()));
+  };
+  const md = e => {
+    if (e.button !== 2 ? e.target !== el : typing(e)) return;
+    arm(core.mouseDown(e.button, ...xy(e), now()));
+    hold();
+  };
   const mu = e => arm(core.mouseUp(e.button, now()));
   const ml = () => arm(core.mouseLeave(now()));
-  const ctx = e => e.preventDefault(); // desni taster je nisan, ne meni
+  const ctx = e => typing(e) || e.preventDefault(); // desni taster je napad, ne meni (ni preko panela)
   const bl = () => arm(core.blur(now()));
   const L = [
     [window, 'keydown', kd],
     [window, 'keyup', ku],
     [window, 'blur', bl],
-    [el, 'mousemove', mm],
-    [el, 'mousedown', md],
-    [window, 'mouseup', mu],
+    [window, 'mousemove', mm],
+    [window, 'mousedown', md, true],
+    [window, 'mouseup', mu, true],
     [el, 'mouseleave', ml],
-    [el, 'contextmenu', ctx],
+    [window, 'contextmenu', ctx],
   ];
-  for (const [t, n, f] of L) t.addEventListener(n, f);
+  for (const [t, n, f, c] of L) t.addEventListener(n, f, !!c);
   return () => {
     clearTimeout(timer);
-    for (const [t, n, f] of L) t.removeEventListener(n, f);
+    clearInterval(holdT);
+    for (const [t, n, f, c] of L) t.removeEventListener(n, f, !!c);
   };
 }

@@ -297,6 +297,11 @@ export function createGame3D(parent, opts = {}) {
       const me = lastFrame?.ents.find(e => e.id === lastFrame.me);
       return me ? toScreen(me.x, me.z, 1) : null;
     },
+    // smer u kom moj junak gleda, kao smer palice
+    heroFacing() {
+      const me = lastFrame?.ents.find(e => e.id === lastFrame.me);
+      return me ? [Math.cos(me.face), Math.sin(me.face)] : null;
+    },
     // poziva se posle svakog frejma (natpisi iznad junaka): f(entiteti, toScreen)
     onFrame: null,
     // tacka sveta -> CSS pikseli prozora (za proveru: gde je neprijatelj na ekranu)

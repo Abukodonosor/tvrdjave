@@ -23,6 +23,7 @@ export function createSticks(opts = {}) {
   let anchors = opts.anchors ?? null;
   const mk = () => ({ id: null, ox: 0, oy: 0, x: 0, y: 0, aim: null });
   const sides = { left: mk(), right: mk() };
+  let lastAim = null; // smer poslednjeg nisanjenja: drzanje palca bez pomeranja nastavlja da puca tamo
 
   const sideOf = id => (sides.left.id === id ? sides.left : sides.right.id === id ? sides.right : null);
   const fixed = () => mode === 'fixed' && anchors;
@@ -49,7 +50,7 @@ export function createSticks(opts = {}) {
     const m = Math.hypot(vx, vy);
     if (s === sides.right) {
       // desna: samo smer; u mrtvoj zoni zadrzi poslednji smer (bez treperenja), a dok ga nema - auto napad
-      if (m >= dead) s.aim = [vx / m, vy / m];
+      if (m >= dead) s.aim = lastAim = [vx / m, vy / m];
       s.vx = s.vy = 0;
       return;
     }
@@ -111,6 +112,13 @@ export function createSticks(opts = {}) {
       update(s);
       return true;
     },
+    // palac desno miruje: isto sto i drzanje desnog tastera misa. dir = smer kad se jos nije nisanilo
+    hold(id, dir = null) {
+      const s = sideOf(id);
+      if (s !== sides.right || s.aim) return false;
+      s.aim = lastAim ?? dir;
+      return !!s.aim;
+    },
     up(id) {
       const s = sideOf(id);
       if (!s) return false;
@@ -165,13 +173,15 @@ export function defaultAnchors(w, h, radius, swap = false) {
   return swap ? { left: hi, right: lo } : { left: lo, right: hi };
 }
 
+const HOLD_MS = 180;
+
 // DOM: `layer` je element preko kog se vuku palice (ispod dugmadi). onInput(output) se zove pri svakoj promeni;
 // slanje i prigusivanje radi pozivalac (timedSender). opts: radius, dead, mode, swap, aim, size (mnozilac
 // poluprecnika), anchors(w, h, radius, swap) -> { left, right }. Vraca { sticks, setOptions, destroy }.
-export function bindSticks(layer, { onInput, radius, dead, mode, swap, aim, size, anchors } = {}) {
+export function bindSticks(layer, { onInput, radius, dead, mode, swap, aim, size, anchors, facing } = {}) {
   const rect = () => layer.getBoundingClientRect();
   let r = rect();
-  let cfg = { radius, mode, swap: !!swap, aim: aim !== false, size: size ?? 1, anchors: anchors ?? defaultAnchors };
+  let cfg = { radius, mode, swap: !!swap, aim: aim !== false, size: size ?? 1, anchors: anchors ?? defaultAnchors, facing };
   const radiusNow = () => Math.round((cfg.radius ?? radiusFor(r.width, r.height)) * cfg.size);
   const anchorsNow = R => cfg.anchors(r.width, r.height, R, cfg.swap);
   const R0 = radiusNow();
@@ -225,7 +235,11 @@ export function bindSticks(layer, { onInput, radius, dead, mode, swap, aim, size
     } catch {
       /* sinteticki dogadjaj bez aktivnog pokazivaca */
     }
-    if (side === 'right') navigator.vibrate?.(5);
+    if (side === 'right') {
+      navigator.vibrate?.(5);
+      // kratak dodir je izbor mete; tek drzanje je napad
+      setTimeout(() => sticks.hold(e.pointerId, cfg.facing?.() ?? null) && changed(), HOLD_MS);
+    }
     changed();
   };
   const move = e => {

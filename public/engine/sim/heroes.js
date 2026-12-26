@@ -225,6 +225,11 @@ export function tickHero(s, h, dt) {
       });
       h.atkT = h.atkCd / (1 + buffSum(h, 'atkSpeed'));
       setAnim(h, 'attack', 0.3);
+    } else if (aiming) {
+      // junak iz blizine: drzanje napada mase i u prazno, a luk zahvata koga zatekne
+      h.atkT = h.atkCd / (1 + buffSum(h, 'atkSpeed'));
+      setAnim(h, 'attack', Math.min(0.4, h.atkT));
+      if (!(h.miss && s.rng.next() < h.miss)) swing(s, h, null, h.dmg * (1 + buffSum(h, 'dmg')));
     }
   }
   if (h.animLock <= 0) setAnim(h, walked ? 'walk' : 'idle');
@@ -270,6 +275,7 @@ function swing(s, h, t, amt) {
   const cl = cleaveOf(h.def, h.range);
   if (!cl) return;
   const hits = [];
+  if (cl.legacy && !t) return;
   if (cl.legacy)
     s.hash[1].query(t.x, t.z, cl.legacy, e => {
       if (e !== t) hits.push(e);
@@ -283,7 +289,7 @@ function swing(s, h, t, amt) {
       const len = Math.sqrt(d2);
       if (len < 0.3 || ((e.x - h.x) * fx + (e.z - h.z) * fz) / len >= cos) hits.push(e);
     });
-    emit(s, { e: 'swing', id: h.id, x: h.x, z: h.z, dx: fx, dz: fz, arc: cl.arc, r: cl.r, n: hits.length + 1 });
+    emit(s, { e: 'swing', id: h.id, x: h.x, z: h.z, dx: fx, dz: fz, arc: cl.arc, r: cl.r, n: hits.length + (t ? 1 : 0) });
   }
   for (const e of hits) damage(s, h, e, amt * cl.pct);
 }
