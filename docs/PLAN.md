@@ -126,6 +126,22 @@ bitke i pamti se. Isti motor, pravila i tasteri; menja se kamera (stalan ugao, s
 donja komandna traka. Svetlo je isto jutarnje kao u običnom prikazu. Sve je naše: modeli, ikonice i boje iz igre.
 Počeo je kao prototip na Smederevu; sada nijedan deo prikaza ne zna za pojedinačnu tvrđavu (`test/svaka-mapa.test.js`).
 
+### Telefoni kao kontroleri (`server.cjs`, `siege/soba.js`, `phone/tel.js`)
+
+Server i sobe su preneti iz Bunar Sage. Veliki ekran sam proveri da li server postoji (`/info`); ako ne postoji, igra radi
+lokalno kao i ranije, bez QR koda. Odluke:
+
+- Prvi telefon koji uđe pretvara veliki ekran u prikaz; ko želi i tastaturu, vraća se jednim dugmetom.
+- Telefon prvo dobije podatke bitke od velikog ekrana, pa tek onda učita kontroler, uvek u 3D prikazu izbliza.
+- Soba traje između bitaka (mesto se čuva pola sata), pa se QR skenira jednom.
+- Bitka počinje sama kad su svi spremni.
+
+### Strateški pogled između strategije i MOBA igre
+
+Kamera je strateška, a igra se kao MOBA: desni klik vodi junaka (put oko zidova i kroz kapije), klik na neprijatelja ga
+zaključava i junak staje na dometu, 1 do 4 su magije ka mišu, WASD i dalje radi. Umesto table je jedna traka; statistika je
+na klik na lik. Kad svi igraju telefonom, trake nema: na monitoru ostaju izvor, kapije, vreme, bos i mala mapa.
+
 ### Izgled kao Bunar Saga, ali prostije
 
 Boje, fontovi i ukrasi (tamni kamen, zlato) su u jednom fajlu, `engine/ui/izgled.css`, i važe za mapu, meni, bitku i

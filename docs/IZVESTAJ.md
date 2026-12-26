@@ -27,12 +27,14 @@ Grana `feat/pojacanje`, bez pusha i deploya.
 | Strateški pogled kao mod igre: jasno vidljiv izbor uz Odbranu i Napad, na svih 70 tvrđava, za obe vrste bitke, pamti se | gotovo | [izbor](slike/meni-mod.jpg), [tri tvrđave](slike/strateski-sve.jpg) |
 | Sve novo važi na svakoj mapi (strateški pogled, traka, statistika, magije, talenti, cilj, strelice, kule, visine, ubrzanje) | gotovo | test `test/svaka-mapa.test.js` |
 | Izgled kao Bunar Saga, samo prostiji: isti jezik na mapi, u meniju i u bitki, računar i telefon | gotovo | [slika](slike/izgled.jpg) |
+| QR kod kao u Bunar Sagi: igrači ulaze telefonom kao kontrolerom, telefon kreće u 3D; server, Containerfile i komanda za port 8846 | gotovo | [slika](slike/telefoni.jpg), [komanda](../README.md) |
+| Strateški pogled: tanka traka umesto table, kretanje na klik, a kad svi igraju telefonom na monitoru skoro ništa | gotovo | [računar](slike/strateski-traka.jpg), [telefoni](slike/telefoni.jpg) |
 | Usporenje na Smederevu kod kapije | gotovo | [merenje](#kako-je-provereno) |
 | Plan, greške i širenje igre iz tiketa | gotovo | [PLAN.md](PLAN.md) |
 
 ## Kako je provereno
 
-- **Testovi i lint:** `npm test` (122 testa) i `npx eslint .` prolaze.
+- **Testovi i lint:** `npm test` (157 testova) i `npx eslint .` prolaze.
 - **Balans, sve tvrđave × obe vrste bitke × 3 junaka (426 bitaka, bot, pojačanja po težini):** pobede u odbrani po
   težini 1 do 5: 6/6, 28/30, 56/57, 80/87, 22/30; u napadu 6/6, 30/30, 53/57, 73/87, 24/33. Nijednu tvrđavu ne gube sva
   tri junaka. Ko samo stoji gubi svaku odbranu. Posle toga je početak odbrane premešten na prvu kapiju, pa je
@@ -52,6 +54,9 @@ Grana `feat/pojacanje`, bez pusha i deploya.
   Smederevo i na računaru pretaman.
 - **Strateški pogled u igri:** pogledan na Petrovaradinu, Kruševcu i Golupcu (računar) i Golupcu (telefon); delovi trake se ne
   preklapaju. Ostale tvrđave koriste isti kod, ali nisu slikane u tom pogledu.
+- **Telefoni:** jedan server i jedan Chrome sa velikim ekranom i 1, pa 4 telefona (emulacija): QR se čita kao adresa sa
+  kodom, ulazak sa nadimkom, izbor junaka, bitka kreće sama, palica pomera samo svog junaka, statistika na telefonu, a
+  posle povratka na mapu sledeća bitka zadrži istu sobu i sve igrače. Bez greške stranice.
 - **Brzina:** vreme crtanja istog kadra kod prve kapije, najviši kvalitet, integrisani Intel UHD: Smederevo sa 67 na 36 ms,
   Kruševac sada 36 ms. Slika je ista osim sitnica (do 0,3% piksela, iskre i treperenje). Kad računar ne stiže, automatski
   kvalitet i dalje spušta nivo: srednji je 28 ms (bio je 51), niski 13 (bio je 27).

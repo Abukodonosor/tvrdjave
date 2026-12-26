@@ -28,6 +28,8 @@ const Z = [
   ['Strateški pogled kao mod igre: jasno vidljiv izbor uz Odbranu i Napad, na svih 70 tvrđava, za obe vrste bitke, pamti se', G, [img('slike/meni-mod.jpg', 'izbor'), img('slike/strateski-sve.jpg', 'tri tvrđave')]],
   ['Sve novo važi na svakoj mapi (strateški pogled, traka, statistika, magije, talenti, cilj, strelice, kule, visine, ubrzanje)', G, ['test `test/svaka-mapa.test.js`']],
   ['Izgled kao Bunar Saga, samo prostiji: isti jezik na mapi, u meniju i u bitki, računar i telefon', G, [img('slike/izgled.jpg')]],
+  ['QR kod kao u Bunar Sagi: igrači ulaze telefonom kao kontrolerom, telefon kreće u 3D; server, Containerfile i komanda za port 8846', G, [img('slike/telefoni.jpg'), '[komanda](../README.md)']],
+  ['Strateški pogled: tanka traka umesto table, kretanje na klik, a kad svi igraju telefonom na monitoru skoro ništa', G, [img('slike/strateski-traka.jpg', 'računar'), img('slike/telefoni.jpg', 'telefoni')]],
   ['Usporenje na Smederevu kod kapije', G, ['[merenje](#kako-je-provereno)']],
   ['Plan, greške i širenje igre iz tiketa', G, ['[PLAN.md](PLAN.md)']],
 ];

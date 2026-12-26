@@ -1,4 +1,4 @@
-- **Testovi i lint:** `npm test` (122 testa) i `npx eslint .` prolaze.
+- **Testovi i lint:** `npm test` (157 testova) i `npx eslint .` prolaze.
 - **Balans, sve tvrđave × obe vrste bitke × 3 junaka (426 bitaka, bot, pojačanja po težini):** pobede u odbrani po
   težini 1 do 5: 6/6, 28/30, 56/57, 80/87, 22/30; u napadu 6/6, 30/30, 53/57, 73/87, 24/33. Nijednu tvrđavu ne gube sva
   tri junaka. Ko samo stoji gubi svaku odbranu. Posle toga je početak odbrane premešten na prvu kapiju, pa je
@@ -18,6 +18,9 @@
   Smederevo i na računaru pretaman.
 - **Strateški pogled u igri:** pogledan na Petrovaradinu, Kruševcu i Golupcu (računar) i Golupcu (telefon); delovi trake se ne
   preklapaju. Ostale tvrđave koriste isti kod, ali nisu slikane u tom pogledu.
+- **Telefoni:** jedan server i jedan Chrome sa velikim ekranom i 1, pa 4 telefona (emulacija): QR se čita kao adresa sa
+  kodom, ulazak sa nadimkom, izbor junaka, bitka kreće sama, palica pomera samo svog junaka, statistika na telefonu, a
+  posle povratka na mapu sledeća bitka zadrži istu sobu i sve igrače. Bez greške stranice.
 - **Brzina:** vreme crtanja istog kadra kod prve kapije, najviši kvalitet, integrisani Intel UHD: Smederevo sa 67 na 36 ms,
   Kruševac sada 36 ms. Slika je ista osim sitnica (do 0,3% piksela, iskre i treperenje). Kad računar ne stiže, automatski
   kvalitet i dalje spušta nivo: srednji je 28 ms (bio je 51), niski 13 (bio je 27).
