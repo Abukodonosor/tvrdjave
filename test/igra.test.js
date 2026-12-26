@@ -18,7 +18,7 @@ import { createPicks } from '../public/engine/ui/izbori.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
 const setup = (fort, kind) => {
-  const map = makeMap(fort),
+  const map = makeMap(fort, kind),
     content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned: 3 })] });
   return { map, content };
 };

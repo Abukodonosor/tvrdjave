@@ -2,6 +2,7 @@
 // zlato, jacinu i broj neprijatelja; svaka osvojena tvrdjava povecava vojsku. up: trajna pojacanja (napredak.js).
 import pohod from './pohod.js';
 import odbrana from './odbrana.js';
+import tdMod from './td.js';
 import bosses from '../bosses/index.js';
 import { layoutOf, seedOf } from '../../svet/bojiste.js';
 import { lordsOf } from '../../svet/tvrdjave.js';
@@ -28,6 +29,8 @@ const FOE = {
     odbrana: [F(1.8, 2.5, 1.7), F(1.8, 2.6, 1.6), F(2.2, 3.4, 2), F(2.7, 4.4, 2.4), F(3.2, 5.5, 2.8)],
     napad: [F(1.1, 1.2, 1.05), F(1.35, 1.7, 1.25), F(1.7, 2.4, 1.6), F(2, 3, 1.8), F(2.5, 3.9, 2.3)],
   },
+  // teska bitka: slabe tvrdjave dobijaju i dodatak, inace bi ista mnozila tamo jedva osetili
+  STEEP = { odbrana: [1.4, 1.75, 1.5, 1.05, 0.95], napad: [1.25, 1.4, 1.25, 1.05, 1] },
   NATURE_DMG = [45, 70, 100, 130, 165];
 
 // i = redni broj talasa u celoj bici: vise vrsta i vece grupe kako bitka odmice
@@ -71,6 +74,17 @@ const NAPAD = {
   bascelik: ['Čelični gnev', 'Dok ptica leti, neranjiv je. Oborite pticu!'],
 };
 
+// Kule u odbrani: sve sto gadja ili pomaze iz TD moda; zidovi, zamke i ostalo za lavirint nemaju smisla uz bedem.
+const LAVIRINT = new Set(['zid', 'velesovo-blato', 'siljci', 'svetogorov-kamen']);
+const KULE = tdMod.td.towers.filter(t => !LAVIRINT.has(t.id)).map(t => (t.cat === 'lavirint' ? { ...t, cat: 'magija' } : t));
+const tdHold = d => ({
+  ...tdMod.td,
+  towers: KULE,
+  favorites: Object.fromEntries(Object.entries(tdMod.td.favorites).map(([h, l]) => [h, l.filter(id => !LAVIRINT.has(id))])),
+  build: { ...tdMod.td.build, reach: 5, smash: 2 },
+  startGold: 160 + d * 40,
+});
+
 // strelci na zidinama (pojacanje `strelci`): po dva iza svake kapije, stoje i gadjaju
 const archers = (n, d) =>
   n > 0
@@ -89,8 +103,9 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
     R = relicEffect(relics),
     L = TEZINE[cleanLevel(level) - 1],
     again = 1 + Math.min(20, Math.max(0, round || 0)) * 0.35, // svaki sledeci pohod je tezi
-    HP = again * L.hp,
-    DMG = again * L.dmg,
+    steep = cleanLevel(level) === 3 ? STEEP[hold ? 'odbrana' : 'napad'][d - 1] : 1,
+    HP = again * L.hp * steep,
+    DMG = again * L.dmg * steep,
     foe = probe ?? FOE[hold ? 'odbrana' : 'napad'][d - 1]; // probe: samo za merenje (tools/balans.mjs --foe)
   const lords = lordsOf(fort).filter(id => bosses.some(b => b.id === id && b.boss)),
     boss = lords.at(-1),
@@ -141,6 +156,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
     tezina: cleanLevel(level),
     // ponude za izbor ne iskacu, nego cekaju igraca: poboljsanja se ne uzimaju sama usred borbe, prva magija tek kad
     // bitka krene, a zelja bunara ima vise vremena
+    ...(hold ? { td: tdHold(d), statuses: tdMod.statuses } : {}),
     talents: { first: 20 + d * 3 },
     upgrades: { ...pohod.upgrades, auto: 600 },
     wishes: { ...pohod.wishes, vote: 45 },
@@ -154,6 +170,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
         text: hold ? 'mode.odbrana' : 'mode.pohod',
         objective: hold ? 'obj.hold' : 'obj.trek',
         first: 20 + d * 3,
+        holdFirst: 18, // vreme da se podignu prve kule
         bossMult,
         startLevel: 1 + (d - 1) * 4 + U.junak,
         foe: { hp: foe.hp * (trait.hp ?? 1) * HP, dmg: foe.dmg * (trait.dmg ?? 1) * DMG, speed: trait.speed ?? 1 },

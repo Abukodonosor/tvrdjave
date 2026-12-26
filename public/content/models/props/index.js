@@ -18,6 +18,7 @@ import * as zamak from './zamak.js';
 import * as prodavnice from './prodavnice.js';
 import * as ostalo from './ostalo.js';
 import * as tdKule from './td-kule.js';
+import { postolje } from './postolje.js';
 import { tdKule2 } from './td-kule-2.js';
 
 const all = mod => Object.values(mod).filter(md => md && md.parts);
@@ -40,4 +41,5 @@ export default [
   ...all(ostalo),
   ...all(tdKule),
   ...tdKule2,
+  postolje,
 ];

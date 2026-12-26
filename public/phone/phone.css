@@ -2105,7 +2105,7 @@ button.sell {
   background: #18141df2;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  z-index: 8;
+  z-index: 12;
 }
 .picks[hidden],
 .mates[hidden] {

@@ -3,6 +3,7 @@
 // sa lukom), zamah oruzja junaka iz blizine, indikator nisanjenja na tlu i jasna oznaka zakljucane mete. Vazne
 // oznake rastu sa zumom kamere (feel.zk), pa se vide i kad je kamera daleko. Projektili, zone, cestice, svetla i
 // brojevi stete su u fx.js. Modeli dolaze iz registra po id-u (u.model); bez modela se crta jednostavan oblik.
+import { slotFree } from '../engine/sim/td-hold.js';
 import { hex } from '../render/common.js';
 import { feel, abilityGeom } from './fx.js';
 import { HERO_VFX } from '../content/vfx/index.js';
@@ -554,7 +555,15 @@ export function createSiegeDraw(r, vox, content, sprite) {
           r.decal(cx, y + 0.08, cz, n / 2, n / 2, 0, 2, 0.35, c, 0.7, true);
           if (p.range) r.decal(cx, y + 0.1, cz, p.range, p.range, 0, 1, 0.03, c, 0.7, true);
         }
-        if (picks.length) r.dress?.('build', { nav, grid: g, cell: s.td.cell, picks });
+        // odbrana: slobodna mesta svetle, crvena mreza polja bi bila samo sum
+        if (s.td.hold && picks.length)
+          for (const q of s.td.slots)
+            if (slotFree(s.td, q)) {
+              const y = nav.height(q.x, q.z);
+              r.decal(q.x, y + 0.09, q.z, 1.05, 1.05, 0, 2, 0.35, BUILD_OK, 0.55 + 0.2 * Math.sin(t * 3), true);
+              r.glow('pyr', q.x, y + 1.5 + 0.15 * Math.sin(t * 3), q.z, 0.35, 0.45, 0.35, 0, BUILD_OK, 0.9, Math.PI);
+            }
+        if (picks.length && !s.td.hold) r.dress?.('build', { nav, grid: g, cell: s.td.cell, picks });
       }
       // neprijatelji: horde u jednostavnijem LOD-u (300+ na ekranu), bosovi i elitni u punom
       for (const e of s.enemies ?? []) {

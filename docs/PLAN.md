@@ -88,3 +88,15 @@ Mera iznad je iz prvog kruga. Posle širenja (12 bitaka po polju, odbrana / napa
 - Kod starih modova Bunar Sage (`public/lobby`, `public/host`, `public/dev`, `public/logic`, TD) je ostao u repou. Deo više
   ničemu ne služi u ovoj igri, ali brisanje je zasebna odluka.
 - Bot nije čovek: težinu i dužinu bitke treba proveriti igranjem, a zvuk po sluhu i na pravom telefonu.
+
+## Treći krug: primedbe posle probe
+
+| Odluka | Zašto |
+|---|---|
+| Svi izbori (talenti, poboljšanje, želja, prva magija) su u jednom uskom panelu sa strane; otvara ga samo igrač | Četiri prozora su iskakala preko sredine i birala sama posle 12 do 20 s |
+| Kartice junaka su zbijen stubac uz ivicu; saigrači na telefonu imaju samo ime i život | Pet igrača je prekrivalo bojište |
+| Držanje desnog tastera (desnog palca) napada bez prekida, i u prazno | Prelaz miša preko panela je gasio napad |
+| Težina 1 do 3 zvezdice po izboru igrača; snaga tvrđave je osnova. Pobeda sada daje medalje (◆) | Zvezdice i medalje ne smeju da se mešaju. Lako daje najviše dve medalje |
+| Teško ima dodatak na slabim tvrđavama (`STEEP`) | Isti množilac se na snazi 1 do 3 jedva osećao |
+| U odbrani se grade kule (sistem iz TD moda) samo na zadatim mestima uz zidine; u napadu ih nema | Pravilo korisnika. Bez lavirinta: neprijatelj ide kroz kapije, a zidovi i zamke iz TD moda ne postoje |
+| Kule ostaju i posle izgubljenog pokušaja, a bosovi ih ruše u prolazu | Zlato uloženo u kule ne sme da propadne zbog jedne greške |

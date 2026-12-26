@@ -611,6 +611,10 @@ kbd {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+#h-level {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
 .tb .st b {
   font-size: 1.05rem;
 }
@@ -1936,26 +1940,6 @@ kbd {
   opacity: 0.8;
   border-left-style: dashed;
   border-left-color: var(--iron-hi);
-}
-.auto-tag {
-  position: absolute;
-  left: 0.35rem;
-  top: -1rem;
-  font-size: 0.5rem;
-  font-weight: 900;
-  color: var(--ink);
-  text-shadow: none;
-  background: linear-gradient(180deg, #9fe28a, var(--green));
-  border: 0.1rem solid var(--ink);
-  border-radius: 0.12rem;
-  padding: 0 0.25rem;
-}
-.auto-tag.in {
-  position: static;
-  margin-left: auto;
-}
-.auto-tag[hidden] {
-  display: none;
 }
 .pcard.pickable {
   cursor: pointer;

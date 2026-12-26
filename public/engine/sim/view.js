@@ -302,7 +302,7 @@ export function viewFor(s, pid) {
       keys,
       teleports: s.area === 'main' ? (s.map.teleports || []).map(p => q(p.x, p.z)) : [],
       // kule igraca (TD) [qx, qz, nivo]
-      tdTowers: s.area === 'main' && s.td ? s.td.towers.map(t => [...q(t.x, t.z), t.level]) : [],
+      tdTowers: s.td && s.area === (s.td.area ?? 'main') ? s.td.towers.map(t => [...q(t.x, t.z), t.level]) : [],
       // kapije i kule iz simulacije; dok ih simulacija nema (stara mapa), iz podataka mape (oznake iznad)
       ...(() => {
         const d = s.area === 'main' ? minimapDefenses(s, q) : { gates: [], towers: [] };

@@ -150,7 +150,7 @@ export function createTdPanel({ send, info, lang = () => 'sr', keys = false, onC
       `<button type="button" class="${cls}" data-td="${act}" ${data}${off ? ' disabled' : ''}>${label}</button>`;
     const num = v => (typeof v === 'number' && lang() === 'sr' ? String(v).replace('.', ',') : v);
     const next =
-      `<div class="tdp-top"><b>${esc(t('title'))} ${esc(m.count)}</b><small>${esc(t('walls'))} ${esc(m.walls)}</small>` +
+      `<div class="tdp-top"><b>${esc(t('title'))} ${esc(m.count)}</b>${m.walls ? `<small>${esc(t('walls'))} ${esc(m.walls)}</small>` : ''}` +
       (m.path
         ? btn(
             'path',
@@ -261,7 +261,7 @@ export function createTdPanel({ send, info, lang = () => 'sr', keys = false, onC
     // true = taster je potrosen
     key(code) {
       if (!td) return false;
-      if (code === PATH_KEY) {
+      if (code === PATH_KEY && td.path) {
         send({ k: 'tdPath', v: !td.path?.on });
         return true;
       }

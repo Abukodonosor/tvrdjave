@@ -23,6 +23,7 @@ import {
   tryCells,
   tdFootprint,
 } from './td.js';
+import { holdBuild } from './td-hold.js';
 import { mazePlan } from './td-maze.js';
 import { botWantsGuard } from './kombo.js';
 
@@ -364,7 +365,8 @@ export function botsThink(s, bots, { fieldBudget = Infinity } = {}) {
   const phase = s.mode.phases[s.dir.phase];
   const open = s.dir.lanes;
   const ctx = { budget: fieldBudget };
-  const raid = s.level?.surge && !s.td ? raidSize(s, foes) : 0;
+  const maze = s.td && !s.td.hold; // lavirint TD moda; u odbrani tvrdjave kule stoje na zadatim mestima
+  const raid = s.level?.surge && !maze ? raidSize(s, foes) : 0;
   for (const b of bots) {
     const h = s.players[b.pid];
     if (!h) continue;
@@ -398,9 +400,9 @@ export function botsThink(s, bots, { fieldBudget = Infinity } = {}) {
     // TD: zlato prvo ide na kule (prodavnica tek kad su sve sagradjene i na najvisem nivou)
     const farOut = Math.hypot(h.x - s.well.x, h.z - s.well.z) > FAR_SHOP;
     // TD na zajednickoj mapi: junak je glavno oruzje, pa posle svakog drugog talasa zlato ide na predmete i knjige
-    const heroTurn = s.td && s.td.wave % 2 === 1 && s.td.state === 'build' ? 500 : Infinity;
-    const floor = s.td ? (tdBuilding(s) ? heroTurn : 1500) : 700;
-    const rich = h.gold > (farOut && !s.td ? FAR_SHOP_GOLD : Math.max(floor, cheapest * 2));
+    const heroTurn = maze && s.td.wave % 2 === 1 && s.td.state === 'build' ? 500 : Infinity;
+    const floor = maze ? (tdBuilding(s) ? heroTurn : 1500) : 700;
+    const rich = h.gold > (farOut && !maze ? FAR_SHOP_GOLD : Math.max(floor, cheapest * 2));
     const rested = s.t - (b.shopT ?? -Infinity) > SHOP_REST;
     if (s.area === 'main' && ((rich && rested) || h.hp < h.maxHp * 0.25)) b.mode = 'shop';
     if (b.mode === 'shop') {
@@ -451,7 +453,12 @@ export function botsThink(s, bots, { fieldBudget = Infinity } = {}) {
         siegeCommand(s, b.pid, { kind: 'target', id: key.id });
         goal = key;
       } else goal = near ? near.e : null;
-    } else if (s.td) {
+      // odbrana: gradi i popravlja usput, a kad je mirno ide do sledeceg mesta
+      if (s.td?.hold) {
+        const spot = holdBuild(s, h, b.i, { want: tdWant, cost: costFor, cmd: c => siegeCommand(s, b.pid, c), reach: s.mode.td.build.reach });
+        if (spot && (!near || near.d > 9)) goal = spot;
+      }
+    } else if (maze) {
       const g = tdGoal(s, b, h, near);
       goal = g ? g.goal : near ? near.e : null;
       direct = !!g?.direct;

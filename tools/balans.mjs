@@ -19,7 +19,7 @@ import { playMatch } from '../public/engine/sim/bot.js';
 const FORTS = [...SVE, FINAL];
 function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round, level }) {
   const fort = FORTS.find(f => f.id === id),
-    map = makeMap(fort),
+    map = makeMap(fort, kind),
     content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned, foe, relics, round, level, up: Object.fromEntries(Object.keys(POJACANJA).map(k => [k, up === 'tezina' ? fort.diff - 1 : +up])) })] });
   const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: hero, color: '#f00' }], seed });
   let deaths = 0;
@@ -27,7 +27,7 @@ function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round, level 
   s.hooks.onKill = (st, u, by) => ((deaths += u.type === 'hero' ? 1 : 0), onKill(st, u, by));
   const r = playMatch(s, { maxMin: 25, idle }),
     h = s.heroes[0];
-  return { diff: fort.diff, id, kind, hero, over: r.over, min: r.t / 60, well: s.well.hp / s.well.maxHp, deaths, tries: s.dir.trek.tries, level: h.level };
+  return { diff: fort.diff, id, kind, hero, over: r.over, min: r.t / 60, well: s.well.hp / s.well.maxHp, deaths, tries: s.dir.trek.tries, level: h.level, kule: s.td?.towers.length ?? 0, nivoi: s.td?.towers.reduce((a, t) => a + t.level, 0) ?? 0 };
 }
 
 if (process.argv[2] === '--radnik') {
@@ -69,7 +69,7 @@ if (process.argv[2] === '--radnik') {
   for (const kind of ['odbrana', 'napad'])
     for (let d = 1; d <= 5; d++) {
       const l = rows.filter(r => r.kind === kind && r.diff === d);
-      if (l.length) console.log(`${kind} ${d}: pobede ${l.filter(r => r.over === 'won').length}/${l.length}, ${avg(l, 'min')} min, smrti ${avg(l, 'deaths')}, padovi ${avg(l, 'tries')}, bunar ${avg(l, 'well')}, nivo ${avg(l, 'level')}`);
+      if (l.length) console.log(`${kind} ${d}: pobede ${l.filter(r => r.over === 'won').length}/${l.length}, ${avg(l, 'min')} min, smrti ${avg(l, 'deaths')}, padovi ${avg(l, 'tries')}, bunar ${avg(l, 'well')}, nivo ${avg(l, 'level')}${kind === 'odbrana' ? `, kula ${avg(l, 'kule')} (nivoa ${avg(l, 'nivoi')})` : ''}`);
     }
   if (process.argv.includes('-v')) for (const r of rows) console.log(JSON.stringify(r));
 }

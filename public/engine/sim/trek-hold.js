@@ -8,6 +8,7 @@ import { spawnEnemy, spawnSummon } from './spawn.js';
 import { teleport } from './director.js';
 import { lordScale, foeScale } from './trek.js';
 import { giveGold } from './heroes.js';
+import { initHoldTd } from './td-hold.js';
 
 const LINE = 1.3,
   ALARM = [0.6, 0.3];
@@ -34,6 +35,7 @@ export function enterHold(s, T, arena) {
   T.archers = [];
   T.posts = arena.stages.filter(a => a.gate).map(a => post(s, T, H.gate, a.gate.x, a.gate.z, arena));
   manWalls(s, T, arena);
+  initHoldTd(s, arena);
 }
 
 // strelci iza kapija (hold.archers): stanu na pocetku i ponovo pred svaki napad; kapija ne mora da stoji
@@ -69,6 +71,8 @@ export const actOf = (T, ch) => ch.acts?.[T.act] ?? ch;
 // Vraca 'won' kad je boss pao, 'lost' kad je izvor srusen, inace null.
 export function tickHold(s, T, ch, arena, dt, say) {
   if (T.core.dead) return 'lost';
+  // gradi se uvek; `build` je zatisje izmedju napada (panel tada ostaje otvoren)
+  if (s.td) s.td.state = s.enemies.some(e => !e.dead && e.area === s.area) ? 'wave' : 'build';
   // cela kapija drzi neprijatelje napolju; nasi izlaze i ulaze slobodno
   for (const g of T.posts) {
     if (g.dead) {

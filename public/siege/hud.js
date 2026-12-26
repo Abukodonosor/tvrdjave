@@ -856,9 +856,9 @@ export function createHud(opts) {
       setText($('h-time'), clock(realSec(s.t)));
       setText($('h-kills'), compact(s.kills ?? 0));
       setHidden($('h-wave').parentElement, !!s.mode.fortDiff); // talas pise uz cilj bitke
-      setText($('h-wave'), s.td ? s.td.wave : (s.dir?.wave ?? 0));
+      setText($('h-wave'), s.td && !s.td.hold ? s.td.wave : (s.dir?.wave ?? 0));
       // TD: talas i odbrojavanje gradnje (i telefonima kao `stage`)
-      const td = s.td;
+      const td = s.td?.hold ? null : s.td;
       if (td) {
         const of = s.mode.td?.waves?.count ?? 1,
           every = s.mode.td?.waves?.bossEvery ?? 0,

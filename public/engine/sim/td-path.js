@@ -26,6 +26,7 @@ const tollOf = t => (t.def.trap || t.broken ? 0 : BLOCK + Math.round((t.maxHp * 
 
 // posle svake promene kule (sagradjena, unapredjena, ostecena, srusena, popravljena, uklonjena)
 export function syncTower(s, t, gone = false) {
+  if (s.td.hold) return void s.td.ver++; // bez lavirinta: put se ne menja
   const T = s.td,
     c = gone ? 0 : tollOf(t);
   if (c === (t.toll ?? 0)) return;

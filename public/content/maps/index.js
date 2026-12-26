@@ -2,4 +2,4 @@
 import { makeMap } from '../../svet/bojiste.js';
 import { FORTS } from '../../svet/tvrdjave.js';
 
-export default [makeMap(globalThis.__CFG?.fort ?? FORTS[0])];
+export default [makeMap(globalThis.__CFG?.fort ?? FORTS[0], globalThis.__CFG?.kind)];

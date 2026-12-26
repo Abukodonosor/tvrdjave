@@ -280,7 +280,9 @@ export function createDirector({ map, listen = true, tuning = TUNING }) {
       st.wellHp = s.well.hp;
       if (s.area === 'main' && st.t - st.wellHitT < T.wellHot && nearHero(s.well.x, s.well.z, T.wellNear))
         threats.push([s.well.x, s.well.z]);
-      if (!heroes.length) heroes.push([s.well?.x ?? map.well.x, s.well?.z ?? map.well.z]);
+      // niko nije ziv: u tvrdjavi se gleda izvor (tamo se i ustaje), a bunar samo kad je borba u logoru
+      const keep = s.area !== 'main' ? (s.dir?.trek?.core ?? s.areaEntry) : null;
+      if (!heroes.length) heroes.push(keep ? [keep.x, keep.z] : [s.well?.x ?? map.well.x, s.well?.z ?? map.well.z]);
       if (st.mode === 'free' && st.free) {
         // slobodna: drzi se bojista (ne odlazi u prazninu), bez pravila "svi junaci u kadru"
         const c = clampToRect(cam, st.free.x, st.free.z, st.free.viewW, aspect, rect, T.edgeMargin);

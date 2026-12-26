@@ -164,15 +164,34 @@
 }
 /* telefon: ispod trake sa zivotom i ikonicama, izmedju mini-mape i torbe */
 .phone .tdp {
-  top: 54px;
-  left: 14%;
-  right: 23%;
+  top: 50px;
+  right: 6px;
+  z-index: 12;
+  width: 252px;
+  max-height: 146px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+.phone .tdp-cats button {
+  padding: 2px 4px;
+  font-size: 12px;
+}
+.phone .tdp-cur,
+.phone .tdp-here {
+  flex-wrap: wrap;
+}
+.phone .tdp-cur button {
+  flex: 1;
+}
+.phone .swap .tdp {
+  right: auto;
+  left: 6px;
 }
 @media (orientation: portrait) {
   .phone .tdp {
     top: 106px;
-    left: 4px;
-    right: 4px;
+    max-height: 190px;
   }
   .phone .tdp-cats button {
     padding: 3px 5px;
@@ -194,14 +213,50 @@
 }
 /* racunar domacina: levo, iznad kartice junaka, da sredina ekrana (junak) ostane slobodna */
 #host-panels .tdp {
-  left: 3.4rem; /* desno od kolone akcija (siege/action-col.js) */
-  bottom: 10rem;
-  width: min(30rem, 36vw);
+  /* isto mesto i sirina kao panel izbora (siege.css, .hp-pick): uz kolonu akcija, van sredine */
+  left: 5rem;
+  top: 7rem;
+  width: 13.5rem;
+  max-height: min(19rem, calc(100vh - 21rem));
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6a5630 transparent;
   pointer-events: auto;
-  font-size: 0.85rem;
+  font-size: 0.65rem;
+}
+#host-panels .tdp button {
+  min-height: 1.4rem;
+  padding: 0.1rem 0.35rem;
+}
+#host-panels .tdp-cats button {
+  padding: 0.1rem 0.15rem;
+}
+#host-panels .tdp-list {
+  flex-direction: column;
+  align-items: stretch;
+}
+#host-panels .tdp-list button {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+#host-panels .tdp-list small {
+  margin-left: auto;
+}
+#host-panels .tdp-cur,
+#host-panels .tdp-here {
+  flex-wrap: wrap;
+}
+#host-panels .tdp-cur small {
+  white-space: normal;
+}
+#host-panels .tdp-cur button,
+#host-panels .tdp-here button {
+  flex: 1;
 }
 #host-panels .tdp small {
-  font-size: 0.72rem;
+  font-size: 0.55rem;
 }
 
 /* Panel izabrane kule ili zida (engine/ui/td-sel.js): uz kulu na racunaru, uz desni palac na telefonu. Velika

@@ -13,6 +13,7 @@ const SUPPORT = new Set(['wall', 'aura', 'heal', 'summon', 'income']);
 const r1 = v => Math.round(v * 10) / 10;
 const cfg = s => s.mode.td || {};
 const bonds = s => cfg(s).bonds || {};
+const zoneOf = s => s.td?.area ?? 'main';
 const d2 = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -60,7 +61,7 @@ export function setLevel(s, t, L) {
 export function refreshBonds(s) {
   const T = s.td,
     B = bonds(s),
-    live = s.heroes.filter(h => !h.dead && h.area === 'main'),
+    live = s.heroes.filter(h => !h.dead && h.area === zoneOf(s)),
     R2 = (B.near?.r ?? 8) ** 2,
     fav = B.fav?.power ?? 0;
   for (const t of T.towers) {
@@ -103,7 +104,7 @@ export const powerOf = (s, t) =>
 export function chargeTowers(s, h, ab) {
   const C = bonds(s).charge,
     tags = ab?.tags || [];
-  if (!C || !s.td || s.area !== 'main') return 0;
+  if (!C || !s.td || s.area !== zoneOf(s)) return 0;
   let n = 0;
   for (const t of s.td.towers) {
     const want = t.def.charge || [];
@@ -254,11 +255,13 @@ function support(s, t) {
       const shield = st.shield && t.shieldT <= 0;
       if (shield) t.shieldT = 6;
       for (const h of s.heroes) {
-        if (h.dead || h.area !== 'main' || d2(h, t) > t.range * t.range) continue;
+        if (h.dead || h.area !== t.area || d2(h, t) > t.range * t.range) continue;
         if (heal(s, t, h, st.heal * pw) > 0) any = true;
         if (shield) ((h.shield = Math.max(h.shield || 0, st.shield * pw)), (h.shieldT = 6), (any = true));
       }
-      if (st.well && s.well.hp > 0) s.well.hp = Math.min(s.well.maxHp, s.well.hp + st.well * pw * (s.mods.heal ?? 1));
+      const core = s.td.hold ? s.dir.trek?.core : null; // u tvrdjavi leci izvor, ne bunar u logoru
+      if (st.well && core && !core.dead) core.hp = Math.min(core.maxHp, core.hp + st.well * pw);
+      else if (st.well && s.well.hp > 0) s.well.hp = Math.min(s.well.maxHp, s.well.hp + st.well * pw * (s.mods.heal ?? 1));
       return any;
     }
     case 'summon': {
@@ -275,7 +278,7 @@ function support(s, t) {
         atkCd: 0.9,
         taunt: t.ef.taunt,
       };
-      const ctx = { caster: t, side: 0, level: 1, power: pw, mult: 1, tags: [], area: 'main' };
+      const ctx = { caster: t, side: 0, level: 1, power: pw, mult: 1, tags: [], area: t.area };
       const m = spawnSummon(s, ctx, u, t.x + Math.cos(a) * 1.8, t.z + Math.sin(a) * 1.8);
       m.home = t; // vraca se kuli, ne prati junaka
       t.pets.push(m);
@@ -306,7 +309,7 @@ export const dropPets = t => {
 
 function smash(s, dt) {
   for (const e of s.enemies) {
-    if (!e.td || e.dead || e.stun || !(e.boss || e.guard)) continue;
+    if (!(e.td || s.td.hold) || e.dead || e.stun || !(e.boss || e.guard)) continue;
     if ((e.smashT = (e.smashT ?? 0) - dt) > 0) continue;
     if (e.aggro && s.byId.get(e.aggro)?.type === 'hero') continue;
     const reach = (e.r || 0.5) + Math.min(e.range, 2) + 1;
@@ -355,7 +358,7 @@ export function hurtTower(s, t, amount, src = null) {
 
 export function tickTdTowers(s, dt) {
   const T = s.td;
-  if (!T || s.area !== 'main') return;
+  if (!T || s.area !== zoneOf(s)) return;
   if (s.tick % 10 === 0) refreshBonds(s);
   smash(s, dt);
   for (const t of T.towers) {

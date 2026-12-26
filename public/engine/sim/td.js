@@ -11,6 +11,7 @@ import { emit } from './units.js';
 import { spawnEnemy } from './spawn.js';
 import { giveGold } from './heroes.js';
 import { fail } from './shop.js';
+import { snapSlot } from './td-hold.js';
 import { realSec } from './tempo.js';
 import { surgeOf, squadFor, roomLeft, nextChampion, surgeSize, superEvery, ramp, lateHp } from './surge.js';
 import {
@@ -48,6 +49,7 @@ const cfg = s => s.mode.td || {};
 const buildCfg = s => cfg(s).build || {};
 const size = s => buildCfg(s).size ?? 2;
 const reach = s => buildCfg(s).reach ?? 3.5;
+const zoneOf = s => s.td?.area ?? 'main'; // odbrana tvrdjave gradi u areni (td-hold.js)
 const typeOf = (s, id) => (cfg(s).towers || []).find(t => t.id === id) || null;
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -69,7 +71,7 @@ const lanesAt = (s, n) => s.td.lanes.filter(L => L.from <= n);
 
 // najvise kula celog tima; zidovi se broje posebno, da lavirint ne trosi mesta za prave kule
 const capOf = (s, M) => (M ? M.base + M.perPlayer * Math.max(1, s.heroes.length) : Infinity);
-export const towerCap = s => capOf(s, buildCfg(s).max);
+export const towerCap = s => s.td?.slots?.length ?? capOf(s, buildCfg(s).max);
 export const wallCap = s => capOf(s, buildCfg(s).walls);
 const count = (s, wall) => s.td.towers.reduce((n, t) => n + (!!t.def.wall === wall ? 1 : 0), 0);
 
@@ -362,6 +364,10 @@ export function tdLeak(s, e) {
 
 // Mesto ispred junaka: kula size x size cije je sredina ~1,6 polja ispred njega (gornji levi ugao).
 export function frontSpot(s, h) {
+  if (s.td.hold) {
+    const q = snapSlot(s.td, h.x, h.z);
+    return { cx: q.cx, cz: q.cz };
+  }
   const n = size(s),
     px = h.x + Math.cos(h.face || 0) * 1.6,
     pz = h.z + Math.sin(h.face || 0) * 1.6;
@@ -409,7 +415,7 @@ function mobOnSpot(s, cx, cz) {
     e =>
       !e.dead &&
       !e.fly &&
-      e.area === 'main' &&
+      e.area === zoneOf(s) &&
       e.x + e.r > cx &&
       e.x - e.r < cx + n &&
       e.z + e.r > cz &&
@@ -423,6 +429,10 @@ function mobOnSpot(s, cx, cz) {
 export function buildPreview(s, h, spot = frontSpot(s, h)) {
   const T = s.td;
   if (!T) return null;
+  if (T.hold) {
+    const q = snapSlot(T, spot.cx + 1, spot.cz + 1);
+    spot = { cx: q.cx, cz: q.cz };
+  }
   const def = typeOf(s, h.tdPick);
   const key = `${spot.cx},${spot.cz},${T.ver},${h.tdPick ?? ''},${openLanes(s).length}`;
   let c = T.preview.get(h.id);
@@ -432,7 +442,7 @@ export function buildPreview(s, h, spot = frontSpot(s, h)) {
       mid = centerOf(s, spot.cx, spot.cz);
     const w = T.grid.w,
       way =
-        r.ok && def && !def.trap
+        r.ok && def && !def.trap && !T.hold
           ? tryCells(
               s,
               footprint(s, spot.cx, spot.cz).map(([x, z]) => z * w + x),
@@ -447,7 +457,7 @@ export function buildPreview(s, h, spot = frontSpot(s, h)) {
         ok: r.ok,
         reason: r.reason ?? null,
         range,
-        cover: range ? coverAt(s, mid.x, mid.z, range) : 0,
+        cover: range && !T.hold ? coverAt(s, mid.x, mid.z, range) : 0,
         grow: Math.round(way?.grow ?? 0),
         closes: way?.closes ?? false,
       },
@@ -488,14 +498,16 @@ export function buildTower(s, h, cmd) {
   const T = s.td;
   if (!T) return fail('noTd');
   if (h.dead) return fail('dead');
-  if (s.area !== 'main') return fail('inArena');
+  if (s.area !== zoneOf(s)) return fail('inArena');
   const def = typeOf(s, cmd.type);
   if (!def) return fail('unknownTower');
   const given = Number.isInteger(cmd.cx) && Number.isInteger(cmd.cz);
-  const { cx, cz } = given ? { cx: cmd.cx, cz: cmd.cz } : frontSpot(s, h);
+  let { cx, cz } = given ? { cx: cmd.cx, cz: cmd.cz } : frontSpot(s, h);
+  // klik blizu mesta je klik na mesto
+  if (T.hold && given) ({ cx, cz } = snapSlot(T, cx + 1, cz + 1, 3) ?? { cx, cz });
   const lim = typeRules(s, h, def);
   if (!lim.ok) return lim;
-  if (!def.trap && mobOnSpot(s, cx, cz)) return fail('mob');
+  if (!def.trap && !T.hold && mobOnSpot(s, cx, cz)) return fail('mob');
   const r = spotRules(s, h, cx, cz);
   if (!r.ok) return r;
   const cost = priceFor(s, h, def, def.levels[0].cost);
@@ -511,7 +523,7 @@ export function buildTower(s, h, cmd) {
     kind: def.id,
     def,
     side: 0,
-    area: 'main',
+    area: zoneOf(s),
     owner: h,
     branch: null,
     broken: false,
@@ -608,7 +620,7 @@ export function repairTd(s, h, id) {
   if (c === null) return fail('full');
   if (s.t - (t.hurtT ?? -1e9) < (buildCfg(s).calm ?? 2)) return fail('unsafe');
   // rusevina se prolazi: ne podize se dok cudoviste stoji na njoj
-  if (t.broken && !t.def.trap && mobOnSpot(s, t.cx, t.cz)) return fail('mob');
+  if (t.broken && !t.def.trap && !s.td.hold && mobOnSpot(s, t.cx, t.cz)) return fail('mob');
   if (h.gold < c) return fail('noGold');
   h.gold -= c;
   t.hp = t.maxHp;
@@ -647,7 +659,7 @@ export function tdView(s, h) {
   const T = s.td;
   if (!T) return null;
   const W = cfg(s).waves || {};
-  const spot = !h.dead && s.area === 'main' ? buildPreview(s, h) : null;
+  const spot = !h.dead && s.area === zoneOf(s) ? buildPreview(s, h) : null;
   const t = towerNear(s, h);
   const next = T.state === 'build' ? T.wave + 1 : T.wave,
     cap = towerCap(s);
@@ -661,8 +673,9 @@ export function tdView(s, h) {
     towers: count(s, false),
     cap: Number.isFinite(cap) ? cap : null,
     walls: count(s, true),
-    wallCap: Number.isFinite(wallCap(s)) ? wallCap(s) : null,
-    path: pathView(s, h),
+    wallCap: !T.hold && Number.isFinite(wallCap(s)) ? wallCap(s) : null,
+    hold: !!T.hold,
+    path: T.hold ? null : pathView(s, h),
     mine: T.towers.filter(x => x.owner === h).length,
     pick: h.tdPick ?? null,
     spot: spot ? { ...spot } : null,
@@ -773,7 +786,7 @@ function towerView(s, h, t) {
     broken: t.broken,
     power: Math.round(powerOf(s, t) * 100),
     range: t.range,
-    cover: t.def.wall || t.broken ? 0 : coverAt(s, t.x, t.z, t.range),
+    cover: t.def.wall || t.broken || s.td.hold ? 0 : coverAt(s, t.x, t.z, t.range),
     mine: t.owner === h,
   };
 }

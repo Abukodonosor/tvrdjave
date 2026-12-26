@@ -70,7 +70,43 @@ export function baseLayout(fort, seed = seedOf(fort.id)) {
 const okGrid = g => Array.isArray(g) && g.length === AH && g.every(r => typeof r === 'string' && r.length === AW);
 export const layoutOf = f => (okGrid(f.grid) && f.gates && f.core ? f : baseLayout(f));
 
-export function makeMap(fort) {
+// Mesta za kule u odbrani: 2x2 polja tik uz unutrasnju stranu zida, po cetiri oko svake kapije, i tri oko izvora.
+// Nacrt sme da ih zada sam (`slots`: [{ x, z }] sredine u poljima osnove), npr. tamo gde kule stvarno stoje.
+function slotsFor(get, L, gates, ax, az) {
+  if (L.slots) return L.slots.map(q => ({ cx: ax + Math.round(q.x) - 1, cz: az + Math.round(q.z) - 1, gate: gates.findIndex(g => g.z > q.z && !gates.some(o => o.z > q.z && o.z < g.z)) }));
+  const open = '=.,csb',
+    ok = (x, z) => [0, 1].every(i => [0, 1].every(j => open.includes(get(ax + x + i, az + z + j) ?? '_'))),
+    walled = (x, z) => [[-1, 0], [-1, 1], [2, 0], [2, 1], [0, 2], [1, 2], [0, -1], [1, -1]].filter(([i, j]) => get(ax + x + i, az + z + j) === 'Z').length;
+  const out = [],
+    far = (x, z, d) => out.every(o => Math.hypot(o.cx - ax - x, o.cz - az - z) >= d);
+  const pick = (n, list, gate) => {
+    for (const q of list.sort((a, b) => a.s - b.s || a.x - b.x)) {
+      if (n <= 0) return;
+      if (far(q.x, q.z, 4)) (out.push({ cx: ax + q.x, cz: az + q.z, gate }), n--);
+    }
+  };
+  gates.forEach((g, i) => {
+    const list = [];
+    for (let z = g.z - 9; z <= g.z - 3; z++)
+      for (let x = g.x - 14; x <= g.x + 13; x++) {
+        const dx = Math.abs(x + 1 - g.x);
+        // prolaz kroz kapiju ostaje slobodan
+        if (dx < 7 || z < 2 || !ok(x, z) || !walled(x, z)) continue;
+        list.push({ x, z, s: dx + (g.z - z) * 1.5 });
+      }
+    pick(4, list, i);
+  });
+  const near = [];
+  for (let z = 3; z < AH - 4; z++)
+    for (let x = 3; x < AW - 4; x++) {
+      const d = Math.hypot(x + 1 - L.core.x, z + 1 - L.core.z);
+      if (d >= 5 && d <= 10 && ok(x, z)) near.push({ x, z, s: Math.abs(d - 6.5) + (z + 1 < L.core.z ? 2 : 0) - walled(x, z) * 0.3 });
+    }
+  pick(3, near, -1);
+  return out;
+}
+
+export function makeMap(fort, kind_ = 'napad') {
   const P = PREDELI[fort.land] ?? PREDELI.brdo,
     L = layoutOf(fort),
     W = 64,
@@ -143,6 +179,8 @@ export function makeMap(fort) {
       z = Math.floor(core.z - 2);
     if ('=.,c'.includes(get(x, z))) block('zar', x, z, { light: FIRE });
   }
+  const slots = slotsFor(get, L, gates, ax, az);
+  if (kind_ === 'odbrana') for (const q of slots) prop('postolje', q.cx + 1, q.cz + 1);
   // mesto straze mora biti prohodno: pomeri ga ka kapiji ili izvoru dok ne bude
   const walk = '=.,csbfk';
   stages.forEach(st => {
@@ -157,7 +195,7 @@ export function makeMap(fort) {
   return {
     id: 'bojiste',
     name: fort.name,
-    layout: `bojiste-${seedOf(JSON.stringify([L.grid, L.gates, L.core, fort.land]))}`,
+    layout: `bojiste-${seedOf(JSON.stringify([L.grid, L.gates, L.core, fort.land, kind_]))}`,
     size: [W, H],
     play: [0, 0, W, CAMP],
     regions: [
@@ -169,7 +207,7 @@ export function makeMap(fort) {
     // horde nema; staze postoje zbog formata mape
     lanes: [15.5, 49.5].map((x, i) => ({ id: `staza-${i + 1}`, order: i + 1, spawn: { x, z: 20.5 }, barracks: { x, z: 19.5 }, iceTower: { x, z: 18.5 } })),
     arenas: [
-      { id: 'tvrdjava', theme: P.theme, trees: P.trees, decor: [['kamen-mahovina', P.court, 0.012], ['paprat', '.', 0.03]], rect: [ax, az, AW, AH], entry: { x: ax + ENTRY.x, z: az + ENTRY.z }, bossSpawn: core, stages },
+      { id: 'tvrdjava', theme: P.theme, trees: P.trees, decor: [['kamen-mahovina', P.court, 0.012], ['paprat', '.', 0.03]], rect: [ax, az, AW, AH], entry: { x: ax + ENTRY.x, z: az + ENTRY.z }, bossSpawn: core, stages, slots },
     ],
     props,
     terrain: encodeTerrain(W, H, Uint8Array.from(kind, c => CODE[c]), level),
