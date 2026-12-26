@@ -32,7 +32,7 @@ import { trekChapter } from '../engine/sim/trek.js';
 import { actOf } from '../engine/sim/trek-hold.js';
 import { viewFor, voteView } from '../engine/sim/view.js';
 import { realSec } from '../engine/sim/tempo.js';
-import { starsOf, parOf } from '../svet/napredak.js';
+import { starsOf, parOf, medals } from '../svet/napredak.js';
 import { bossesView } from '../engine/sim/bosses.js';
 import { CAST_LABELS } from '../engine/input/desktop.js';
 import { MODEL_STYLES, readModelStyle, saveModelStyle, nextModelStyle } from '../render/model-style.js';
@@ -520,10 +520,10 @@ export function createHud(opts) {
     if (s.mode.fortDiff) {
       const kind = s.mode.objective === 'obj.hold' ? 'odbrana' : 'napad',
         tries = s.dir.trek?.tries ?? 0,
-        n = starsOf({ won: s.over === 'won', tries, min: realSec(s.t) / 60, kind, diff: s.mode.fortDiff });
+        n = starsOf({ won: s.over === 'won', tries, min: realSec(s.t) / 60, kind, diff: s.mode.fortDiff, level: s.mode.tezina });
       // sta je falilo do sledece zvezde
-      const why = n === 1 ? tx('starFall') : n === 2 ? tx('starTime', { t: clock(parOf(kind, s.mode.fortDiff) * 60) }) : '';
-      if (n) setText($('end-level'), `${'★'.repeat(n)}${'☆'.repeat(3 - n)}${why ? `  ${why}` : ''}`);
+      const why = n === 1 ? tx('starFall') : n === 2 && s.mode.tezina < 2 ? tx('starEasy') : n === 2 ? tx('starTime', { t: clock(parOf(kind, s.mode.fortDiff) * 60) }) : '';
+      if (n) setText($('end-level'), `${medals(n)}${why ? `  ${why}` : ''}`);
     }
     setText(
       $('end-stats'),
@@ -852,7 +852,7 @@ export function createHud(opts) {
         s0 = s;
         gateMarks = posts.filter(p => !p.dead && s.t - (p.hurtT ?? -99) < 3).map(p => ({ x: p.x, z: p.z, label: `${Math.ceil(pct(p.hp, p.maxHp))}%` }));
       }
-      setText($('h-level'), s.mode.fortDiff ?? s.difficulty);
+      setText($('h-level'), s.mode.fortDiff ? `${s.mode.fortDiff} ${'★'.repeat(s.mode.tezina)}` : s.difficulty);
       setText($('h-time'), clock(realSec(s.t)));
       setText($('h-kills'), compact(s.kills ?? 0));
       setHidden($('h-wave').parentElement, !!s.mode.fortDiff); // talas pise uz cilj bitke

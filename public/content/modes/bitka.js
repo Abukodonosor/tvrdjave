@@ -7,7 +7,7 @@ import { layoutOf, seedOf } from '../../svet/bojiste.js';
 import { lordsOf } from '../../svet/tvrdjave.js';
 import { relicEffect } from '../../svet/oblasti.js';
 import { OSOBINE, traitOf, hazardOf } from '../../svet/osobine.js';
-import { cleanUp, parOf } from '../../svet/napredak.js';
+import { cleanUp, parOf, TEZINE, cleanLevel } from '../../svet/napredak.js';
 
 // ko brani i ko napada: vrsta vojske -> [jedinica, osnovni broj, od kog talasa, samo u odbrani?]. Druga vojska tvrdjave pomaze prvoj.
 const POOLS = {
@@ -77,7 +77,7 @@ const archers = (n, d) =>
     ? { count: 2, unit: { model: 'vojnik-luk', hp: 300 + d * 220, dmg: (9 + d * 8) * (1 + (n - 1) * 0.5), armor: 3, speed: 0, range: 8, atkCd: 1.1, attack: 'ranged', projectile: 'strela', dur: 1e6 } }
     : null;
 
-export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: probe }) {
+export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level, foe: probe }) {
   const d = Math.min(5, Math.max(1, fort.diff ?? 1)),
     pool = POOLS[fort.pool] ? fort.pool : 'vojska',
     hold = kind === 'odbrana',
@@ -87,14 +87,17 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: 
     count = trait.count ?? 1,
     U = cleanUp(up),
     R = relicEffect(relics),
+    L = TEZINE[cleanLevel(level) - 1],
     again = 1 + Math.min(20, Math.max(0, round || 0)) * 0.35, // svaki sledeci pohod je tezi
+    HP = again * L.hp,
+    DMG = again * L.dmg,
     foe = probe ?? FOE[hold ? 'odbrana' : 'napad'][d - 1]; // probe: samo za merenje (tools/balans.mjs --foe)
   const lords = lordsOf(fort).filter(id => bosses.some(b => b.id === id && b.boss)),
     boss = lords.at(-1),
     bossMult = Object.fromEntries(
       lords.map(id => {
         const b = bosses.find(o => o.id === id);
-        return [id, { hp: (LORD_HP[d - 1] / b.hp) * (trait.boss?.hp ?? 1) * foe.boss * R.boss * again, dmg: (LORD_DMG[d - 1] / b.dmg) * (trait.boss?.dmg ?? 1) * foe.dmg * again }];
+        return [id, { hp: (LORD_HP[d - 1] / b.hp) * (trait.boss?.hp ?? 1) * foe.boss * R.boss * HP, dmg: (LORD_DMG[d - 1] / b.dmg) * (trait.boss?.dmg ?? 1) * foe.dmg * DMG }];
       }),
     ),
     // slabiji bosovi pre glavnog
@@ -135,6 +138,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: 
     objective: hold ? 'obj.hold' : 'obj.trek',
     economy: { ...pohod.economy, startGold: 500 + (d - 1) * 800 + U.junak * 150 },
     fortDiff: d,
+    tezina: cleanLevel(level),
     // ponude za izbor ne iskacu, nego cekaju igraca: poboljsanja se ne uzimaju sama usred borbe, prva magija tek kad
     // bitka krene, a zelja bunara ima vise vremena
     talents: { first: 20 + d * 3 },
@@ -152,10 +156,10 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: 
         first: 20 + d * 3,
         bossMult,
         startLevel: 1 + (d - 1) * 4 + U.junak,
-        foe: { hp: foe.hp * (trait.hp ?? 1) * again, dmg: foe.dmg * (trait.dmg ?? 1) * again, speed: trait.speed ?? 1 },
+        foe: { hp: foe.hp * (trait.hp ?? 1) * HP, dmg: foe.dmg * (trait.dmg ?? 1) * DMG, speed: trait.speed ?? 1 },
         gateHp: (trait.gate ?? 1) * (1 - U.sprave * 0.1),
         trait: { name: trait.name, text: trait[kind] },
-        nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1], every: 24 - d * 2 },
+        nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1] * L.dmg, every: 24 - d * 2 },
         army: { ...base.army, cap, tiers },
         ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
         chapters: [
