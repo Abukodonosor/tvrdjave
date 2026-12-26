@@ -29,22 +29,36 @@ async function shot(id) {
       fs.rmSync(b);
     }
   }
-  await t.ev(`{ const r = ${W}.__siege.renderer3; r.setMood('zora'); r.setMood = () => {}; }`);
+  await t.ev(`{ const r = ${W}.__siege.renderer3; r.setMood('zora'); r.setMood({ ...r.mood, clear: true }); r.setMood = () => {}; }`);
   await t.ev(`{ const D = ${W}.__siege.director; D.setMode('free'); D.cam.pitch = 1.5; }`);
   await sleep(500); // granice zuma nastaju tek u prvom frejmu slobodne kamere; bez njih zoomBy odleti
-  await t.ev(`${W}.__siege.director.zoomBy(9)`);
+  // na sporom racunaru taj frejm kasni: tada sirina odleti, pa se pokusa ponovo
+  for (let k = 0; k < 6; k++) {
+    await t.ev(`${W}.__siege.director.zoomBy(9)`);
+    await sleep(900);
+    if ((await t.ev(`${W}.__siege.director.cam.viewW`)) < 400) break;
+    await t.ev(`{ const D = ${W}.__siege.director; D.setMode('auto'); D.cam.started = false; }`);
+    await sleep(700);
+    await t.ev(`${W}.__siege.director.setMode('free')`);
+    await sleep(900);
+  }
   await sleep(2500);
   const f = path.join(os.tmpdir(), `odozgo-${id}.png`);
   await t.shot(f);
   execFileSync('magick', [f, '-quality', '82', path.join(root, 'docs/tlocrti', `${id}-igra.jpg`)]);
   fs.rmSync(f);
-  const kb = fs.statSync(path.join(root, 'docs/tlocrti', `${id}-igra.jpg`)).size / 1024;
-  if (kb < 20) process.exitCode = 1;
-  console.log(id, kb < 20 ? 'PRAZNA SLIKA' : 'ok', c.problems);
+  const flat = +execFileSync('magick', [path.join(root, 'docs/tlocrti', `${id}-igra.jpg`), '-format', '%[fx:standard_deviation]', 'info:']).toString() < 0.04;
+  if (flat) process.exitCode = 1;
+  console.log(id, flat ? 'PRAZNA SLIKA' : 'ok', c.problems);
   await c.close();
 }
+// jedno kasno ucitavanje ne sme da zaustavi ceo niz: pokusaj jos jednom, pa prijavi
+const twice = id => shot(id).catch(() => shot(id)).catch(e => ((process.exitCode = 1), console.log(id, 'NIJE USPELO', e.message)));
 (async () => {
   const ids = process.argv.slice(2);
-  for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map(shot));
+  // cetiri radnika uzimaju redom, da spora tvrdjava ne zadrzava ostale
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    while (ids.length) await twice(ids.shift());
+  }));
   process.exit();
 })();

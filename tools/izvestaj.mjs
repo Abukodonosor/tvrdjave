@@ -11,8 +11,8 @@ const root = new URL('../', import.meta.url),
 const Z = [
   ['Kruševac: visinske razlike, dva bedema, šanac, Donžon, Lazarica i dvor, nepravilan obris', G, [img('tlocrti/krusevac-bitka-kapija.jpg', 'iz bitke, kapija'), img('tlocrti/krusevac-bitka-jezgro.jpg', 'iz bitke, Mali grad'), img('tlocrti/krusevac-igra.jpg', 'odozgo')]],
   ['Složen zamak za odbranu: prstenovi, donžon, kule za stajanje, kapije redom, šanac sa mostom, stepenice, zgrade koje deluju, mesta za kule u svakom prstenu', G, [img('tlocrti/smederevo-bitka-kapija.jpg', 'Smederevo, iz bitke'), img('tlocrti/smederevo-igra.jpg', 'odozgo')]],
-  ['Svih 70 tvrđava složeno i po stvarnom nacrtu gde postoji, a inače označena pretpostavka', G, ['[spisak dole](#svih-70-tvrđava)', '[izvori](TVRDJAVE.md)']],
-  ['Zidine i teren se vide kao 3D (jutarnje svetlo, kamera se penje sa timom)', G, [img('slike/bitka-odbrana.jpg', 'odbrana'), img('slike/bitka-napad.jpg', 'napad')]],
+  ['Svih 70 tvrđava složeno i po stvarnom nacrtu gde postoji, a inače označena pretpostavka', G, ['[spisak dole](#svih-70-tvrđava)', img('slike/sve-tvrdjave.jpg', 'sve odjednom'), '[izvori](TVRDJAVE.md)']],
+  ['Zidine i teren se vide kao 3D (jutarnje svetlo, kamera se penje sa timom)', G, [img('slike/bitka-odbrana.jpg', 'odbrana'), img('slike/bitka-napad.jpg', 'napad'), img('slike/bitka-telefon.jpg', 'telefon')]],
   ['Igrač bira ODBRANU ili NAPAD na svakoj tvrđavi, uz težinu i prikaz; pravilo osvajanja je u PLAN.md', G, [img('slike/meni-odbrana-napad.jpg'), '[pravilo](PLAN.md)']],
   ['Još bosova iz predanja i istorije, sa različitim potezima (devet novih)', G, [img('slike/novi-bosovi.jpg'), img('slike/bitka-bos.jpg', 'u bitki')]],
   ['U odbrani junak i kule, u napadu kao do sada', G, [img('slike/kule-racunar.jpg', 'računar'), img('slike/kule-telefon.jpg', 'telefon')]],
@@ -48,7 +48,7 @@ ${Z.map(([a, b, c]) => `| ${a} | ${b} | ${c.filter(Boolean).join(', ')} |`).join
 
 ## Kako je provereno
 
-${fs.readFileSync(new URL('docs/PROVERA.md', root), 'utf8').trim()}
+${fs.readFileSync(new URL('tools/provera.md', root), 'utf8').trim()}
 
 ## Svih 70 tvrđava
 

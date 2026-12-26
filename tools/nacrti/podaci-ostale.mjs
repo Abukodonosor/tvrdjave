@@ -42,7 +42,7 @@ export const OSTALE = {
   }),
   dijana: grad([44.65374, 22.5445], 2.4, [[-30, -86], [-16, -84], [66, -34], [72, -22], [12, 82], [0, 87], [-86, 34], [-94, 20], [-40, -78]], {
     outer: { d: 8 }, ditch: { from: 3, to: 5, dry: true }, water: [[[-200, -210], [30, -150], [110, -92], [200, -20], [260, -20], [260, -260], [-200, -260]]],
-    gates: [{ m: [-44, 60], dir: 'S', name: 'južna kapija između oblih kula' }], core: [-6, -22], entry: [-44, 150], path: [[[-44, 150], [-44, 66]], [[-44, 54], [-10, -10]]],
+    reka: ['N'], gates: [{ m: [-44, 60], dir: 'S', name: 'južna kapija između oblih kula' }], core: [-6, -22], entry: [-44, 150], path: [[[-44, 150], [-44, 66]], [[-44, 54], [-10, -10]]],
     towers: T([-28, -84], [70, -28], [6, 86], [-92, 24], [20, -62], [-50, -54, 9, 'o'], [-66, -20], [-68, 45], [48, 18], [-16, 76, 9, 'o']),
     izvor: `${W}Дијана_(тврђава)`, verno: 'Zaobljen pravougaonik rimskog kastela, kule na uglovima i stranama, južna kapija između oblih kula, Dunav na severu', pret: `Od četiri kapije otvorena je južna, odakle je pretila opasnost; rov nije potvrđen; ${K}`,
   }),
@@ -60,7 +60,7 @@ export const OSTALE = {
   }),
   stalac: grad([43.67054, 21.40429], 1.5, [[-30, -12], [13, -44], [30, -18], [30, -6], [14, 26], [1, 35], [-25, 35]], {
     outer: { d: 11 }, ditch: { from: 3, to: 5.4, dry: true }, water: [[[92, -160], [96, -20], [76, 50], [90, 160], [220, 160], [220, -160]]],
-    gates: [{ m: [-28, 12], dir: 'W', name: 'most i kapija Malog grada' }], core: [2, -14], entry: [-96, 12], path: [[[-96, 12], [-32, 12]], [[-22, 12], [0, -8]]],
+    reka: ['E'], gates: [{ m: [-28, 12], dir: 'W', name: 'most i kapija Malog grada' }], core: [2, -14], entry: [-96, 12], path: [[[-96, 12], [-32, 12]], [[-22, 12], [0, -8]]],
     towers: T([10, 35, 12, 'd']), zgrade: [{ kind: 'dvor', m: [0, 12] }], rise: [2, 3, 5, 5],
     izvor: `${W}Тврђава_Сталаћ; jabooka.org.rs (Arheološka nalazišta)`, verno: 'Obris Malog grada, donžon na jugoistoku, palata u dvorištu, pokretni most između Velikog i Malog grada, bez drugih kula, Južna Morava ispod kule', pret: 'Veliki grad (ukupno 400×200 m) nije ucrtan u OSM-u: ovde je pojas oko Malog; strana mosta nije poznata',
   }),
@@ -78,7 +78,7 @@ export const OSTALE = {
   prokuplje: grad([43.22712, 21.57841], 1.75, [[42, -10], [22, 14], [2, 30], [-16, 38], [-32, 50], [-32, 64], [-17, 68], [-3, 68], [10, 60], [20, 48], [36, 36], [50, 20], [52, 0]], {
     walls: [[[50, 18], [80, 30], [88, 70], [48, 117], [20, 96], [-3, 68]]], pad: { n: 5, s: 5, e: 5, w: 5 }, ditch: { from: 2.8, to: 5, dry: true }, outer: { d: 9 },
     water: [[[-260, -120], [-60, -100], [-78, 20], [-80, 90], [-30, 170], [70, 190], [70, 260], [-260, 260]]],
-    gates: [{ m: [85, 52], dir: 'E', name: 'kapija podgrađa' }, { m: [22, 47], dir: 'S', name: 'kapija gornjeg grada' }], core: [-8, 52], entry: [150, 52], path: [[[150, 52], [88, 52]], [[80, 52], [24, 62]], [[20, 42], [-2, 50]]],
+    reka: ['W', 'S'], gates: [{ m: [85, 52], dir: 'E', name: 'kapija podgrađa' }, { m: [22, 47], dir: 'S', name: 'kapija gornjeg grada' }], core: [-8, 52], entry: [150, 52], path: [[[150, 52], [88, 52]], [[80, 52], [24, 62]], [[20, 42], [-2, 50]]],
     yard: [[[42, -10], [-32, 50], [-32, 64], [-3, 68], [20, 96], [48, 117], [88, 70], [80, 30], [52, 0]]],
     towers: T([42, 10, 11, 'd'], [48, 116], [88, 70], [20, 96]), rise: [2, 3, 4, 6],
     izvor: `srbija3d.rs/EN/lokacija_10; en.wikipedia.org/wiki/Prokuplje_Fortress`, verno: 'Izduženi gornji grad na grebenu, podgrađe na jugoistoku sa tri kule, donžon uz ulaz, suvi rov sa istoka, Toplica oko brda', pret: `Kula Jug Bogdana dole uz Toplicu je van bojišta; drugo podgrađe je pojednostavljeno u spoljni pojas; gornji grad je nešto proširen`,
@@ -90,13 +90,13 @@ export const OSTALE = {
     izvor: `${W}Копријан`, verno: 'Nepravilan četvorougao oko 80×50 m, Mali grad uz istočni bedem, jedna kapija na severu, suvi rov sa svih strana', pret: `Zapadni bedem nije ucrtan u OSM-u, pa je povučen po opisu; opis kula u izvoru je protivrečan; ${K}`,
   }),
   zemun: grad([44.84831, 20.40976], 1, [[-22, -9], [6, -23], [23, 8], [-7, 21]], {
-    outer: { d: 10 }, water: [[[62, -160], [66, -20], [78, 60], [70, 160], [220, 160], [220, -160]]], gates: [{ m: [6, 16], dir: 'S', name: 'kapija citadele' }], core: [0, -5], entry: [6, 62], path: [[[6, 62], [6, 20]]],
+    outer: { d: 10 }, water: [[[62, -160], [66, -20], [78, 60], [70, 160], [220, 160], [220, -160]]], reka: ['E'], gates: [{ m: [6, 16], dir: 'S', name: 'kapija citadele' }], core: [0, -5], entry: [6, 62], path: [[[6, 62], [6, 20]]],
     towers: T([-23, -9, 11, 'o'], [8, -24, 11, 'o'], [25, 9, 11, 'o'], [-8, 23, 11, 'o']), rise: [2, 3, 5, 5],
     izvor: `${W}Земунска_тврђава`, verno: 'Četvorougaona citadela sa četiri velike oble ugaone kule, Dunav ispod', pret: 'Milenijumska kula iz 1896. je izostavljena jer nije srednjovekovna; mesto kapije nije poznato; spoljni grad je postojao, ali mu raspored nije poznat',
   }),
   kulic: grad([44.71466, 21.02928], 1.9, oval(42, 42, 6), {
     ditch: { from: 2.6, to: 5 }, outer: { d: 9 }, water: [[[-200, -170], [-20, -112], [80, -84], [98, 20], [90, 200], [240, 200], [240, -240], [-200, -240]]],
-    gates: [{ m: [0, 36], dir: 'S', name: 'južna kapija' }], core: [0, -8], entry: [0, 110], path: [[[0, 110], [0, 40]]], towers: T([-21, -36], [21, -36], [42, 0], [-42, 0]),
+    reka: ['N', 'E'], gates: [{ m: [0, 36], dir: 'S', name: 'južna kapija' }], core: [0, -8], entry: [0, 110], path: [[[0, 110], [0, 40]]], towers: T([-21, -36], [21, -36], [42, 0], [-42, 0]),
     izvor: `${W}Тврђава_Кулич`, verno: 'Šestougaon oblik prečnika oko 70 m, vodeni rov povezan sa Dunavom, ušće Morave na istoku', pret: 'Slabo istraženo: kule, strane dve kapije i nasip iza rova su pretpostavka',
   }),
   kupinik: grad([44.69774, 20.0343], 1.55, [[17, -36], [33, 20], [-17, 37], [-34, -18]], {
@@ -115,7 +115,7 @@ export const OSTALE = {
     izvor: `${W}Вршачка_кула`, verno: 'Osnova 46×18 m, donžon u sredini istočnog bedema, obla kula na zapadu, severna kapija, pregradni zid koji deli dvorište, palata uz južni bedem, cisterna', pret: `Mesto prolaza u pregradnom zidu; ${K}`,
   }),
   pancevo: grad([44.8706, 20.6403], 3.4, bastioni(4, 66, 108), {
-    osm: false, ditch: { from: 2.6, to: 4.8 }, outer: { d: 8 }, water: [[[-400, 260], [-215, 200], [-190, 0], [-215, -260], [-400, -260]]], gates: [{ m: [0, 66], dir: 'S', name: 'južna kapija' }], core: [0, -22], entry: [0, 172], path: [[[0, 172], [0, 70]], [[0, 60], [0, -8]]],
+    osm: false, ditch: { from: 2.6, to: 4.8 }, outer: { d: 8 }, water: [[[-400, 260], [-215, 200], [-190, 0], [-215, -260], [-400, -260]]], reka: ['W'], gates: [{ m: [0, 66], dir: 'S', name: 'južna kapija' }], core: [0, -22], entry: [0, 172], path: [[[0, 172], [0, 70]], [[0, 60], [0, -8]]],
     towers: T([76, 76], [-76, 76], [-76, -76], [76, -76]),
     trag: true, izvor: `${W}Панчево; en.wikipedia.org/wiki/List_of_fortifications_in_Serbia`, verno: 'Bastionska tvrđava iz 1716–1720. na Tamišu', pret: 'Plan nije pronađen u dostupnim izvorima: broj bastiona, kapija, rov i mere su verodostojna pretpostavka po uzoru na tvrđave istog doba',
   }),
@@ -146,11 +146,11 @@ export const OSTALE = {
   }),
   'jerinin-trstenik': grad([43.62, 21.0], 1.8, [[-60, -6], [-24, -22], [56, -14], [62, -6], [22, 16], [-20, 22]], {
     osm: false, walls: [[[-60, -6], [-84, 20], [-58, 56], [0, 54], [2, 19]]], yard: [[[-60, -6], [-24, -22], [56, -14], [62, -6], [22, 16], [0, 54], [-58, 56], [-84, 20]]], ditch: { from: 2.8, to: 5, dry: true }, outer: { d: 8 }, water: [[[-300, -120], [0, -100], [300, -120], [300, -260], [-300, -260]]],
-    gates: [{ m: [-30, 55], dir: 'S', name: 'kapija Donjeg grada' }, { m: [-12, 21], dir: 'S', name: 'kapija Gornjeg grada' }], core: [6, -2], entry: [-30, 118], path: [[[-30, 118], [-30, 58]], [[-30, 50], [-12, 25]]], towers: T([-58, -6], [58, -10], [-84, 20]), rise: [2, 3, 4, 6],
+    reka: ['N'], gates: [{ m: [-30, 55], dir: 'S', name: 'kapija Donjeg grada' }, { m: [-12, 21], dir: 'S', name: 'kapija Gornjeg grada' }], core: [6, -2], entry: [-30, 118], path: [[[-30, 118], [-30, 58]], [[-30, 50], [-12, 25]]], towers: T([-58, -6], [58, -10], [-84, 20]), rise: [2, 3, 4, 6],
     izvor: `tvrdjave.rs/grabovac; ${W}Јеринин_Град_(моравски)`, verno: 'Gornji grad kao „brod” oko 120×40 m, trapezasti Donji grad sa jugozapada (jedini prilaz) i rov uz njega, dve kule gore, Zapadna Morava na severu', pret: `Mesta kapija nisu poznata; treća kula nad rekom je izostavljena; ${K}`,
   }),
   becej: grad([45.5925, 20.12], 2.3, [[-50, -46], [0, -39], [50, -46], [44, 0], [50, 46], [0, 39], [-50, 46], [-44, 0]], {
-    osm: false, ditch: { from: 2.6, to: 5.4 }, outer: { d: 9 }, water: [[[-260, -260], [-110, -260], [-98, 0], [-110, 260], [-260, 260]]], gates: [{ m: [45, 0], dir: 'E', name: 'most ka obali' }], core: [-8, 0], entry: [124, 0], path: [[[124, 0], [48, 0]], [[40, 0], [0, 0]]],
+    osm: false, ditch: { from: 2.6, to: 5.4 }, outer: { d: 9 }, water: [[[-260, -260], [-110, -260], [-98, 0], [-110, 260], [-260, 260]]], reka: ['W'], gates: [{ m: [45, 0], dir: 'E', name: 'most ka obali' }], core: [-8, 0], entry: [124, 0], path: [[[124, 0], [48, 0]], [[40, 0], [0, 0]]],
     towers: T([-50, -46, 11, 'o'], [50, -46, 11, 'o'], [50, 46, 11, 'o'], [-50, 46, 11, 'o']),
     izvor: `${W}Тврђава_Бечеј; novibechej.com`, verno: 'Četvorougao sa zidovima povijenim ka sredini i kulama na uglovima (Koletov plan iz 1701), širok vodeni rov, nasip sa palisadom, Tisa', pret: 'Tačnost Koletovog plana je osporavana; strana kapije je procena',
   }),
@@ -161,7 +161,7 @@ export const OSTALE = {
     trag: true, izvor: `${W}Сирмијум; propylaeum (Univerzitet Hajdelberg)`, verno: 'Gradski bedem i rov, carska palata sa sopstvenim zidom, most preko Save, obla kula na bedemu', pret: 'Grad je imao oko 74 ha: prikazan je umanjen, a obris, broj kula i kapije su pretpostavka jer je pod današnjom Mitrovicom',
   }),
   'leskovac-hisar': grad([43.0, 21.935], 2, oval(46, 36, 12), {
-    osm: false, ditch: { from: 2.8, to: 5, dry: true }, outer: { d: 9 }, water: [[[110, -200], [118, 0], [104, 200], [240, 200], [240, -200]]], gates: [{ m: [0, 36], dir: 'S', name: 'južna kapija' }], core: [0, -10], entry: [0, 100], path: [[[0, 100], [0, 40]]], towers: T([-40, -18], [40, -18], [-40, 18], [40, 18]), rise: [2, 3, 5, 5], trees: 0.1,
+    osm: false, ditch: { from: 2.8, to: 5, dry: true }, outer: { d: 9 }, water: [[[110, -200], [118, 0], [104, 200], [240, 200], [240, -200]]], reka: ['E'], gates: [{ m: [0, 36], dir: 'S', name: 'južna kapija' }], core: [0, -10], entry: [0, 100], path: [[[0, 100], [0, 40]]], towers: T([-40, -18], [40, -18], [-40, 18], [40, 18]), rise: [2, 3, 5, 5], trees: 0.1,
     trag: true, izvor: `${W}Хисар_(Лесковац)`, verno: 'Brdo nad Veternicom, dubok rov i drvena palisada praistorijskog naselja, rimski bedem ukopan u njega', pret: 'Obris bedema, kule i kapije nisu poznati: oval prati zaravan brda',
   }),
   svrljig: grad([43.4, 22.12], 1.45, [[-47, -12], [-20, -15], [20, -16], [45, -8], [48, 6], [10, 16], [-30, 15], [-47, 12]], {
@@ -179,7 +179,7 @@ export const OSTALE = {
     trag: true, izvor: `${W}Аниште`, verno: 'Položaj istočno od ušća Ljiga u Kolubaru', pret: 'Plana nema: ostalo je vrlo malo tragova. Ceo raspored je pretpostavka po manjim srednjovekovnim gradovima',
   }),
   'kovin-prijepolje': grad([43.35, 19.66], 1.3, [[-26, -34], [18, -36], [32, -2], [22, 34], [-20, 34], [-32, 0]], {
-    osm: false, walls: [[[-32, -2], [32, -2]]], outer: { d: 9 }, water: [[[76, -200], [84, 0], [72, 200], [240, 200], [240, -200]]], gates: [{ m: [-4, 34], dir: 'S', name: 'kapija donje terase' }, { m: [4, -2], dir: 'S', name: 'stepenice na gornji plato' }], core: [4, -18], entry: [-4, 88], path: [[[-4, 88], [-4, 38]], [[-4, 30], [4, 2]]],
+    osm: false, walls: [[[-32, -2], [32, -2]]], outer: { d: 9 }, water: [[[76, -200], [84, 0], [72, 200], [240, 200], [240, -200]]], reka: ['E'], gates: [{ m: [-4, 34], dir: 'S', name: 'kapija donje terase' }, { m: [4, -2], dir: 'S', name: 'stepenice na gornji plato' }], core: [4, -18], entry: [-4, 88], path: [[[-4, 88], [-4, 38]], [[-4, 30], [4, 2]]],
     towers: T([-14, -22, 12, 'd'], [22, 33], [-20, 33]), zgrade: [{ kind: 'bunar', m: [18, -22] }], rise: [2, 3, 4, 7],
     izvor: `${W}Ковин_(тврђава); tvrdjave.rs/kovin-na-limu`, verno: 'Donžon 12,5×9,2 m na samom vrhu, terase sa stepenicama uklesanim u stenu, prilaz sa jugozapada, cisterna, Lim na istoku', pret: `Obris bedema i kapije nisu poznati; ${K}`,
   }),
@@ -199,13 +199,13 @@ export const OSTALE = {
   }),
   petrus: grad([43.86, 21.55], 3, [[-145, 4], [-100, -36], [60, -34], [140, -8], [92, 32], [-92, 40]], {
     osm: false, walls: [[[-66, -36], [-66, 40]]], moat: [{ line: [[-56, -34], [-56, 38]], width: 10, dry: true }, { line: [[-128, -56], [-166, 6], [-120, 60]], width: 10, dry: true }], water: [[[-100, 100], [60, 92], [190, 40], [190, -60], [260, -60], [260, 200], [-100, 200]]],
-    gates: [{ m: [66, -33], dir: 'N', name: 'kapija Velikog grada' }, { m: [-66, 0], dir: 'E', name: 'kapija Malog grada iza rova' }], core: [-96, 2], entry: [66, -104], path: [[[66, -104], [66, -36]], [[66, -28], [-50, 0]]],
+    reka: ['E', 'S'], gates: [{ m: [66, -33], dir: 'N', name: 'kapija Velikog grada' }, { m: [-66, 0], dir: 'E', name: 'kapija Malog grada iza rova' }], core: [-96, 2], entry: [66, -104], path: [[[66, -104], [66, -36]], [[66, -28], [-50, 0]]],
     towers: T([-118, 8, 12, 'd'], [134, -6], [60, 32], [-40, 38], [-20, -35]), rise: [2, 3, 5, 5],
     izvor: `${W}Петрус; tvrdjave.rs/petrus`, verno: 'Izdužen šestougao dug 290 m, Mali grad sa donžonom na zapadu iza suvog šanca, četvrtasta kula na istočnom kraju, Crnica okolo', pret: 'Kapije nisu poznate; napad ide kroz Veliki grad, iako je stvarni lakši prilaz bio sa zapada',
   }),
   bolvan: grad([43.64, 21.7], 0.85, [[-13, -4], [13, -4], [13, 24], [-13, 24]], {
     osm: false, walls: [[[-13, -4], [-17, -26], [-10, -50], [10, -50], [17, -26], [13, -4]]], yard: [[[-13, 24], [-13, -4], [-17, -26], [-10, -50], [10, -50], [17, -26], [13, -4], [13, 24]]], moat: [{ line: [[-30, 34], [30, 34]], width: 5, dry: true }], outer: { d: 9 }, water: [[[52, 120], [58, -20], [40, -92], [-60, -100], [-60, -180], [200, -180], [200, 120]]],
-    gates: [{ m: [-17, -27], dir: 'W', name: 'kapija na prevoju' }, { m: [0, -4], dir: 'N', name: 'severna kapija grada' }], core: [-1, 9], entry: [-66, -27], path: [[[-66, -27], [-20, -27]], [[-13, -27], [0, -8]]], towers: T([8, 19, 9, 'd'], [-13, 24], [0, -50]), rise: [2, 3, 4, 6],
+    reka: ['N', 'E'], gates: [{ m: [-17, -27], dir: 'W', name: 'kapija na prevoju' }, { m: [0, -4], dir: 'N', name: 'severna kapija grada' }], core: [-1, 9], entry: [-66, -27], path: [[[-66, -27], [-20, -27]], [[-13, -27], [0, -8]]], towers: T([8, 19, 9, 'd'], [-13, 24], [0, -50]), rise: [2, 3, 4, 6],
     izvor: `tvrdjave.rs/bovan; ${W}Тврђава_Болван`, verno: 'Pravougaoni grad oko 27×20 m sa donžonom u jugoistočnom uglu, severna kapija prema prevoju, kula na manjem vrhu spojena bedemom, šanac na jugu, Moravica sa severa i istoka', pret: `Tok zidova do manjeg vrha; ${K}`,
   }),
   atanas: grad([43.09, 22.65], 1.3, oval(30, 26, 10), {
@@ -253,7 +253,7 @@ export const OSTALE = {
     izvor: 'en.wikipedia.org/wiki/Dardana_Fortress', verno: 'Obris prati brdo (oko 3 ha), dva pojasa bedema', pret: 'Kule, kapije i unutrašnji grad nisu opisani u izvorima, pa su pretpostavka',
   }),
   brvenik: grad([43.35835, 20.63953], 1.35, [[-14, -50], [14, -50], [22, -16], [20, 18], [12, 54], [-12, 54], [-22, 16], [-20, -18]], {
-    walls: [[[-21, 2], [21, 2]]], moat: [{ line: [[-44, -62], [0, -66], [44, -62]], width: 6, dry: true }], outer: { d: 9 }, water: [[[86, -200], [92, 0], [80, 200], [220, 200], [220, -200]]], gates: [{ m: [0, -50], dir: 'N', name: 'severna kapija iza rova' }, { m: [0, 2], dir: 'N', name: 'kapija citadele' }], core: [0, 22], entry: [0, -112], path: [[[0, -112], [0, -54]], [[0, -46], [0, -2]]],
+    walls: [[[-21, 2], [21, 2]]], moat: [{ line: [[-44, -62], [0, -66], [44, -62]], width: 6, dry: true }], outer: { d: 9 }, water: [[[86, -200], [92, 0], [80, 200], [220, 200], [220, -200]]], reka: ['E'], gates: [{ m: [0, -50], dir: 'N', name: 'severna kapija iza rova' }, { m: [0, 2], dir: 'N', name: 'kapija citadele' }], core: [0, 22], entry: [0, -112], path: [[[0, -112], [0, -54]], [[0, -46], [0, -2]]],
     towers: T([-14, -50, 10, 'o'], [0, 54, 10, 'o'], [21, 2]), rise: [2, 3, 4, 6],
     izvor: `${W}Брвеник_(тврђава); raskaturizam.rs`, verno: 'Izdužena citadela na vrhu, obla kula na severu, polukružna isturena na jugu, suvi rov na severu (najlakši prilaz), Ibar na istoku', pret: `Mere i kapije nisu poznate; u OSM-u je samo mali ostatak; ${K}`,
   }),
@@ -263,7 +263,7 @@ export const OSTALE = {
     izvor: `${W}Скобаљић_град`, verno: 'Gornji grad (približno kvadrat) sa donžonom na severozapadu i kulom uz kapiju, Donji grad istočno, podgrađe još istočnije, rov na severu', pret: 'Izvori ovaj grad vode kao Skobaljić grad kod Vučja; mere delova su procena',
   }),
   kablar: grad([43.91085, 20.21614], 1.1, oval(24, 20, 10), {
-    outer: { d: 9 }, water: [[[-200, 72], [-20, 84], [60, 62], [72, -40], [200, -60], [200, 200], [-200, 200]]], gates: [{ m: [-24, 0], dir: 'W', name: 'zapadna kapija' }], core: [2, 1], entry: [-76, 0], path: [[[-76, 0], [-28, 0]]], towers: T([13, -9, 10, 'd'], [-14, -16], [-14, 16]), trees: 0.12, rise: [2, 3, 5, 5],
+    outer: { d: 9 }, water: [[[-200, 72], [-20, 84], [60, 62], [72, -40], [200, -60], [200, 200], [-200, 200]]], reka: ['S', 'E'], gates: [{ m: [-24, 0], dir: 'W', name: 'zapadna kapija' }], core: [2, 1], entry: [-76, 0], path: [[[-76, 0], [-28, 0]]], towers: T([13, -9, 10, 'd'], [-14, -16], [-14, 16]), trees: 0.12, rise: [2, 3, 5, 5],
     trag: true, izvor: 'tvrdjave.rs/en/kulina-uspenje-monastery; atlasobscura.com (Kula Gradina)', verno: 'Malo utvrđenje sa donžonom na strmom brdu u meandru Zapadne Morave', pret: 'Oblik bedema, kapije i kule osim glavne nisu poznati; lokalitet na Kablaru u izvorima nosi ime Kulina',
   }),
   milesevac: grad([43.3627, 19.72768], 1.45, [[-42, 48], [-24, 43], [-7, 46], [12, 52], [21, 53], [50, 46], [54, 26], [58, 14], [44, -10], [8, -10], [-18, 6], [-42, 30]], {
@@ -273,7 +273,7 @@ export const OSTALE = {
   }),
   uzice: grad([43.85296, 19.82795], 1.6, [[32, 60], [72, 60], [98, 92], [94, 122], [78, 152], [28, 160], [16, 130], [22, 92]], {
     walls: [[[23, 90], [96, 90]], [[18, 121], [94, 121]]], outer: { d: 8 }, water: [[[-14, -40], [-20, 60], [-14, 120], [-12, 180], [26, 212], [84, 204], [150, 150], [260, 110], [260, 170], [150, 200], [90, 260], [10, 262], [-60, 200], [-60, -40]]],
-    gates: [{ m: [52, 60], dir: 'N', name: 'severna kapija' }, { m: [58, 90], dir: 'N', name: 'kapija Srednjeg grada' }, { m: [50, 121], dir: 'N', name: 'kapija citadele' }], core: [56, 140], entry: [52, 0], path: [[[52, 0], [52, 56]], [[52, 64], [58, 86]], [[58, 94], [50, 117]]],
+    reka: ['W', 'E', 'S'], gates: [{ m: [52, 60], dir: 'N', name: 'severna kapija' }, { m: [58, 90], dir: 'N', name: 'kapija Srednjeg grada' }, { m: [50, 121], dir: 'N', name: 'kapija citadele' }], core: [56, 140], entry: [52, 0], path: [[[52, 0], [52, 56]], [[52, 64], [58, 86]], [[58, 94], [50, 117]]],
     towers: T([32, 60], [96, 90], [22, 156, 12, 'o'], [92, 122], [76, 151, 10, 'o'], [34, 140, 11, 'd']), rise: [2, 3, 4, 6, 7],
     izvor: `${W}Ужички_град; odbrana.mod.gov.rs (Odbrana 259)`, verno: 'Donji, Srednji i Gornji grad, prilaz samo sa severa, Đetinja sa tri strane, polukružne kule, citadela na vrhu', pret: 'Obris je proširen prema ostacima u OSM-u; Vodena kula dole na reci je van bojišta; mesta pregradnih zidova su procena',
   }),

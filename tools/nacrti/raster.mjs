@@ -127,6 +127,14 @@ export function raster(cfg0, osm) {
       }
     }
   }
+  // Reka uz ivicu okvira (`reka`: strane sveta): u stvari je dalje od zidina, ali mora da se vidi sa koje je strane
+  for (const side of cfg.reka ?? [])
+    for (let z = 0; z < h; z++)
+      for (let x = 0; x < w; x++) {
+        const d = { W: x, E: w - 1 - x, N: z, S: h - 1 - z }[side],
+          along = side === 'W' || side === 'E' ? z : x;
+        if (d < 5.6 + Math.sin(along / 7) * 1.1 + Math.sin(along / 3.1) * 0.5) g[z][x] = '~';
+      }
   // zid: svako polje kroz koje linija prolazi, bez dijagonalnih rupa
   for (const l of walls) for (let i = 1; i < l.length; i++) lineCells(l[i - 1], l[i], (x, z) => put(x, z, 'Z'));
   for (const [a, b] of cfg.seal ?? []) lineCells(turn(a), turn(b), (x, z) => put(x, z, 'Z'));

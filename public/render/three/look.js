@@ -78,7 +78,7 @@ export function sceneParams(look, mood) {
       shadow: g.shadow ?? [1, 1, 1],
       high: g.high ?? [1, 1, 1],
     },
-    bloom: { strength: night ? 0.45 : 0.3, threshold: 1.1, radius: 0.5 },
+    bloom: { strength: mood?.glow ?? (night ? 0.45 : 0.3), threshold: mood?.glow ? 1.5 : 1.1, radius: 0.5 },
     vignette: g.vig ?? look.vignette ?? 0,
     vignetteColor: g.vigColor ?? look.vignetteColor ?? [0, 0, 0],
   };

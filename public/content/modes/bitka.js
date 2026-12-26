@@ -26,7 +26,7 @@ const LORD_HP = [4500, 8500, 14000, 19000, 25000],
 // ista vojska mora da bude jaca nego u napadu. `boss` mnozi zivot bosa, a `dmg` stetu i vojske i bosa.
 const F = (hp, dmg, boss) => ({ hp, dmg, boss });
 const FOE = {
-    odbrana: [F(1.8, 2.5, 1.7), F(2, 2.8, 1.8), F(2.7, 4, 2.5), F(3.6, 5.6, 3.3), F(4.4, 7.2, 4)],
+    odbrana: [F(1.8, 2.5, 1.7), F(2, 2.8, 1.8), F(2.7, 4, 2.5), F(3.6, 5.6, 3.3), F(3.9, 6.6, 3.6)],
     napad: [F(1.1, 1.2, 1.05), F(1.35, 1.7, 1.25), F(1.7, 2.4, 1.6), F(2, 3, 1.8), F(2.3, 3.5, 2.05)],
   },
   // teska bitka: slabe tvrdjave dobijaju i dodatak, inace bi ista mnozila tamo jedva osetili
