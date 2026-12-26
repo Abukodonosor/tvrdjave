@@ -165,7 +165,11 @@ export function parseViewExt(d) {
       })
     : [];
   const rc = isObj(v.recall) ? v.recall : null;
+  // statistika junaka i cilj iz vodica (siege/vodic.js): pomak u poljima od junaka
+  const mark = isObj(v.mark) ? { dx: num(v.mark.dx, -999, 999, 0), dz: num(v.mark.dz, -999, 999, 0), label: safeText(v.mark.label, LIMITS.name) } : null;
   return {
+    mark,
+    stat: list(v.stat, 16, r => (Array.isArray(r) ? [safeText(r[0], LIMITS.name), safeText(String(r[1] ?? ''), LIMITS.name)] : null)),
     shops: list(v.shops, 8, s => {
       const id = isObj(s) ? safeId(s.id) : null;
       if (!id) return null;

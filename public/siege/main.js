@@ -47,6 +47,9 @@ import { createMinimap } from './minimap.js';
 import { createFx } from './fx.js';
 import { createHud } from './hud.js';
 import { createLobbyScene } from './lobby-scene.js';
+import { createIzbor, MAX_MATES } from './izbor-junaka.js';
+import { guideOf } from './vodic.js';
+import { statsOf } from './ui-format.js';
 import { pickView, abilityIcon } from './pick-view.js';
 import { treeView, levelMark, autoTalents } from '../engine/sim/talents.js';
 import { tickUpgrades } from '../engine/sim/upgrades.js';
@@ -75,7 +78,7 @@ await loadPack(); // modeli tvrdjave (start.js ih je vec zatrazio)
 // `director`, `cam` i `minimap` su uvek svet koji se sada crta (useWorld).
 const LOBBY_MAP = 'bojiste';
 // strateski pogled (izbor pred bitku): isti motor i komande, druga kamera, svetlo i raspored
-const strat = window.__CFG?.view === 'strateski' ? await import('./strateski.js') : null;
+const strat = window.__CFG?.view === 'strateski' && !matchMedia('(pointer: coarse)').matches ? await import('./strateski.js') : null;
 const lobbyMap = content.map(LOBBY_MAP),
   lobbyNav = createNav(lobbyMap);
 let map = lobbyMap,
@@ -99,6 +102,7 @@ if (setup.create)
     // bez pamcenja: mod i tezina se biraju u lobiju
   }
 const hud = createHud({
+  onGo: () => skipPrep(),
   content,
   hostId: HOST,
   map,
@@ -128,7 +132,7 @@ vox.setMeshBudget(MESH_MS);
 if (PLAYER_CHOICES.graphics) bindGfxSettings({ r }); // kvacice su sakrivene (render/choices.js)
 loadMark('setup', loadStart);
 loadStart = performance.now();
-const lobbyScene = createLobbyScene({ r, vox, content, nav: lobbyNav, map: lobbyMap, hostId: HOST });
+const lobbyScene = createLobbyScene({ r, vox, content, nav: lobbyNav, map: lobbyMap });
 const drawProp = (rr, p, y, t) => {
   const md = content.model(p.model);
   if (md) vox.add(md, p.x, y, p.z, p.rot ?? 0, 'idle', t);
@@ -177,7 +181,7 @@ const styleBtn = !PLAYER_CHOICES.modelStyle
       label: st => `${tx('modelStyle')}: ${tx(`style.${st}`)}`,
     });
 if ($('settings')) mountAudioSliders($('settings'), audio);
-const board = strat?.createStrateski({ r, content, hostId: HOST, send: m => onMessage(HOST, m), onPanel: p => hud.panel(p) });
+const board = strat?.createStrateski({ r, content, hostId: HOST, send: m => onMessage(HOST, m), onPanel: p => hud.panel(p), pick: hud.pick });
 const fx = createFx({ audio });
 useWorld(LOBBY_MAP);
 loadMark('world', loadStart); // teren, lobi, crtanje, kamera
@@ -253,7 +257,7 @@ function addPlayer(id, pid) {
       id,
       pid,
       name: id === HOST ? freeNick(loadNick(), namesOf(id)) : '',
-      hero: HEROES[players.size % HEROES.length].id,
+      hero: (id === HOST && HEROES.find(h => h.id === pref('tda.hero', ''))?.id) || HEROES[players.size % HEROES.length].id,
       ready: false,
       color: colorFor(),
     });
@@ -339,7 +343,7 @@ function onMessage(id, raw) {
   if (rt.lobby) {
     const l = rt.lobby;
     const choosing = mode === 'lobby' || canEnter(id);
-    if (l.k === 'pick' && choosing && HEROES.some(h => h.id === l.hero)) ((p.hero = l.hero), (p.ready = false));
+    if (l.k === 'pick' && choosing && HEROES.some(h => h.id === l.hero)) ((p.hero = l.hero), (p.ready = false), id === HOST && keep('tda.hero', l.hero));
     if (l.k === 'ready' && choosing) p.ready = l.v;
     if (l.k === 'ready' && l.v) enterMatch(id);
     // dva ista nadimka u sobi: drugi dobija broj (Ana 2); ponovni ulazak zadrzava svoj
@@ -348,7 +352,6 @@ function onMessage(id, raw) {
     lobbyChanged();
     return sendView(id, true);
   }
-  if (mode === 'lobby' && rt.input) return lobbyScene.input(id, rt.input);
   if (mode !== 'game' || !s?.players[id]) return;
   if (rt.input) {
     if (!newerSeq(rt.seq, lastSeq.get(id))) return;
@@ -395,7 +398,9 @@ function viewOf(id, { full = false } = {}) {
     color: p.color,
     mapW: s.w,
     mapH: s.h,
-    stageText: hud.stage,
+    stageText: goalText(guideOf(s, s.players[id])) ?? hud.stage,
+    mark: markFor(s.players[id]),
+    stats: statsOf(s.players[id]).full.map(([k, v]) => [k, String(v)]),
     msgText: f && f.until > performance.now() ? f.reason : hud.banner,
     auto: auto.has(id),
     tree: full ? treeOf(s.players[id]) : null,
@@ -403,6 +408,11 @@ function viewOf(id, { full = false } = {}) {
     nameOf: pid => nameOf(pid) || s.players[pid]?.name,
   });
 }
+const markFor = h => {
+  const g = guideOf(s, h)?.target;
+  return g ? { dx: Math.round(g.x - h.x), dz: Math.round(g.z - h.z), label: g.label } : null;
+};
+const goalText = g => g && (g.prep ? `${g.goal} (${Math.ceil(g.left)} s)` : g.goal);
 const nameOf = pid => players.get(pid)?.name ?? '';
 const markOf = h => levelMark(h, { auto: auto.has(h.pid) });
 // tekst talent stabla junaka, sa ikonicom svake magije
@@ -458,16 +468,34 @@ function setRoom(patch) {
 }
 const remotes = () => [...players.values()].filter(p => p.pid !== null && p.pid !== undefined);
 
+// priprema pred bitku se preskace: dugme na vodicu ili Enter (samo kad ne igra jos neko sa telefona)
+function skipPrep() {
+  const T = mode === 'game' && !phonesInMatch() ? s?.dir?.trek : null;
+  if (T && !s.over && T.t > 0.3 && (T.state === 'camp' || (T.state === 'hold' && T.stage === 0))) T.t = 0.3;
+}
+
 // ---------------- lobby
 const humans = () => [...players.values()].filter(p => !p.bot);
 // koliko botova ulazi u partiju: Auto play = izabrani broj (uz ljude, najvise 8 junaka); popuna = do izabranog broja
 const botsFor = autoPlay =>
   Math.max(0, Math.min(8 - humans().length, autoPlay ? botCount : fillBots ? botCount - humans().length : 0));
+// tabla za izbor: samo na racunaru (telefon domacina ima svoj ekran preko cele strane)
+const izbor = setup.pad
+  ? null
+  : createIzbor({
+      root: $('lobby'),
+      content,
+      onPick: hero => onMessage(HOST, { k: 'pick', hero }),
+      onStart: () => startGame(),
+      onMates: d => lobbyAction({ k: 'mates', d }),
+      onMore: () => $('lobby').classList.toggle('more'),
+    });
 function lobbyChanged() {
   if (hostPlays) addPlayer(HOST, null);
   else if (mode === 'lobby') players.delete(HOST);
   const list = [...players.values()];
   hud.lobby(list, { hostPlays, botCount, fillBots, bots: botsFor(false) });
+  izbor?.update(list, players.get(HOST), botsFor(false));
   const phones = list.filter(p => p.id !== HOST);
   clearTimeout(autoStart);
   autoStart = mode === 'lobby' && phones.length && phones.every(p => p.ready) ? setTimeout(startGame, 3000) : null;
@@ -586,6 +614,14 @@ function lobbyAction(a) {
   if (mode !== 'lobby' && a.k !== 'host') return;
   if (a.k === 'host') return setHostPlays(a.v);
   if (a.k === 'bots') ((botCount = Math.max(1, Math.min(8, botCount + a.d))), keep('tda.bots', botCount));
+  // saborci na tabli za izbor: 0 do 4, preko istih podesavanja kao popuna botovima
+  if (a.k === 'mates') {
+    const n = Math.max(0, Math.min(MAX_MATES, botsFor(false) + a.d));
+    fillBots = n > 0;
+    botCount = Math.max(1, humans().length + n);
+    keep('tda.bots', botCount);
+    keep('tda.fill', fillBots ? 1 : 0);
+  }
   if (a.k === 'fill') ((fillBots = !fillBots), keep('tda.fill', fillBots ? 1 : 0));
   if (a.k === 'autoplay') return startGame({ autoPlay: true });
   // izabran mod: svet njegove mape se pravi odmah (u lobiju), da start partije ne zastane
@@ -723,6 +759,7 @@ addEventListener('keydown', e => {
     if (!e.repeat) watchAction({ k: g === 'toggleHost' ? 'host' : g });
     return;
   }
+  if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !hud.pickOpen) return skipPrep();
   if (e.code === 'F2') {
     e.preventDefault();
     if (!e.repeat) watchAction({ k: 'autoMe' });
@@ -927,16 +964,12 @@ function frame(ms) {
     if (board) {
       if (minimap.canvas.parentNode !== board.mini) board.mini.append(minimap.canvas);
       const me = s.players[HOST];
-      if (ms - boardAt > 100) ((boardAt = ms), board.update(s, s.over ? null : viewFor(s, HOST), { picks: hud.picks, xpNeed: me ? xpToNext(s, me.level) : 0 }));
+      if (ms - boardAt > 100) ((boardAt = ms), board.update(s, s.over ? null : viewFor(s, HOST), { xpNeed: me ? xpToNext(s, me.level) : 0 }));
     }
     drawTags();
   } else {
     tags.clear();
     view = lobbyScene.draw(t, players, aspect);
-    for (const { id, hero } of lobbyScene.step(dt, players)) {
-      const p = players.get(id);
-      if (p && HEROES.some(h => h.id === hero)) ((p.hero = hero), (p.ready = false), lobbyChanged());
-    }
     terrain.draw(view, t, 1);
     r.dress?.('meadow', { map: lobbyMap, nav: lobbyNav }); // samo Three: trava, magla i svici oko Bunara
   }

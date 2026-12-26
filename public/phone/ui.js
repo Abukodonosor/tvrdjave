@@ -218,6 +218,10 @@ export function createPhoneUI(root, opts = {}) {
     buzz(15);
     render();
   });
+  // strelica ka cilju: krug oko junaka, uvek u pravom smeru jer se kamera ne okrece
+  const aimI = h('i'),
+    aimT = h('b'),
+    aimBox = h('div', { class: 'aim-to', hidden: '' }, aimI, aimT);
   const autoChip = h('span', { class: 'chip auto-chip', text: 'AUTO', hidden: '' });
   const icons = h('div', { class: 'icons' }, autoBtn, recallBtn, toolsBtn, shopBtn, mapBtn, modeBtn, gear);
   const top = h(
@@ -470,7 +474,9 @@ export function createPhoneUI(root, opts = {}) {
     });
   }
 
-  const hud = h('div', { class: 'hud' }, top, miniBox, bossBox, tgBox, bag, abil, komboB);
+  // dodir na traku zivota otvara statistiku junaka (isti panel kao magije i talenti)
+  hpBar.el.parentElement?.addEventListener('click', () => (picks.stats(), openPanel('tal')));
+  const hud = h('div', { class: 'hud' }, aimBox, top, miniBox, bossBox, tgBox, bag, abil, komboB);
 
   // kartica predmeta iz torbe (mesta su na ekranu, iznad magija)
   const invCard = h('div', { class: 'item-card' });
@@ -1094,6 +1100,13 @@ export function createPhoneUI(root, opts = {}) {
     talBtn.hidden = !view.tal;
     badge(talBtn, picks.count ? String(picks.count) : '');
     renderMates();
+    const mk = ext.mark,
+      far = mk ? Math.hypot(mk.dx, mk.dz) : 0;
+    aimBox.hidden = far < 6 || hr.dead;
+    if (far >= 6) {
+      aimI.style.transform = `rotate(${Math.atan2(mk.dz * 0.8, mk.dx)}rad) translateX(84px)`;
+      aimT.textContent = `${mk.label} · ${Math.round(far)}`;
+    }
     renderKombo();
     // magije
     view.abil.forEach((a, i) => {
@@ -1134,8 +1147,8 @@ export function createPhoneUI(root, opts = {}) {
     });
     // mehanika bosa: najava (velika, gore u sredini, sa odbrojavanjem) i objasnjenje cake (sitno ispod)
     const al = list.find(b => b.al),
-      // pohod: bez objasnjenja cake pise poglavlje i cilj (`stage` sa razdelnikom)
-      hi = list.find(b => b.hi)?.hi || (view.stage?.includes(' · ') && !list.length ? view.stage : '');
+      // bez bosa ovde stoji cilj iz vodica (siege/vodic.js)
+      hi = list.find(b => b.hi)?.hi || (!list.length ? view.stage : '');
     bossAlert.hidden = !al;
     if (al) bossAlert.textContent = `${alertText(al.al, getLang())} ${al.at > 0 ? Math.ceil(al.at) : ''}`.trim();
     if (al && al.al + al.id !== lastAlert) buzz([60, 40, 60]);
@@ -1501,7 +1514,7 @@ export function createPhoneUI(root, opts = {}) {
     ext = parseViewExt(raw);
     if (v.phase === 'pick' && v.pick) savePick(v.pick);
     meta = itemMeta(raw);
-    picks.setView(v, ext.choice);
+    picks.setView(v, ext.choice, ext.stat);
     if (panel === 'tal' && !picks.open) panel = null; // poslednji izbor je uzet
     if (v.wish && v.wish.name !== prevWish)
       showToast(`${tr('wish.done', { name: v.wish.name })}: ${v.wish.desc}`, 4500);

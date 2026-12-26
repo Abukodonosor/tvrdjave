@@ -115,7 +115,8 @@ const FOG_GLSL = `
 `;
 
 // kind: 'shape' | 'static' | 'voxel'. extra (opciono, za ukrase): { key, vertexPars, fragmentPars, vertex (posle begin_vertex: menja
-// `transformed`), fragment (posle boje: menja `diffuseColor`, `pbrRough`) }.
+// `transformed`), fragment (posle boje: menja `diffuseColor`, `pbrRough`),
+// normal (posle reljefa: menja `normal` u prostoru kamere) }.
 export function patchMaterial(material, shared, kind, extra = null) {
   const voxel = kind === 'voxel';
   material.defines = {
@@ -228,7 +229,8 @@ float pbrAO = mix(1.0, clamp(0.45 + vWp.y * 1.1, 0.45, 1.0), 1.0 - abs(normalize
   float det = dot(sX, R1) * faceDirection;
   vec2 dH = vec2(dFdx(pbrH), dFdy(pbrH)) * uBump * 0.06;
   normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2));
-}`,
+}
+${extra?.normal ?? ''}`,
       )
       .replace(
         '#include <emissivemap_fragment>',

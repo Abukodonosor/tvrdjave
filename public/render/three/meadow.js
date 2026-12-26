@@ -184,7 +184,7 @@ export function createMeadow(ctx, { map, nav }) {
   const cells = [];
   for (let z = Math.floor(W.z - AREA_R); z <= W.z + AREA_R; z++)
     for (let x = Math.floor(W.x - AREA_R); x <= W.x + AREA_R; x++) {
-      if (cellAt(x, z) !== '.' || Math.hypot((x + 0.5 - W.x) / GRASS_X, (z + 0.5 - W.z) / GRASS_Z) > 1) continue;
+      if (cellAt(x, z) !== '.' || Math.hypot((x + 0.5 - W.x) / GRASS_X, (z + 0.5 - W.z) / GRASS_Z) > 1 || Math.hypot(x + 0.5 - W.x, z + 0.5 - W.z) < PLAZA_R + 1.4) continue;
       cells.push([x, z]);
     }
   const maxClumps = cells.length * CLUMPS_PER_CELL;
@@ -201,8 +201,10 @@ export function createMeadow(ctx, { map, nav }) {
     fragment: `
 // koren taman (senka u busenu), vrh svetao i topliji
 float gh = clamp(vWp.y - ${gy.toFixed(3)}, 0.0, 1.0) / 0.55;
-diffuseColor.rgb *= mix(vec3(0.35, 0.38, 0.36), vec3(1.4, 1.35, 1.0), clamp(gh, 0.0, 1.0));
+diffuseColor.rgb *= mix(vec3(0.72, 0.76, 0.7), vec3(1.35, 1.3, 1.0), clamp(gh, 0.0, 1.0));
 pbrRough = 0.75;`,
+    // nalicje vlati ima okrenutu normalu, pa je danju bilo crno kao bodlja: trava se svetli kao tlo pod njom
+    normal: 'normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);',
   });
   const clumpGeo = clumpGeometry(THREE),
     grassCol = new THREE.InstancedBufferAttribute(new Float32Array(maxClumps * 4), 4),
@@ -225,14 +227,14 @@ pbrRough = 0.75;`,
     const px = x + R(),
       pz = z + R(),
       edge = Math.min(1, Math.max(0, (Math.hypot(px - W.x, pz - W.z) - PLAZA_R) / 3)); // kraca uz trg
-    const h = (0.35 + R() * 0.35) * (0.55 + 0.45 * edge);
+    const h = (0.26 + R() * 0.26) * (0.55 + 0.45 * edge);
     q.setFromAxisAngle(up, R() * Math.PI * 2);
     m4.compose(v.set(px, groundY(px, pz), pz), q, s3.set(0.9 + R() * 0.5, h, 0.9 + R() * 0.5));
     grass.setMatrixAt(gi, m4);
     // boja iz igre (sRGB): tamna plavicasto-zelena livada u sumrak, pojedini busenovi zuckastiji
     const dry = R() < 0.12 ? 1 : 0;
     grassCol.array.set(
-      dry ? [0.42, 0.44, 0.24, 1] : [0.26 + R() * 0.08, 0.44 + R() * 0.1, 0.2 + R() * 0.06, 1],
+      dry ? [0.5, 0.52, 0.28, 1] : [0.3 + R() * 0.08, 0.46 + R() * 0.1, 0.22 + R() * 0.06, 1],
       gi * 4,
     );
     gi++;

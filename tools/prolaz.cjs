@@ -34,7 +34,11 @@ async function run(c, mobile) {
       await sleep(400);
       await shot('izbor');
       await tap(`${P}.querySelector('.pk-ready')`);
-    } else await key('Enter', 13);
+    } else {
+      // novi igrac: vidi dugme i klikne ga
+      await t.until(`${W}.document.querySelector('.ij-start')?.getBoundingClientRect().height > 0`);
+      await t.ev(`${W}.document.querySelector('.ij-start').click()`);
+    }
     await t.until(`${W}.__siege.mode === 'game'`);
     assert.equal(await t.ev(`document.querySelectorAll('#battle').length`), 1, 'jedna bitka');
   };

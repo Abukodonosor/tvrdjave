@@ -12,7 +12,7 @@ export const extraSr = {
   'pick.slot': 'Magija: {n}',
     'pick.back': 'Nazad na sve izbore',
     'tal.none': 'Sada nema šta da se bira. Svaki nivo daje jedan poen.',
-  'pick.left': 'još {s} s',
+  'pick.left': '{s} s',
   'tal.title': 'Talenti',
   'tal.take': 'Uzmi',
   'tal.lvl': 'nv {n}',

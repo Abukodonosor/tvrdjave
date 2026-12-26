@@ -1667,8 +1667,10 @@ button.sell {
   left: 50%;
   top: 64px;
   transform: translateX(-50%);
-  max-width: 90%;
-  padding: 8px 14px;
+  max-width: min(90%, 420px);
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.3;
   background: var(--gold);
   color: var(--ink);
   border: 3px solid var(--ink);
@@ -2097,7 +2099,7 @@ button.sell {
   position: absolute;
   top: 50px;
   left: 6px;
-  width: 236px;
+  width: 284px;
   max-height: 150px;
   display: flex;
   flex-direction: column;
@@ -2668,4 +2670,59 @@ button.sell {
 }
 .scr-play.is-dead .kombo {
   visibility: hidden;
+}
+
+/* statistika u panelu uz karticu */
+.pk-table {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 4px 2px;
+  font-size: 12px;
+}
+.pk-table b {
+  text-align: right;
+  color: var(--gold);
+}
+/* sekunde do isteka ponude stoje u jednom redu */
+.picks .pk-left {
+  white-space: nowrap;
+}
+.picks button.pk-stat {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+}
+.stat .bars {
+  pointer-events: auto;
+}
+/* cilj iz vodica: strelica kruzi oko sredine ekrana, gde je junak */
+.aim-to {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  pointer-events: none;
+}
+.aim-to[hidden] {
+  display: none;
+}
+.aim-to i {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  background: #ffe08a;
+  clip-path: polygon(100% 50%, 0 0, 25% 50%, 0 100%);
+  filter: drop-shadow(0 0 3px #000);
+}
+.aim-to b {
+  position: absolute;
+  left: -80px;
+  top: 58px;
+  width: 160px;
+  font-size: 12px;
+  text-align: center;
+  color: #ffe9b8;
+  text-shadow: 0 1px 3px #000, 0 0 3px #000;
 }

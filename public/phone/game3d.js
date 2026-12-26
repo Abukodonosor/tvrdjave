@@ -23,6 +23,7 @@ export function createGame3D(parent, opts = {}) {
   parent.prepend(canvas);
   const r = createRenderer(canvas);
   r.setAtlas(sprite.buildAtlas());
+  r.setMood('zora'); // isto jutarnje svetlo kao na racunaru
   const vox = createVoxelRenderer(r);
   followModelStyle(vox); // isti stil modela kao na velikom ekranu ovog uredjaja
   const sdraw = createSnapDraw(r, vox, content, sprite);
@@ -32,7 +33,11 @@ export function createGame3D(parent, opts = {}) {
   // podrazumevanom zumu 1,3 ili vise, jer je igrac na 19 polja bio preblizu).
   const VIEW = [19, 9];
   let zoom = 1.3;
+  // strateski pogled: kosi pogled odozgo sa skoro paralelnom projekcijom; komande na ekranu su iste
+  const strat = globalThis.__CFG?.view === 'strateski';
+  if (strat) r.setMood({ ...r.mood, clear: true }); // kamera je daleko: bez izmaglice
   const cam = createCamera({
+    ...(strat ? { pitch: 0.94, fovy: 0.16 } : {}),
     minView: VIEW.map(v => v * zoom),
     maxView: VIEW.map(v => v * zoom),
     margin: 1,
@@ -126,6 +131,8 @@ export function createGame3D(parent, opts = {}) {
     if (f) {
       ensureMap(f.map);
       const me = f.ents.find(e => e.id === f.me);
+      // breg i zidine: kamera se penje sa junakom
+      if (me) cam.y = cam.started ? (cam.y ?? 0) + (heightAt(me.x, me.z) - (cam.y ?? 0)) * (1 - Math.exp(-3 * dt)) : heightAt(me.x, me.z);
       if (me) updateCamera(cam, { points: [aim(me.x, me.z, aspect)], aspect, dt });
       else updateCamera(cam, { points: [{ x: cam.cx, z: cam.cz }], aspect, dt });
       terrain?.draw(cam, ms / 1000, 1);

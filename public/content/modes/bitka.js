@@ -26,7 +26,7 @@ const LORD_HP = [4500, 8500, 14000, 19000, 25000],
 // ista vojska mora da bude jaca nego u napadu. `boss` mnozi zivot bosa, a `dmg` stetu i vojske i bosa.
 const F = (hp, dmg, boss) => ({ hp, dmg, boss });
 const FOE = {
-    odbrana: [F(1.8, 2.5, 1.7), F(2, 2.8, 1.8), F(2.7, 4, 2.5), F(3.6, 5.6, 3.3), F(3.9, 6.6, 3.6)],
+    odbrana: [F(1.8, 2.5, 1.7), F(2, 2.8, 1.8), F(3.1, 4.6, 2.9), F(4.2, 6.6, 3.9), F(4.7, 7.9, 4.4)],
     napad: [F(1.1, 1.2, 1.05), F(1.35, 1.7, 1.25), F(1.7, 2.4, 1.6), F(2, 3, 1.8), F(2.3, 3.5, 2.05)],
   },
   // teska bitka: slabe tvrdjave dobijaju i dodatak, inace bi ista mnozila tamo jedva osetili
@@ -195,8 +195,9 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
         id: 'bitka',
         text: hold ? 'mode.odbrana' : 'mode.pohod',
         objective: hold ? 'obj.hold' : 'obj.trek',
-        first: 20 + d * 3,
-        holdFirst: 18, // vreme da se podignu prve kule
+        // odbrana pocinje odmah u zamku (logor je zbunjivao: ni zamak se nije video); kupuje se i odatle
+        first: hold ? 0 : 20 + d * 3,
+        holdFirst: 32, // vreme da se podignu prve kule i stane na kapiju; Enter krece odmah
         bossMult,
         startLevel: 1 + (d - 1) * 4 + U.junak,
         foe: { hp: foe.hp * (trait.hp ?? 1) * HP, dmg: foe.dmg * (trait.dmg ?? 1) * DMG, speed: trait.speed ?? 1 },
@@ -204,7 +205,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
         trait: { name: trait.name, text: trait[kind], lord: GOSPODARI[boss] },
         nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1] * L.dmg, every: 24 - d * 2 },
         army: { ...base.army, cap, tiers },
-        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, houses: houses(d, wall), core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
+        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, retry: 4, houses: houses(d, wall), core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
         chapters: [
           {
             id: 'bitka',

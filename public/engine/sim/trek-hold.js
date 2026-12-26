@@ -27,8 +27,21 @@ function post(s, T, d, x, z, arena) {
 export function enterHold(s, T, arena) {
   const H = T.ph.hold,
     c = arena.bossSpawn;
-  // junaci i vojska se stvaraju ispred izvora
+  // vojska i ustajanje su kod izvora, a tim pocinje iza prve kapije: tu se odmah vidi sta se brani i odakle napadaju
   teleport(s, { ...arena, entry: { x: c.x, z: c.z + 4 } });
+  const g = arena.stages.find(a => a.gate)?.gate;
+  if (g)
+    s.heroes.forEach((h, i) => {
+      if (h.dead) return;
+      const f = g.face ?? Math.PI / 2;
+      // u redu iza kapije, najblize slobodno polje ka unutra
+      for (let back = 5; back <= 9; back++) {
+        const side = ((i % 5) - 2) * 1.3,
+          x = g.x - Math.cos(f) * back - Math.sin(f) * side,
+          z = g.z - Math.sin(f) * back + Math.cos(f) * side;
+        if (s.nav.walkable(x, z) && Number.isFinite(s.nav.distTo(s.nav.flowTo(c.x, c.z), x, z))) return void Object.assign(h, { x, z });
+      }
+    });
   T.state = 'hold';
   T.t = T.ph.holdFirst ?? 5;
   T.foes = [];

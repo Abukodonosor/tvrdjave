@@ -116,12 +116,12 @@ function regionLine(f) {
     o = OBLASTI[id];
   return `<p class="region"><b>${o.name}</b> ${r.have} od ${r.of}. ${r.done ? 'Relikvija je vaša' : 'Cela oblast donosi relikviju'}: ${o.relic.name}. ${o.relic.text}</p>`;
 }
-// Strateski pogled je prototip: samo Smederevo i samo racunar. Kad bude odobren, ovde se otvara za sve.
+// Strateski pogled je prototip: samo Smederevo (racunar i telefon). Kad bude odobren, ovde se otvara za sve.
 const PROTOTIP = ['smederevo'];
-const stratOk = f => PROTOTIP.includes(f.id) && !matchMedia('(pointer: coarse)').matches;
+const stratOk = f => PROTOTIP.includes(f.id);
 const viewPick = f =>
   stratOk(f)
-    ? `<label class="view"><input type="checkbox" id="view"${S.view === 'strateski' ? ' checked' : ''}><span><b>Strateški pogled</b> (proba) Kosi pogled odozgo i komandna traka dole.</span></label>`
+    ? `<label class="view"><input type="checkbox" id="view"${S.view === 'strateski' ? ' checked' : ''}><span><b>Strateški pogled</b> (proba) Kosi pogled odozgo, a na računaru i komandna traka dole.</span></label>`
     : '';
 // zvezdice su tezina koju igrac bira; pamti se za sve tvrdjave
 const levelPick = () =>

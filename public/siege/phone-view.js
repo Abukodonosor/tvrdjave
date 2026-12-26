@@ -261,6 +261,8 @@ export function toPhoneView(v, ctx) {
       hi: b.hint ?? '', // objasnjenje cake
     })),
     stage: ctx.stageText ?? '',
+    stat: ctx.stats ?? null, // cela statistika junaka: [[naziv, vrednost], ...]
+    mark: ctx.mark ?? null, // cilj iz vodica u odnosu na junaka: { dx, dz, label }
     msg: ctx.msgText ?? '',
     auto: ctx.auto === true, // bot domacina vodi ovog junaka (dugme Auto; gasi se na prvi dodir kontrola)
   };

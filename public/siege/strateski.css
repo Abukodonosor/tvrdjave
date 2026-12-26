@@ -17,8 +17,8 @@ body.strat .ntags .nt-lv {
   z-index: 4;
   height: var(--bar);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.5rem;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.45rem;
   padding: 0.55rem 0.6rem 0.5rem;
   box-sizing: border-box;
   pointer-events: auto;
@@ -33,6 +33,7 @@ body.strat .ntags .nt-lv {
 }
 .st-mini,
 .st-info,
+.st-magic,
 .st-grid {
   background: #0d0c0ad9;
   border: 0.12rem solid #8c7347;
@@ -55,8 +56,8 @@ body.strat .st-mini .big-minimap {
 }
 .st-info {
   display: grid;
-  grid-template-columns: 7.2rem minmax(0, 1fr) auto;
-  gap: 0.6rem;
+  grid-template-columns: 7.2rem minmax(7rem, 14rem) auto minmax(0, 1fr);
+  gap: 0.7rem;
   padding: 0.35rem;
   min-width: 0;
 }
@@ -130,24 +131,36 @@ body.strat .st-mini .big-minimap {
   background: #8a6ad0;
 }
 .st-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.9rem;
-  font-size: 0.65rem;
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-rows: min-content;
+  align-content: center;
+  gap: 0.12rem 0.8rem;
+  padding: 0 0.7rem;
+  font-size: 0.62rem;
+  line-height: 1.25;
   color: #cbbfa6;
+  border-left: 1px solid #54462c;
 }
 .st-stats b {
+  text-align: right;
   color: #fff3d2;
 }
 .st-team {
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(4, auto);
-  align-content: start;
-  gap: 0.2rem 0.4rem;
+  justify-content: start;
+  align-content: center;
+  gap: 0.2rem 0.3rem;
+  min-width: 0;
+  overflow: hidden;
+}
+.st-team[hidden] {
+  display: none;
 }
 .st-team div {
-  width: 7.4rem;
+  width: 6.6rem;
   display: grid;
   grid-template-columns: 1.1rem minmax(0, 1fr);
   gap: 0 0.25rem;
@@ -174,13 +187,81 @@ body.strat .st-mini .big-minimap {
 .st-team .down {
   opacity: 0.45;
 }
+/* magije i talenti: pet velikih dugmadi, ime ispod svakog */
+.st-magic {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.5rem;
+}
+.st-abil {
+  position: relative;
+  width: 3.7rem;
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+}
+.st-abil .st-cmd {
+  width: 3.7rem;
+  height: 3.7rem;
+}
+.st-label {
+  height: 1.5rem;
+  font-size: 0.55rem;
+  line-height: 0.75rem;
+  color: #cbbfa6;
+  overflow: hidden;
+}
+.st-up {
+  position: absolute;
+  z-index: 1;
+  top: -0.15rem;
+  right: -0.15rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  font: 900 0.9rem/1 system-ui;
+  color: #0d2210;
+  background: #7be07b;
+  border: 0.08rem solid #0a0806;
+  border-radius: 0.2rem;
+  cursor: pointer;
+}
+.st-up[hidden] {
+  display: none;
+}
+.st-up:hover {
+  background: #a5f5a5;
+}
+/* komande i torba: mreza 3 x 3 */
 .st-grid {
   display: grid;
-  grid-template-columns: repeat(5, 2.65rem);
+  grid-template-columns: repeat(3, 2.75rem);
   grid-auto-rows: 2.45rem;
   gap: 0.18rem;
   padding: 0.3rem;
   align-content: center;
+}
+/* resursi: jezicak na desnom kraju trake */
+.st-res {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 100%;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.22rem 0.7rem;
+  font-size: 0.68rem;
+  color: #cbbfa6;
+  background: #241e17f2;
+  border: 0.12rem solid #8c7347;
+  border-bottom: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
+}
+.st-res b {
+  color: #fff3d2;
+}
+.st-res .zlato b {
+  color: #ffd76a;
 }
 .st-cmd {
   position: relative;
@@ -238,9 +319,12 @@ body.strat .st-mini .big-minimap {
 .st-cmd.ready {
   box-shadow: inset 0 0 0 1px #ffd98a;
 }
-/* izbor izlazi tik iznad portreta junaka u donjoj traci */
+.st-cmd.sel {
+  box-shadow: inset 0 0 0 2px #ffd98a;
+}
+/* izbor izlazi tik iznad magija u donjoj traci */
 body.strat .hp-pick {
-  left: 12rem;
+  left: var(--pick-x, 30rem);
   bottom: calc(var(--bar) + 0.4rem);
 }
 body.strat #host-panels .tdp {
@@ -248,11 +332,25 @@ body.strat #host-panels .tdp {
   top: 4.6rem;
 }
 body.strat .hp-shop {
-  right: 0.6rem;
-  max-height: calc(100vh - var(--bar) - 4.6rem);
+  right: 3.4rem;
+  max-height: calc(100vh - var(--bar) - 6.4rem);
 }
 body.strat .map-back {
   left: 0.6rem;
   top: 0.6rem;
   bottom: auto;
+}
+/* vodic i gradnja: levo gore, ispod dugmeta Mapa */
+body.strat .vodic {
+  left: 0.6rem;
+  top: 4.6rem;
+}
+/* uzi ekran: natpisi magija i saborci ustupaju mesto statistici */
+@media (max-width: 1180px) {
+  .st-label {
+    display: none;
+  }
+  .st-info {
+    grid-template-columns: 5.5rem minmax(6rem, 1fr) auto auto;
+  }
 }

@@ -892,6 +892,7 @@ kbd {
   opacity: 0.45;
 }
 .pcard.me {
+  width: 12.4rem;
   order: 1;
   padding-bottom: 0.25rem;
   outline: 0.08rem solid var(--gilt);
@@ -990,9 +991,55 @@ kbd {
   font-weight: 900;
   color: var(--gold);
 }
-/* i dok junak ustaje moze da se bira: natpis ne pokriva donji red */
+/* statistika: kratak red uz magije, cela tabela na klik */
+.pcard.me .pc-stats {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3rem;
+  margin-top: 0.22rem;
+  padding: 0.1rem 0.2rem;
+  font-size: 0.56rem;
+  color: #cbbfa6;
+  background: #0d0c1299;
+  border: 0;
+  border-radius: 0.12rem;
+}
+.pcard.me .pc-stats b {
+  color: #fff3d2;
+}
+.pc-stats i {
+  font-style: normal;
+  color: var(--gold);
+}
+.pc-stats:hover {
+  color: #fff;
+}
+.pc-full {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.05rem 0.5rem;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.2rem;
+  font-size: 0.6rem;
+  color: #cbbfa6;
+  border-bottom: 1px solid #5e4a2e;
+}
+.pc-full[hidden] {
+  display: none;
+}
+.pc-full b {
+  text-align: right;
+  color: #fff3d2;
+}
+.pcard.me .ab .mk .icon,
+.pcard.me .ab .mk canvas {
+  display: block;
+}
+/* i dok junak ustaje moze da se bira: natpis ne pokriva donje redove */
 .pcard.me .dead-ov {
-  bottom: 1.8rem;
+  bottom: 3rem;
 }
 .pcard.flash {
   animation: lvlflash 0.35s steps(2) 4;
@@ -1705,7 +1752,7 @@ kbd {
 /* ---------------- izbor (T): talenti, poboljsanje i zelja u uskom panelu tik uz moju karticu, dole levo (pick-panel.js) */
 .hp-pick {
   z-index: 6;
-  left: 10.4rem;
+  left: 13.2rem;
   bottom: 0.4rem;
   width: 13.5rem;
   max-height: min(16rem, 46vh);
@@ -2477,4 +2524,328 @@ kbd {
 .gt.down {
   opacity: 0.55;
   text-decoration: line-through;
+}
+
+/* ---------------- izbor junaka (izbor-junaka.js): jedna tabla levo, junak desno; ostalo je iza „Podesavanja" */
+.lobby:not(.more) .card:not(.izbor),
+.lobby .card.roombar:not(.on) {
+  display: none;
+}
+.card.izbor {
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 27rem;
+  max-height: calc(100vh - 1.6rem);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.9rem 1.1rem;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.lobby.more .card.play {
+  left: 29rem;
+}
+.izbor h1 {
+  font-size: 1.5rem;
+}
+.izbor h2 {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+}
+.izbor p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+.ij-row,
+.ij-extra {
+  display: flex;
+  gap: 0.4rem;
+}
+.ij-card,
+.ij-mini,
+.ij-start {
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  background: linear-gradient(180deg, #2c2733, #17141c);
+  border: 0.1rem solid var(--ink);
+  box-shadow: 0 0 0 0.07rem #5e4a2e;
+  border-radius: 0.25rem;
+}
+.ij-card {
+  width: 6rem;
+  padding: 0.3rem;
+  display: grid;
+  gap: 0.1rem;
+  align-content: start;
+  text-align: center;
+}
+.ij-card img {
+  width: 100%;
+  height: 4.4rem;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.ij-card img:not([src]),
+.ij-mini img:not([src]) {
+  visibility: hidden;
+}
+.ij-card b {
+  font-size: 0.72rem;
+}
+.ij-card small {
+  font-size: 0.56rem;
+  line-height: 1.2;
+  color: #cbbfa6;
+}
+.ij-card:hover,
+.ij-mini:hover {
+  filter: brightness(1.2);
+}
+.ij-card.on,
+.ij-mini.on {
+  box-shadow: 0 0 0 0.14rem var(--gilt-hi);
+}
+.ij-all {
+  align-self: flex-start;
+}
+.ij-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.3rem;
+}
+.ij-grid[hidden] {
+  display: none;
+}
+.ij-mini {
+  padding: 0.15rem;
+  display: grid;
+}
+.ij-mini img {
+  width: 100%;
+  height: 2.4rem;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.ij-mini b {
+  font-size: 0.55rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ij-info {
+  padding: 0.5rem 0.6rem;
+  background: #0d0c1299;
+  border-left: 0.2rem solid var(--gilt);
+}
+.ij-who b {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+.ij-who small {
+  margin-left: 0.5rem;
+  font-size: 0.65rem;
+  color: #cbbfa6;
+}
+.ij-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0.35rem 0;
+  font-size: 0.58rem;
+}
+.ij-bars i {
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.1rem;
+  background: #000;
+}
+.ij-bars u {
+  display: block;
+  height: 100%;
+  background: var(--gilt);
+}
+.ij-info ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.6rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.65rem;
+}
+.ij-info li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ij-info kbd {
+  margin-left: auto;
+  color: var(--gold);
+  font-weight: 800;
+}
+.ij-foot,
+.ij-mates {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+}
+.ij-foot {
+  justify-content: space-between;
+}
+.ij-mates b {
+  min-width: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.ij-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  flex: none;
+  padding: 0.65rem;
+  color: #231503;
+  text-shadow: none;
+  background: linear-gradient(180deg, #ffe39a, #d99a2f);
+  box-shadow: 0 0 0 0.1rem #7a4d10, 0 0.2rem 0.6rem #0009;
+}
+.ij-start b {
+  font-size: 1.15rem;
+}
+.ij-start kbd {
+  padding: 0.05rem 0.35rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  border: 0.08rem solid #7a4d10;
+  border-radius: 0.2rem;
+}
+.ij-start:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------------- vodic (vodic.js): cilj, koraci pripreme i tasteri; levo gore, uz kolonu akcija */
+.vodic {
+  z-index: 3;
+  left: 5rem;
+  top: 7rem;
+  width: 15rem;
+  box-sizing: border-box;
+  padding: 0.4rem 0.55rem;
+}
+.vodic[hidden] {
+  display: none;
+}
+.vd-head {
+  display: flex;
+  align-items: start;
+  gap: 0.4rem;
+}
+.vd-goal {
+  flex: 1;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--gold);
+}
+.vodic .x {
+  padding: 0 0.3rem;
+  background: none;
+  border: 0;
+}
+.vd-steps {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.66rem;
+  line-height: 1.35;
+}
+.vd-steps li {
+  margin-bottom: 0.2rem;
+}
+.vd-steps li.done {
+  color: #8fce86;
+  text-decoration: line-through;
+}
+.vd-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.6rem;
+  margin: 0.35rem 0 0;
+  padding-top: 0.3rem;
+  font-size: 0.6rem;
+  color: #cbbfa6;
+  border-top: 1px solid #5e4a2e;
+}
+.vd-keys kbd {
+  font-weight: 900;
+  color: var(--gold);
+}
+.panel-box .vd-go {
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.3rem;
+  font-weight: 800;
+}
+.gate-arrow.goal i {
+  background: #ffe08a;
+  filter: drop-shadow(0 0 5px #ffcf5acc);
+}
+.gate-arrow.goal b {
+  left: -70px;
+  width: 140px;
+  color: #ffe9b8;
+}
+.gate-arrow.here b {
+  top: -42px;
+}
+
+/* dok vodic daje korake, natpis stoji desno od njega */
+#hud.prep .banner {
+  left: 62%;
+  max-width: 34rem;
+}
+.panel-box .vd-go {
+  font-size: 0.7rem;
+}
+.ij-start {
+  position: sticky;
+  bottom: -0.9rem;
+  z-index: 1;
+}
+.ij-card {
+  flex: 1;
+}
+.ij-extra:not(:empty) {
+  flex: 1;
+}
+.izbor.all .ij-row {
+  display: none;
+}
+
+.gate-arrow.here.low b {
+  top: 19px;
+}
+/* prodavnica je iznad dugmadi za brzinu i zvuk dok je otvorena */
+.hp-shop {
+  z-index: 8;
+}
+
+#hud.boss .banner {
+  top: 12rem;
+}
+.vd-tip {
+  margin: 0.25rem 0 0;
+  font-size: 0.64rem;
+  line-height: 1.3;
+  color: #bfe6a8;
+}
+.vd-tip[hidden] {
+  display: none;
 }

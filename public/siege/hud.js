@@ -18,10 +18,15 @@ import {
   abilityMark,
   abilityTone,
   cycle,
+  statsOf,
 } from './ui-format.js';
+import { abilityIcon } from './pick-view.js';
+import { glyphEl } from '../phone/icons.js';
+import { abilityGlyph } from '../phone/ability-icons.js';
 import { createHostPanels } from './ui-host.js';
 import { createActionCol } from './action-col.js';
 import { createPickPanel } from './pick-panel.js';
+import { createVodic, guideOf } from './vodic.js';
 import { treeView, isOpen } from '../engine/sim/talents.js';
 import { minimapLayout } from './minimap.js';
 import { createProgress } from './progress.js';
@@ -106,6 +111,8 @@ export function createHud(opts) {
     toScreen: (x, y, z) => opts.toScreen?.(x, y, z) ?? null,
   });
   const pickPanel = createPickPanel({ root: $('host-panels'), send: m => send?.(m) });
+  const vodic = createVodic({ root: $('host-panels'), onGo: () => opts.onGo?.() });
+  let guide = null;
   // kolona akcija racunara (G E F R; talenti su na mojoj kartici) uz levu ivicu; klik je isto sto i taster
   const actCol = createActionCol({
     lang: getLang,
@@ -331,6 +338,7 @@ export function createHud(opts) {
   };
 
   // ---------------- kartice igraca
+  let statsOpen = false;
   // dugme na kartici: posle klika ne zadrzava tastaturu, inace bi ga Enter i razmak ponovo pritiskali
   function cardButton(b, f) {
     b.type = 'button';
@@ -362,7 +370,8 @@ export function createHud(opts) {
       kb.hidden = !h.kombo;
       const gold = el('span', 'gold-chip'),
         abils = h.def.abilities.slice(0, 4).map((ab, i) => {
-          const mk = el('span', 'mk', abilityMark(ab.name)),
+          const k = abilityIcon(ab),
+            mk = isHost ? el('span', 'mk', [glyphEl(abilityGlyph(k.icon, k.el), 22)]) : el('span', 'mk', abilityMark(ab.name)),
             num = el('b', 'cdn'),
             a = el(isHost ? 'button' : 'div', `ab tone-${abilityTone(ab.tags)}${i === 3 ? ' ult' : ''}`, [
               mk,
@@ -381,8 +390,17 @@ export function createHud(opts) {
       const pickN = el('em'),
         pick = isHost ? el('button', 'pc-pick', [el('i', '', '★'), el('kbd', '', 'T'), pickN]) : null;
       if (pick) (cardButton(pick, () => pickPanel.toggle()), (pick.title = `${tx('tal.title')} (T)`));
+      // statistika: kratak red, a klik otvara celu tabelu iznad njega
+      const stats = isHost ? el('button', 'pc-stats') : null,
+        full = isHost ? el('div', 'pc-full') : null;
+      if (stats) {
+        full.hidden = !statsOpen;
+        stats.title = tx('card.stats');
+        cardButton(stats, () => ((statsOpen = !statsOpen), setHidden(full, !statsOpen)));
+      }
       const dead = el('div', 'dead-ov'),
         card = el('div', `pcard${isHost ? ' me' : ''}`, [
+          full,
           el('div', 'pc-head', [lvl, main, autoTag, tal, tf, gold]),
           hp,
           xp,
@@ -395,6 +413,7 @@ export function createHud(opts) {
             ),
             pick,
           ]),
+          stats,
           dead,
         ]);
       tf.title = tx('transformed');
@@ -416,6 +435,8 @@ export function createHud(opts) {
         tal,
         pick,
         pickN,
+        stats,
+        full,
         abils,
         dead,
         autoTag,
@@ -452,6 +473,11 @@ export function createHud(opts) {
       }
       setText(c.gold, compact(h.gold));
       const tp = h.tal && !o.auto?.has(p.id) ? h.tal.points : 0;
+      if (c.stats) {
+        const st = statsOf(h);
+        setHtml(c.stats, st.short.map(([k2, v]) => `<span>${k2} <b>${esc(v)}</b></span>`).join('') + `<i>${statsOpen ? '▾' : '▴'}</i>`);
+        if (statsOpen) setHtml(c.full, st.full.map(([k2, v]) => `<span>${k2}</span><b>${esc(v)}</b>`).join(''));
+      }
       if (c.pick) {
         const n = pickPanel.count;
         setText(c.pickN, n || '');
@@ -492,6 +518,7 @@ export function createHud(opts) {
   function updateBoss(s) {
     const list = bossesView(s);
     setHidden($('bossbar'), !list.length);
+    setClass($('hud'), 'boss', list.length > 0); // natpis se spusta ispod trake bosa
     if (!list.length) return;
     setClass($('bossbar'), 'many', list.length > 1);
     setHtml(
@@ -669,6 +696,7 @@ export function createHud(opts) {
       actCol.update(null);
       pickPanel.toggle(false);
       pickPanel.update(null, null, null);
+      vodic.update((guide = null));
       if (m === 'lobby') api.lobby(lastList);
     },
     // cfg: { hostPlays, botCount, fillBots, bots } (bots = koliko ce botova popuniti mesta na Enter)
@@ -928,7 +956,7 @@ export function createHud(opts) {
       }
       // paneli racunara kao igraca: pogled 10x u sekundi (isti kao telefonu)
       const me = s.players[hostId] && players.has(hostId) && o.hostActive !== false;
-      if (!me) (host.update(null), pickPanel.update(null, null, null), actCol.update(null));
+      if (!me) (host.update(null), pickPanel.update(null, null, null), actCol.update(null), vodic.update((guide = null)));
       else if (ms - hostViewAt > 100) {
         hostViewAt = ms;
         hostView = viewFor(s, hostId);
@@ -937,8 +965,18 @@ export function createHud(opts) {
         if (tree.h !== h) tree = { h, t: treeView(h) };
         pickPanel.update(tree.t, s.over ? null : hostView, voteView(s, hostId));
         actCol.update(s.over ? null : hostView, actOpen());
+        guide = guideOf(s, h);
+        vodic.update(host.buildOpen ? null : guide); // tabla za gradnju stoji na istom mestu
+        setClass($('hud'), 'prep', !!guide?.prep);
       }
       if (s.over && !endShown) ((endShown = true), showEnd(s, list));
+    },
+    // izbor za strateski pogled: ista tabla, a dugmad su u komandnoj traci
+    get pick() {
+      return pickPanel;
+    },
+    get pickOpen() {
+      return pickPanel.open;
     },
     get picks() {
       return pickPanel.count;
@@ -965,7 +1003,9 @@ export function createHud(opts) {
     placeSel: () => mode === 'game' && host.placeSel(),
     // TD: strelica na ivici ekrana prema ulazu koji se otvara sledeci, dok je izvan kadra (zove se svaki frejm)
     placeGates() {
-      const list = mode === 'game' ? gateMarks : [];
+      // cilj iz vodica: strelica na ivici dok je van kadra, a znak iznad mesta kad se vidi
+      const aim = guide?.target,
+        list = mode !== 'game' ? [] : [...(aim ? [{ ...aim, goal: true }] : []), ...gateMarks.filter(g => !aim || Math.hypot(g.x - aim.x, g.z - aim.z) > 6)];
       while (gateArrows.length < list.length) {
         const a = document.createElement('div');
         a.className = 'gate-arrow';
@@ -979,13 +1019,25 @@ export function createHud(opts) {
         M = 44,
         top = 120,
         bottom = H - 200,
-        left = 80,
-        right = W - 80;
+        left = 110,
+        right = W - 110;
       gateArrows.forEach((a, k) => {
         const g = list[k],
           p = g ? opts.toScreen?.(g.x, 1, g.z) : null;
         const inside = p && p.x > M && p.y > M && p.x < W - M && p.y < H - M;
-        a.hidden = !g || inside;
+        a.hidden = !g || (inside && !g.goal);
+        a.classList.toggle('goal', !!g?.goal);
+        a.classList.toggle('here', !!(g?.goal && inside));
+        if (g?.goal && inside) {
+          a.style.left = `${Math.round(p.x)}px`;
+          // pri vrhu ekrana (trake i natpisi) znak ide ispod mesta i pokazuje navise
+          const low = p.y < 270;
+          a.classList.toggle('low', low);
+          a.style.top = `${Math.round(p.y + (low ? 46 : -58))}px`;
+          a.querySelector('i').style.transform = `rotate(${low ? -90 : 90}deg)`;
+          a.querySelector('b').textContent = g.label;
+          return;
+        }
         if (a.hidden) return;
         // pravac od sredine okvira ka ulazu (iza kamere: po mapi), pa do ivice okvira
         const cx = (left + right) / 2,

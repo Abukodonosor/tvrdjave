@@ -92,3 +92,30 @@ export function shopsOf(view) {
 
 // Sledeci element liste (kruzno), npr. tezina na pritisak tastera.
 export const cycle = (list, v, dir = 1) => list[(list.indexOf(v) + dir + list.length) % list.length];
+
+// Statistika junaka za karticu i komandnu traku: kratko (uvek vidljivo) i celo (na klik). Junak je iz simulacije.
+const dec = v => String(Math.round(v * 10) / 10).replace('.', ',');
+export function statsOf(h) {
+  const sum = k => (h.buffs ?? []).reduce((a, b) => a + (b.stat === k ? b.v : 0), 0),
+    dmg = Math.round(h.dmg * (1 + sum('dmg'))),
+    speed = h.speed * (1 + sum('speed')) * (1 - (h.slow || 0)),
+    rate = (1 + sum('atkSpeed')) / h.atkCd,
+    armor = (h.armor || 0) + (h.armorMod || 0);
+  return {
+    short: [['Napad', dmg], ['Oklop', Math.round(armor)], ['Brzina', dec(speed)], ['Ubistva', compact(h.kills ?? 0)]],
+    full: [
+      ['Napad', dmg],
+      ['Udaraca u sekundi', dec(rate)],
+      ['Domet', dec(h.range + (h.high || 0))],
+      ['Snaga magija', `${Math.round(100 * (h.power ?? 1))}%`],
+      ['Brže magije', `${Math.round(100 * (h.cdr ?? 0))}%`],
+      ['Oklop', `${dec(armor)} (−${Math.max(0, Math.round(100 * (1 - 1 / (1 + 0.05 * Math.max(-10, armor)))))}% štete)`],
+      ['Obnova života', `${dec(h.regen ?? 0)}/s`],
+      ['Krađa života', `${Math.round(100 * (h.lifesteal ?? 0))}%`],
+      ['Brzina kretanja', dec(speed)],
+      ['Ubistva', h.kills ?? 0],
+      ['Naneta šteta', compact(h.dmgDone ?? 0)],
+      ['Zlato', Math.floor(h.gold ?? 0)],
+    ],
+  };
+}
