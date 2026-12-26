@@ -448,3 +448,86 @@ export const velikiTodor = boss({
     { below: 0.3, name: 'Hromi trk', title: 'Gazi sve pred sobom', mult: { speed: 1.2, atkCd: 0.85 } },
   ],
 });
+
+// Pesma „Zenidba kralja Vukasina": Vidosava je izdala vojvodu Momcila, spalila krila njegovom konju i otvorila grad.
+export const vidosava = boss({
+  id: 'vidosava',
+  name: 'Nevera Vidosava',
+  title: 'Izdala je Momčilov grad',
+  desc: 'U pesmi je konju Jabučilu spalila krila, a sablju zatopila slanom krvlju.',
+  hint: 'Vidosava: gađa iz daljine i pali tlo. Kad pozove izdajnike, prvo njih.',
+  hp: 22000,
+  dmg: 80,
+  armor: 3,
+  speed: 2.9,
+  range: 6,
+  atkCd: 1.4,
+  gold: 280,
+  xp: 700,
+  projectile: 'baklja',
+  abilities: [
+    udar('vidosava-krila', 7, krug(2.6), 1.3, { reach: 10, also: [{ type: 'status', status: 'burning', dur: 3, value: 22 }] }),
+    kisa('vidosava-zar', 10, { count: 5, spread: 6, also: [{ type: 'status', status: 'burning', dur: 2, value: 16 }] }),
+    zovi('vidosava-izdajnici', 'strazar', 4, 17, 1),
+    udar('vidosava-kapija', 9, { at: 'self', radius: 4.2 }, 1.2, { from: 2, reach: 5, also: [{ type: 'knock', dist: 3.5 }] }),
+  ],
+  phases: [
+    { below: 0.65, name: 'Otvorila je kapiju', title: 'Zove izdajnike', cast: 2 },
+    { below: 0.3, name: 'Sve gori', title: 'Pali sve oko sebe', mult: { atkCd: 0.8 }, cast: [0, 1] },
+  ],
+});
+
+// Vila brodarica cuva brod (gaz) na reci i naplacuje prelaz.
+export const brodarica = boss({
+  id: 'brodarica',
+  name: 'Vila brodarica',
+  title: 'Čuva gaz na reci',
+  desc: 'Ko pređe njenu vodu bez dozvole, plaća junačkom rukom.',
+  hint: 'Brodarica: talas ide pravo i nosi. Iz vira izađite dok se ne zatvori.',
+  hp: 21000,
+  dmg: 78,
+  armor: 3,
+  speed: 3.3,
+  range: 5.5,
+  atkCd: 1.3,
+  gold: 260,
+  xp: 650,
+  projectile: 'kap',
+  abilities: [
+    udar('brodarica-talas', 7, { at: 'self', shape: 'line', length: 14, width: 3.2 }, 1.2, { reach: 12, t: 1.3, also: [{ type: 'status', status: 'wet', dur: 4 }, { type: 'knock', dist: 3 }] }),
+    udar('brodarica-vir', 9, krug(3), 1, { reach: 9, t: 1.5, also: [{ type: 'pull', dist: 2.5 }, { type: 'status', status: 'slow', dur: 2, value: 0.35 }] }),
+    zovi('brodarica-sestre', 'rusalka', 2, 18, 1),
+    kisa('brodarica-kisa', 9, { from: 2, count: 7, spread: 6, r: 1.7, also: [{ type: 'status', status: 'wet', dur: 3 }] }),
+  ],
+  phases: [
+    { below: 0.6, name: 'Zove sestre', title: 'Rusalke je leče', cast: 2 },
+    { below: 0.3, name: 'Reka se diže', title: 'Voda pada svuda', mult: { atkCd: 0.8, speed: 1.1 } },
+  ],
+});
+
+// Cuma: bolest kao starica u belom, koja ide od kuce do kuce.
+export const cuma = boss({
+  id: 'cuma',
+  name: 'Čuma',
+  title: 'Starica u belom',
+  desc: 'Ide od kuće do kuće, a psi zaćute pre nego što pokuca.',
+  hint: 'Čuma: njen dah truje. Ne stojte u zelenom, i ne stojte zajedno.',
+  hp: 23000,
+  dmg: 74,
+  armor: 2,
+  speed: 2.6,
+  range: 2,
+  atkCd: 1.5,
+  gold: 280,
+  xp: 700,
+  abilities: [
+    udar('cuma-dah', 7, kupa(5, 100), 1, { reach: 5, also: [{ type: 'status', status: 'poison', dur: 4, value: 24 }] }),
+    kisa('cuma-kuge', 9, { count: 5, spread: 6, r: 2, atk: 0.6, also: [{ type: 'status', status: 'poison', dur: 3, value: 18 }] }),
+    zovi('cuma-pokojnici', 'drekavac', 6, 16, 1),
+    { id: 'cuma-zaraza', cd: 17, target: 'self', range: 40, from: 2, effects: [{ type: 'spread', radius: 3, t: 3, pct: 0.3, hint: 'Zaraza: raširite se! Ko stoji uz druge, prenosi im bolest.' }] },
+  ],
+  phases: [
+    { below: 0.6, name: 'Kuca na vrata', title: 'Diže pokojnike', cast: 2 },
+    { below: 0.3, name: 'Zaraza', title: 'Ne stojte zajedno', mult: { atkCd: 0.85 } },
+  ],
+});

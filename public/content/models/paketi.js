@@ -8,6 +8,9 @@ const vojnici = () => import('./monsters/vojnici.js').then(list),
 
 export const PROTIVNICI = {
   balacko: man('balacko'),
+  vidosava: man('vidosava'),
+  brodarica: man('brodarica'),
+  cuma: man('cuma'),
   'veliki-todor': man('veliki-todor'),
   'janjicarski-aga': man('janjicarski-aga'),
   'sava-savanovic': man('sava-savanovic'),

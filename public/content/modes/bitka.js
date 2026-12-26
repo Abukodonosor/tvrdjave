@@ -5,7 +5,7 @@ import odbrana from './odbrana.js';
 import tdMod from './td.js';
 import bosses from '../bosses/index.js';
 import { layoutOf, seedOf } from '../../svet/bojiste.js';
-import { lordsOf } from '../../svet/tvrdjave.js';
+import { lordsOf, GOSPODARI } from '../../svet/tvrdjave.js';
 import { relicEffect } from '../../svet/oblasti.js';
 import { OSOBINE, traitOf, hazardOf } from '../../svet/osobine.js';
 import { cleanUp, parOf, TEZINE, cleanLevel } from '../../svet/napredak.js';
@@ -70,6 +70,9 @@ const NAPAD = {
   protomajstor: ['Ustanak zidara', 'Protomajstor diže svoje zidare.'],
   balacko: ['Balačkov megdan', 'Iz jedne glave plamen, iz druge ledeni vetar.'],
   'veliki-todor': ['Todorova noć', 'Hromi jahač vodi konjicu pravo na kapiju.'],
+  vidosava: ['Vidosavina izdaja', 'Kapija je možda već otvorena iznutra.'],
+  brodarica: ['Naplata gaza', 'Vila brodarica diže reku na zidine.'],
+  cuma: ['Čuma kuca', 'Njen dah truje. Ne stojte zajedno.'],
   morana: ['Moranina zima', 'Mraz ostaje na tlu. Ne stojte u mestu!'],
   bascelik: ['Čelični gnev', 'Dok ptica leti, neranjiv je. Oborite pticu!'],
 };
@@ -175,7 +178,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
         startLevel: 1 + (d - 1) * 4 + U.junak,
         foe: { hp: foe.hp * (trait.hp ?? 1) * HP, dmg: foe.dmg * (trait.dmg ?? 1) * DMG, speed: trait.speed ?? 1 },
         gateHp: (trait.gate ?? 1) * (1 - U.sprave * 0.1),
-        trait: { name: trait.name, text: trait[kind] },
+        trait: { name: trait.name, text: trait[kind], lord: GOSPODARI[boss] },
         nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1] * L.dmg, every: 24 - d * 2 },
         army: { ...base.army, cap, tiers },
         ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),

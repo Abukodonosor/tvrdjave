@@ -204,6 +204,7 @@ function drawSheet() {
     $('sheet').innerHTML =
       (S.log ? `<p class="log">${esc(S.log)}</p>` : '') +
       `<h2>${esc(f.name)}</h2><p class="meta">${esc(f.place)} · ${state}</p>` +
+      `<p class="lord">Gospodar: <b>${esc(GOSPODARI[lordsOf(f).at(-1)])}</b></p>` +
       `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
       levelPick() +
       `<div class="row"><button class="big ${own ? 'def' : 'att'}" id="go">${can ? (own ? 'Brani' : 'Napadni') : 'Probaj bitku'}</button>` +
@@ -215,7 +216,7 @@ function drawSheet() {
       `<dl><div><dt>Snaga tvrđave</dt><dd>${f.diff} od 5</dd></div><div><dt>Napada</dt><dd>${lordsOf(f).length}</dd></div><div><dt>Vojska</dt><dd>${VOJSKE[f.pool]}</dd></div></dl>` +
       `<h3>Šta vas čeka</h3><p><b>${OSOBINE[traitOf(f)].name}.</b> ${OSOBINE[traitOf(f)][kind]}</p>` +
       `<p><b>${hazardOf(f).name}.</b> ${hazardOf(f).text}</p>` +
-      `<h3>Bosovi</h3><ol>${lordsOf(f).map(l => `<li>${esc(GOSPODARI[l])}<p data-boss="${l}"></p></li>`).join('')}</ol>` +
+      `<h3>Bosovi</h3><ol>${lordsOf(f).map((l, i, a) => `<li>${esc(GOSPODARI[l])}${i === a.length - 1 ? ' (gospodar)' : ''}<p data-boss="${l}"></p></li>`).join('')}</ol>` +
       `<details><summary>Ko je u vojsci</summary><div id="units"></div></details>`;
     import('./opisi.js').then(m => {
       if (sel !== f.id || !$('units')) return;

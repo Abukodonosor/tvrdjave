@@ -9,7 +9,7 @@ import ptica from './ptica.js';
 import alaOluja from './ala-oluja.js';
 import kotao from './kotao.js';
 
-import { aga, sava, vestica, protomajstor, vojskovodja, golubackiPasa, porca, trojan, prijezda, jerina, balacko, velikiTodor } from './tvrdjave.js';
+import { aga, sava, vestica, protomajstor, vojskovodja, golubackiPasa, porca, trojan, prijezda, jerina, balacko, velikiTodor, vidosava, brodarica, cuma } from './tvrdjave.js';
 import kapijaGrada from './kapija-grada.js';
 
 export default [
@@ -25,6 +25,9 @@ export default [
   jerina,
   balacko,
   velikiTodor,
+  vidosava,
+  brodarica,
+  cuma,
   kapijaGrada,
   musa,
   humbaba,

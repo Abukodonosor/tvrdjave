@@ -731,7 +731,7 @@ export function createHud(opts) {
       // pohod: prica poglavlja, srusena kapija, jaca vojska, pobeda
       if (ev.e === 'trek') {
         if (ev.kind === 'story') banner(`${ev.name}. ${ev.text}`, ms, 8, 'phase');
-        if (ev.kind === 'trait') banner(`${ev.name}. ${ev.text}`, ms, 7, 'phase'); // pricu je igrac procitao na mapi
+        if (ev.kind === 'trait') banner(`${tx('lord', { name: ev.lord })} ${ev.name}: ${ev.text}`, ms, 7, 'phase'); // pricu je igrac procitao na mapi
         if (ev.kind === 'nature') banner(`${ev.name}. ${ev.text}`, ms, 2.6, 'danger');
         if (ev.kind === 'done') banner(ev.text, ms, 7, 'good');
         if (ev.kind === 'act') banner(`${tx('trek.act', { n: ev.n, of: ev.of })} ${ev.name}. ${ev.text}`, ms, 7, 'phase');

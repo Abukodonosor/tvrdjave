@@ -45,22 +45,22 @@ function human(id, name, colors, o, draw) {
       }
       const torso = m.part('torso', { parent: 'hips', size: [24, 20, 16], pivot: [12, 0, 7], at: [9, 5, 6] });
       torso
-        .ellipsoid(12, 9, 7.5, 10.5, 10.5, 6.6, 'cloth')
-        .box(3, 12, 3, 20, 17, 11, 'cloth')
-        .box(4, 0, 2, 19, 4, 12, 'cloth');
+        .ellipsoid(12, 9, 7.5, o.slim ? 7.6 : 10.5, 10.5, o.slim ? 5.4 : 6.6, 'cloth')
+        .box(o.slim ? 5 : 3, 12, 3, o.slim ? 18 : 20, 17, 11, 'cloth')
+        .box(o.slim ? 7 : 4, 0, 2, o.slim ? 16 : 19, 4, 12, 'cloth');
       torso
         .paint(9, 0, 11, 14, 18, 15, 'under')
         .paint(8, 0, 10, 8, 18, 15, 'trim')
         .paint(15, 0, 10, 15, 18, 15, 'trim');
       torso
-        .box(3, 17, 3, 20, 18, 11, 'trim')
+        .box(o.slim ? 5 : 3, 17, 3, o.slim ? 18 : 20, 18, 11, 'trim')
         .paint(0, 0, 0, 3, 16, 15, 'clothD', 'cloth')
         .paint(20, 0, 0, 23, 16, 15, 'clothD', 'cloth');
       if (o.robe) {
         // suknja do zemlje, visi sa kukova
         const robe = m.part('robe', { parent: 'hips', size: [22, 20, 17], pivot: [11, 19, 8], at: [9, 3, 6] });
         for (let y = 0; y < 20; y++)
-          robe.ellipsoid(10.5, y, 8, 10.5 - y * 0.18, 0.6, 8 - y * 0.14, y < 2 ? 'trim' : 'cloth');
+          robe.ellipsoid(10.5, y, 8, 11 - y * (o.slim ? 0.3 : 0.18), 1.3, 8.6 - y * (o.slim ? 0.2 : 0.14), y < 2 ? 'trim' : 'cloth');
         for (let x = 2; x < 21; x += 4) robe.paint(x, 2, 0, x, 18, 16, 'clothD', 'cloth');
         robe.paint(8, 2, 12, 13, 18, 16, 'under', 'cloth');
       }
@@ -80,6 +80,7 @@ function human(id, name, colors, o, draw) {
           .box(4, 7, 14, 5, 8, 14, 'eye')
           .box(10, 7, 14, 11, 8, 14, 'eye');
         h.box(3, 9, 13, 6, 10, 14, 'hair').box(9, 9, 13, 12, 10, 14, 'hair').box(7, 4, 13, 8, 7, 15, 'skinL');
+        if (o.slim) h.box(6, 2, 13, 9, 2, 14, 'trimD').box(3, 9, 14, 6, 9, 14, 'hairK').box(9, 9, 14, 12, 9, 14, 'hairK');
         h.box(5, 2, 13, 10, 2, 13, 'skinK').ellipsoid(7.5, 9.5, 4, 7, 6, 4.6, 'hair');
         return h;
       };
@@ -91,11 +92,13 @@ function human(id, name, colors, o, draw) {
             parent: 'torso',
             size: [10, 22, 10],
             pivot: [5, 20, 5],
-            at: [12 + side * 13, 16, 7],
+            at: [12 + side * (o.slim ? 9.5 : 13), 16, 7],
           });
-        a.ellipsoid(4.5, 17, 4.5, 4.8, 4, 4.8, o.plate ? 'steel' : 'cloth')
-          .box(1, 7, 1, 8, 16, 8, 'cloth')
-          .box(1, 7, 1, 8, 8, 8, 'trim');
+        if (o.slim) a.ellipsoid(4.5, 17, 4.5, 3.4, 3, 3.4, 'cloth').box(3, 7, 3, 6, 16, 6, 'cloth').ellipsoid(4.5, 8, 4.5, 4, 3, 4, 'cloth').box(2, 6, 2, 7, 6, 7, 'trim');
+        else
+          a.ellipsoid(4.5, 17, 4.5, 4.8, 4, 4.8, o.plate ? 'steel' : 'cloth')
+            .box(1, 7, 1, 8, 16, 8, 'cloth')
+            .box(1, 7, 1, 8, 8, 8, 'trim');
         a.box(2, 0, 2, 7, 6, 7, 'skin')
           .box(2, 0, 2, 7, 0, 7, 'skinD')
           .paint(R ? 8 : 0, 0, 0, R ? 9 : 1, 19, 9, 'clothD', 'cloth');
@@ -280,7 +283,7 @@ const jerinaM = () => human(
   'jerina',
   'Prokleta Jerina',
   { cloth: '#6a1530', cloak: '#241019', skin: '#dfc6b4', under: '#c79a3a', hair: '#1a0f14', trim: '#e2b84a' },
-  { eye: '#ff5a3a', eyesGlow: true, robe: true, rag: 5, glowColor: '#ff7a3a', hold: { rx: 40 } },
+  { eye: '#ff5a3a', eyesGlow: true, robe: true, slim: true, rag: 5, glowColor: '#ff7a3a', hold: { rx: 40 } },
   ({ m, head }) => {
     head.ellipsoid(7.5, 5, 3, 7, 8, 3.6, 'hair'); // duga kosa
     head.box(2, 12, 2, 13, 13, 12, 'trim').box(3, 14, 3, 12, 14, 11, 'cloth');
@@ -336,7 +339,7 @@ const vesticaM = () => human(
   'vestica',
   'Veštica',
   { cloth: '#3d2f4f', cloak: '#20301f', skin: '#a9b887', under: '#6f7f4a', hair: '#cfd0c0', trim: '#8c5fb0' },
-  { eye: '#e8ff5a', eyesGlow: true, robe: true, rag: 9, glowColor: '#a8ff5a', hold: { rx: 60 } },
+  { eye: '#e8ff5a', eyesGlow: true, robe: true, slim: true, rag: 9, glowColor: '#a8ff5a', hold: { rx: 60 } },
   ({ m, head }) => {
     head.ellipsoid(7.5, 6, 3, 7.4, 8, 3.6, 'hair').box(1, 10, 1, 14, 13, 12, 'trim').box(2, 13, 2, 13, 14, 11, 'trimD'); // marama
     head.box(7, 3, 14, 8, 6, 15, 'skinL').box(6, 0, 12, 9, 1, 14, 'skinD');
@@ -392,8 +395,48 @@ const todorM = () => human(
   },
 );
 
+const vidosavaM = () => human(
+  'vidosava',
+  'Nevera Vidosava',
+  { cloth: '#8a5a1f', cloak: '#3a1016', skin: '#e6c4a8', under: '#e9d7a8', hair: '#5a2412', trim: '#ffb84a' },
+  { eye: '#ff7a2a', eyesGlow: true, robe: true, slim: true, rag: 6, glowColor: '#ff8a2a', hold: { rx: 45 } },
+  ({ m, head }) => {
+    head.ellipsoid(7.5, 5, 3, 7.2, 9, 3.6, 'hair').box(1, 0, 2, 3, 9, 6, 'hair').box(12, 0, 2, 14, 9, 6, 'hair'); // pletenice
+    head.box(2, 12, 2, 13, 13, 12, 'trim').box(6, 13, 12, 9, 16, 13, 'trimL');
+    const w = weapon(m, [8, 10, 28], [4, 4, 6]); // buktinja kojom je spalila krila
+    w.box(3, 3, 0, 4, 4, 20, 'wood').ellipsoid(3.5, 4, 23, 3.4, 3.4, 4, 'glow').box(2, 2, 19, 5, 5, 19, 'trim');
+  },
+);
+const brodaricaM = () => human(
+  'brodarica',
+  'Vila brodarica',
+  { cloth: '#2f8fa8', cloak: '#bfeef2', skin: '#d8eef0', under: '#e8fbff', hair: '#e9d98a', trim: '#7fe3d8', wood: '#8a7a5a' },
+  { eye: '#2ad8ff', eyesGlow: true, robe: true, slim: true, rag: 12, glowColor: '#7ff0ff', hold: { rx: 50 } },
+  ({ m, head }) => {
+    head.ellipsoid(7.5, 4, 3, 8, 10, 3.8, 'hair').box(2, 12, 3, 13, 12, 13, 'trim');
+    for (const x of [3, 7, 11]) head.box(x, 13, 12, x + 1, x === 7 ? 17 : 15, 12, 'trimL');
+    const w = weapon(m, [10, 4, 38], [5, 2, 12]); // veslo
+    w.box(4, 1, 0, 5, 2, 28, 'wood').box(1, 1, 28, 8, 2, 37, 'wood').box(1, 1, 37, 8, 2, 37, 'trim');
+  },
+);
+const cumaM = () => human(
+  'cuma',
+  'Čuma',
+  { cloth: '#d9d6c8', cloak: '#eceade', skin: '#8fa07a', under: '#bdbba8', hair: '#f2f0e6', trim: '#6f7f4a' },
+  { eye: '#b8ff4a', eyesGlow: true, robe: true, slim: true, rag: 16, glowColor: '#b8ff4a', hold: { rx: 30 } },
+  ({ m, head }) => {
+    head.ellipsoid(7.5, 7, 4, 7.6, 9, 5.4, 'cloak').box(1, 11, 2, 14, 15, 12, 'cloak').box(2, 10, 12, 13, 11, 14, 'cloakD'); // bela marama
+    head.box(7, 3, 14, 8, 6, 15, 'skinL').box(5, 1, 13, 10, 1, 14, 'hairK');
+    const w = weapon(m, [8, 8, 34], [4, 4, 12]); // stap sa fenjerom
+    w.box(3, 3, 0, 4, 4, 30, 'wood').box(1, 0, 27, 6, 5, 32, 'trimK').box(2, 1, 28, 5, 4, 31, 'glow');
+  },
+);
+
 // id -> pravljenje modela: gradi se samo onaj koji se pojavljuje u bitki (models/paketi.js)
 export const LJUDI = {
+  vidosava: vidosavaM,
+  brodarica: brodaricaM,
+  cuma: cumaM,
   'golubacki-pasa': pasa,
   'porca': porcaM,
   'car-trojan': trojanM,

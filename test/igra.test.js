@@ -193,3 +193,23 @@ test('ponude ne uzimaju same usred borbe', () => {
   const md = makeBattle({ fort: FORTS[1], kind: 'napad' });
   assert.ok(md.upgrades.auto >= 300 && md.talents.first >= md.phases[0].first && md.wishes.vote >= 30);
 });
+test('gospodar tvrdjave se najavljuje na pocetku i pojavljuje u obe bitke (Smederevo: Jerina)', () => {
+  const f = FORTS.find(q => q.id === 'smederevo');
+  assert.equal(f.lords.at(-1), 'jerina');
+  for (const kind of ['odbrana', 'napad']) {
+    const { map, content } = setup(f, kind);
+    const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: 'marko', color: '#f00' }], seed: 5 });
+    let told = false,
+      met = false;
+    const kill = s.hooks.onKill;
+    for (let i = 0; i < 30 * 400 && !met; i++) {
+      siegeTick(s, STEP);
+      if (s.dir.trek.core) s.dir.trek.core.immune = true;
+      s.heroes[0].immune = true;
+      for (const e of s.enemies) if (!e.dead && e.kind !== 'jerina') Object.assign(e, { dead: true, hp: 0, deadT: 0 });
+      for (const ev of takeEvents(s)) if (ev.e === 'trek' && ev.kind === 'trait') told = /Jerina/.test(ev.lord);
+      met = s.enemies.some(e => e.kind === 'jerina' && !e.dead);
+    }
+    assert.ok(kill && told && met, `${kind}: najava ${told}, pojava ${met}`);
+  }
+});
