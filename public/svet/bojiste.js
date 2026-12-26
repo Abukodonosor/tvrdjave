@@ -269,7 +269,7 @@ export function makeMap(fort, kind_ = 'napad') {
       }
   });
 
-  const houses = fort3.houses.map((h, i) => ({ id: `zgrada-${i}`, kind: h.kind, name: ZGRADE[h.kind].name, x: ax + h.x, z: az + h.z, r: Math.min(h.w, h.d) / 2, rot: h.rot, model: ZGRADE[h.kind].model, ruin: ZGRADE[h.kind].ruin }));
+  const houses = fort3.houses.map((h, i) => ({ id: `zgrada-${i}`, kind: h.kind, name: ZGRADE[h.kind].name, x: ax + h.x, z: az + h.z, r: Math.min(h.w, h.d) / 2, rot: h.rot, model: ZGRADE[h.kind].model, ruin: ZGRADE[h.kind].ruin, decor: !!ZGRADE[h.kind].decor }));
   return {
     id: 'bojiste',
     name: fort.name,

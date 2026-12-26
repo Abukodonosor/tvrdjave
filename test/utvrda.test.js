@@ -28,7 +28,8 @@ test('svaka tvrdjava: vise kapija, visine, setnica, zgrade i donzon, a sve se do
     if (a.walls.length < 20) e.push(`setnica ${a.walls.length}`);
     if (a.walls.some(far)) e.push('na setnicu se ne moze');
     if (far(a.entry)) e.push('nema puta');
-    if (a.houses.length < 4) e.push(`zgrada ${a.houses.length}`);
+    const work = a.houses.filter(h => !h.decor);
+    if (new Set(work.map(h => h.kind)).size < 4) e.push(`zgrada ${work.map(h => h.kind)}`);
     if (!a.keep) e.push('nema donzona');
     if (a.slots.length < 9) e.push(`mesta ${a.slots.length}`);
     if (gates.some((_, i) => !a.slots.some(q => q.gate === i))) e.push('prsten bez mesta za kulu');

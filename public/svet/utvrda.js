@@ -15,6 +15,7 @@ export const ZGRADE = {
   kasarna: { name: 'Kasarna', w: 5, d: 4, model: 'krcma', ruin: 'rusevina-velika' },
   kovacnica: { name: 'Kovačnica', w: 3, d: 3, model: 'kovacnica', ruin: 'rusevina-velika' },
   bunar: { name: 'Bunar', w: 2, d: 2, model: 'bunar-grada', ruin: 'rusevina-mala' },
+  kuca: { name: 'Kuća', w: 3, d: 3, model: 'kuca-mala', ruin: 'rusevina-mala', decor: true }, // samo popunjava veliko dvoriste
   dvor: { name: 'Dvor', w: 7, d: 5, model: 'dvor', ruin: 'rusevina-velika' },
 };
 const REDOM = ['crkva', 'kasarna', 'kovacnica', 'bunar'];
@@ -334,6 +335,18 @@ export function fortify({ get, set, AW, AH, gates, core, entry, L, inside, dirOf
         break;
       }
       c.forEach((i, q) => (k[i] = was[q]));
+    }
+  }
+
+  // varos u velikom dvoristu: kuce u razmaku, dalje od puta i od zgrada koje nesto rade
+  {
+    const list = where(i => ring[i] && ground(i) && free[i] >= 4 && dist(i, core) > 9),
+      h = (a, b) => (((Math.imul(a + 3, 374761393) ^ Math.imul(b + 5, 668265263)) >>> 9) % 997) / 997;
+    let left = Math.min(10, Math.floor(list.length / 260));
+    for (const p of list.map(i => ({ x: i % AW, z: Math.floor(i / AW) })).sort((a, b) => h(a.x, a.z) - h(b.x, b.z))) {
+      if (left <= 0) break;
+      if (houses.some(q => Math.hypot(q.x - p.x, q.z - p.z) < 8)) continue;
+      if (place('kuca', p.x, p.z, 0, false)) left--;
     }
   }
 

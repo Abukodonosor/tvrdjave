@@ -41,7 +41,7 @@ export function buy({ gold, up }, id) {
 // Medalje za pobedu (na ekranu ◆, da se ne mesaju sa zvezdicama tezine): 1 = pobeda, 2 = bez pada (tim nije vracen u
 // logor), 3 = jos i na vreme. Na lakoj tezini najvise dve.
 export const STAR_GOLD = 15;
-const PAR = { odbrana: [5, 5.5, 8, 10, 13], napad: [4.5, 5, 7, 9, 11] };
+const PAR = { odbrana: [5, 5.5, 8, 12, 16], napad: [4.5, 5, 7, 9, 11] };
 export const parOf = (kind, diff) => PAR[kind === 'odbrana' ? 'odbrana' : 'napad'][Math.min(5, Math.max(1, diff)) - 1];
 export const medals = n => '◆'.repeat(n) + '◇'.repeat(3 - n);
 export function starsOf({ won, tries, min, kind, diff, level = 2 }) {

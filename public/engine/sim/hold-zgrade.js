@@ -19,7 +19,7 @@ function raise(s, arena, H, h) {
 export function initHouses(s, T, arena) {
   const H = T.ph.hold;
   if (!H.houses) return;
-  T.houses = (arena.houses ?? []).map(h => ({ ...h, unit: raise(s, arena, H, h), t: 4, men: [] }));
+  T.houses = (arena.houses ?? []).filter(h => !h.decor).map(h => ({ ...h, unit: raise(s, arena, H, h), t: 4, men: [] }));
   T.keepT = 0;
 }
 // pred svaki sledeci napad: srusene ustaju sa delom zivota, ostecene se poprave

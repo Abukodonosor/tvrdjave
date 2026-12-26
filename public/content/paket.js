@@ -26,6 +26,9 @@ export function unitsOf(mode, reg = content) {
   return [...out];
 }
 
+// slaba mreza prekine jedno preuzimanje: probaj jos dva puta, inace bi protivnik ili junak ostao bez modela
+export const again = (job, tries = 2, wait = 700) => job().catch(e => (tries > 0 ? new Promise(ok => setTimeout(ok, wait)).then(() => again(job, tries - 1, wait)) : Promise.reject(e)));
+
 let pack = null;
 export function loadPack(onPart = () => {}) {
   if (pack) return pack;
@@ -35,8 +38,10 @@ export function loadPack(onPart = () => {}) {
   let done = 0;
   const add = list => (content.add('models', list), onPart(++done, jobs.length));
   onPart(0, jobs.length);
-  pack = Promise.all(jobs.map(j => j().then(add)));
+  pack = Promise.all(jobs.map(j => again(j).then(add)));
   // junaci se vide na izboru cim stignu; bitka ih ne ceka
-  content.heroPack = pack.then(junaci).then(list => content.add('models', list));
+  content.heroPack = pack.then(() => again(junaci)).then(list => content.add('models', list));
+  // okvir kontrolera ume da nestane usred preuzimanja (bitka je krenula): to nije greska; ko ceka heroPack dobija je i dalje
+  content.heroPack.catch(() => {});
   return pack;
 }

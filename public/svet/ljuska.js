@@ -231,6 +231,7 @@ function drawSheet() {
       `<h3>Šta vas čeka</h3><p><b>${OSOBINE[traitOf(f)].name}.</b> U odbrani: ${OSOBINE[traitOf(f)].odbrana} U napadu: ${OSOBINE[traitOf(f)].napad}</p>` +
       `<p><b>${hazardOf(f).name}.</b> ${hazardOf(f).text}</p>` +
       `<h3>Bosovi</h3><ol>${lordsOf(f).map((l, i, a) => `<li>${esc(GOSPODARI[l])}${i === a.length - 1 ? ' (gospodar)' : ''}<p data-boss="${l}"></p></li>`).join('')}</ol>` +
+      `<details><summary>Kako radi zamak</summary><p>Kapije padaju redom, od spoljne ka donžonu. Stepeništem se ide na bedeme: sa šetnice gađate dalje i jače, a sa kule još više, i teže vas pogađaju.</p><p>U odbrani zgrade pomažu dok stoje: crkva leči i brže diže pale, kasarna šalje vojnike na kapiju, kovačnica popravlja kapije, a kraj bunara se magije pune dvaput brže. Donžon gađa sve bliže neprijatelje, najbrže kad padne poslednja kapija.</p></details>` +
       `<details><summary>Ko je u vojsci</summary><div id="units"></div></details>`;
     import('./opisi.js').then(m => {
       if (sel !== f.id || !$('units')) return;

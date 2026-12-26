@@ -30,3 +30,10 @@ test('paketi zajedno imaju iste modele kao ceo sadrzaj, a predmeti bojista nisu 
   const has = new Set([...props, ...(await kule())].map(m => m.id));
   for (const p of makeMap(FORTS[0], 'odbrana').props) assert.ok(has.has(p.model), p.model);
 });
+
+test('prekinuto preuzimanje paketa se ponavlja, a trajna greska se vidi', async () => {
+  const { again } = await import('../public/content/paket.js');
+  let n = 0;
+  assert.equal(await again(async () => (++n < 3 ? Promise.reject(new Error('mreza')) : 'ok'), 2, 1), 'ok');
+  await assert.rejects(again(() => Promise.reject(new Error('mreza')), 1, 1));
+});
