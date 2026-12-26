@@ -351,7 +351,7 @@ const RUN = {
         rr = n > 1 ? 1.2 : 0.8;
       const x = c.x + Math.cos(ang) * rr,
         z = c.z + Math.sin(ang) * rr;
-      const p = s.nav.walkable(x, z) ? { x, z } : { x: c.x, z: c.z };
+      const p = s.nav.walkable(x, z) && s.nav.clearLine(c.x, c.z, x, z) ? { x, z } : { x: c.x, z: c.z }; // ne kroz zid
       if (eff.monster) spawnEnemy(s, eff.monster, p.x, p.z, { area: ctx.area, aggroR: 30, summoned: true });
       else if (eff.unit) spawnSummon(s, ctx, eff.unit, p.x, p.z);
     }

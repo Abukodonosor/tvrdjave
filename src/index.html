@@ -43,7 +43,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr)}
 .fort.sel circle{stroke:#fff;stroke-width:3}
 .fort.threat circle{animation:p 1s infinite alternate}@keyframes p{to{stroke:#ff4a3a;stroke-width:7}}
 .tag{font:700 15px "Alegreya Sans",sans-serif;fill:#1c1206;stroke:#f6eedb;stroke-width:4;paint-order:stroke;stroke-linejoin:round}
-#zoom{position:absolute;right:12px;bottom:12px;background:var(--deep)}
+#osm{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--soft)}#zoom{position:absolute;right:12px;bottom:12px;background:var(--deep)}
 #sheet{padding:18px 16px 32px}
 #sheet h2{font-size:36px}#sheet p{margin:8px 0;max-width:60ch}.meta{color:var(--soft)}.log{font-weight:700;color:#ffd98a}
 h3{margin:14px 0 2px;font-size:17px;color:var(--soft);font-weight:400}ol{margin:0;padding-left:1.3em;font-weight:700}
@@ -68,7 +68,7 @@ input,select,textarea{display:block;width:100%;min-height:44px;margin-top:3px;pa
 <div id="tabs"><button data-tab="igra" aria-pressed="true">Igra</button><button data-tab="riznica" aria-pressed="false">Riznica</button><button data-tab="editor" aria-pressed="false">Editor</button></div>
 </header>
 <main>
-<div id="mapwrap"><div id="mapbox"><svg id="map" viewBox="0 0 320 450" role="img" aria-label="Mapa tvrđava"></svg></div><button id="zoom">Uvećaj</button></div>
+<div id="mapwrap"><div id="mapbox"><svg id="map" viewBox="0 0 320 450" role="img" aria-label="Mapa tvrđava"></svg></div><button id="zoom">Uvećaj</button><a id="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Nacrti: © OpenStreetMap</a></div>
 <section id="sheet" aria-live="polite"><p>Učitavanje mape…</p></section>
 </main>
 <style>

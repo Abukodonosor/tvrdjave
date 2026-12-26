@@ -15,6 +15,7 @@ import * as selo from './selo.js';
 import * as rusevine from './rusevine.js';
 import * as tabor from './tabor.js';
 import * as zamak from './zamak.js';
+import * as zidine from './kule-zidina.js';
 import * as prodavnice from './prodavnice.js';
 import * as ostalo from './ostalo.js';
 
@@ -34,6 +35,7 @@ export default [
   ...all(rusevine),
   ...all(tabor),
   ...all(zamak),
+  ...all(zidine),
   ...all(prodavnice),
   ...all(ostalo),
 ];

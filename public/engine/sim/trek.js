@@ -13,8 +13,8 @@ import { giveGold, giveXp } from './heroes.js';
 import { enterHold, tickHold } from './trek-hold.js';
 import { bossScale, waveScale, teleport, returnMain } from './director.js';
 import { runEffects } from './effects.js';
+import { behindGate, holdOut } from './trek-gate.js';
 
-const GATE_GAP = 1.3; // koliko juzno od ose kapije staje junak
 const say = (s, kind, o) => emit(s, { e: 'trek', kind, ...o });
 
 export function initTrek(s, ph) {
@@ -93,7 +93,7 @@ function spawnStage(s, T, ch, arena) {
   T.gate = null;
   if (st.gate) {
     T.gate = spawnEnemy(s, T.ph.gate, st.gate.x, st.gate.z, { area: arena.id, scale: { ...waveScale(s), hp: waveScale(s).hp * (T.ph.gateHp ?? 1) } });
-    T.gate.face = Math.PI / 2; // licem ka jugu, odakle dolazi tim
+    T.gate.face = st.gate.face ?? Math.PI / 2; // licem napolje, odakle dolazi tim
     T.foes.push(T.gate);
   }
   const team = 1 + (s.heroes.length - 1) * (T.ph.perPlayer ?? 0.5);
@@ -193,8 +193,8 @@ export function tickTrek(s, dt) {
   }
   // ziva kapija: niko od nasih ne prolazi (ni skokom ni blinkom)
   if (T.gate && !T.gate.dead) {
-    const line = T.gate.z + GATE_GAP;
-    for (const u of [...s.heroes, ...s.summons]) if (!u.dead && u.area === s.area && u.z < line) u.z = line;
+    const behind = behindGate(s, arena, arena.stages[T.stage].gate);
+    for (const u of [...s.heroes, ...s.summons]) if (!u.dead && u.area === s.area) holdOut(u, behind);
   }
   if (T.foes.every(e => e.dead)) {
     if (T.state === 'boss') return finish(s, T, ch);

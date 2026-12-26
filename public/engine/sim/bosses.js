@@ -74,7 +74,8 @@ export function tickBossPhases(s, e, dt, cast) {
           r = mn.r ?? 6;
         let x = e.x + Math.cos(a) * r,
           z = e.z + Math.sin(a) * r;
-        if (!s.nav.walkable(x, z)) ((x = e.x), (z = e.z));
+        // uz zid bi pratilac nastao na drugoj strani, pa bi oklop bosa trajao zauvek
+        if (!s.nav.walkable(x, z) || !s.nav.clearLine(e.x, e.z, x, z)) ((x = e.x), (z = e.z));
         spawnEnemy(s, mn.unit, x, z, { area: e.area, aggroR: 0 });
       }
     }

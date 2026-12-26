@@ -6,6 +6,7 @@ import { fork } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { FORTS as SVE, FINAL } from '../public/svet/tvrdjave.js';
+import { planOf } from '../public/nacrti/index.js';
 import { makeMap } from '../public/svet/bojiste.js';
 import { OBLASTI } from '../public/svet/oblasti.js';
 import { POJACANJA } from '../public/svet/napredak.js';
@@ -17,8 +18,8 @@ import { createSiege } from '../public/engine/sim/siege.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
 const FORTS = [...SVE, FINAL];
-function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round, level }) {
-  const fort = FORTS.find(f => f.id === id),
+async function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round, level }) {
+  const fort = { ...FORTS.find(f => f.id === id), ...(await planOf(id)) },
     map = makeMap(fort, kind),
     content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned, foe, relics, round, level, up: Object.fromEntries(Object.keys(POJACANJA).map(k => [k, up === 'tezina' ? fort.diff - 1 : +up])) })] });
   const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: hero, color: '#f00' }], seed });
@@ -31,7 +32,7 @@ function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round, level 
 }
 
 if (process.argv[2] === '--radnik') {
-  process.on('message', job => process.send(run(job)));
+  process.on('message', async job => process.send(await run(job)));
 } else {
   const arg = (k, d) => {
     const i = process.argv.indexOf(`--${k}`);

@@ -15,6 +15,7 @@ Gde je šta:
 - `public/svet/osobine.js`: osobine posade i opasnosti predela
 - `public/svet/napredak.js`: dukati i trajna pojačanja
 - `public/svet/oblasti.js`: oblasti i relikvije
+- `public/nacrti/`: stvarni nacrti tvrđava, pravi ih `node tools/nacrti/napravi.mjs` (izvori: `docs/TVRDJAVE.md`)
 - `public/svet/bojiste.js`: od mreže 46x62 pravi bojište
 - `public/svet/ljuska.js`: mapa, osvajanje i oba editora
 - `public/content/modes/bitka.js`: talasi, straža, težina i vojska

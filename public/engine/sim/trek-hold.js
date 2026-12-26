@@ -9,9 +9,9 @@ import { teleport } from './director.js';
 import { lordScale, foeScale } from './trek.js';
 import { giveGold } from './heroes.js';
 import { initHoldTd } from './td-hold.js';
+import { behindGate, holdOut } from './trek-gate.js';
 
-const LINE = 1.3,
-  ALARM = [0.6, 0.3];
+const ALARM = [0.6, 0.3];
 
 function post(s, T, d, x, z, arena) {
   const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
@@ -33,7 +33,7 @@ export function enterHold(s, T, arena) {
   T.foes = [];
   T.core = post(s, T, H.core, c.x, c.z, arena);
   T.archers = [];
-  T.posts = arena.stages.filter(a => a.gate).map(a => post(s, T, H.gate, a.gate.x, a.gate.z, arena));
+  T.posts = arena.stages.filter(a => a.gate).map(a => Object.assign(post(s, T, H.gate, a.gate.x, a.gate.z, arena), { face: a.gate.face ?? Math.PI / 2 }));
   manWalls(s, T, arena);
   initHoldTd(s, arena);
 }
@@ -45,12 +45,14 @@ function manWalls(s, T, arena) {
   T.archers = T.archers.filter(m => !m.dead);
   for (const st of arena.stages)
     for (let i = 0; st.gate && i < A.count; i++) {
-      const x = st.gate.x + (i % 2 ? 2.2 : -2.2),
-        z = st.gate.z - 2.6;
+      const f = st.gate.face ?? Math.PI / 2,
+        side = i % 2 ? 2.2 : -2.2,
+        x = st.gate.x - Math.cos(f) * 2.6 - Math.sin(f) * side,
+        z = st.gate.z - Math.sin(f) * 2.6 + Math.cos(f) * side;
       if (T.archers.some(m => Math.hypot(m.x - x, m.z - z) < 1)) continue;
       const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
       const m = spawnSummon(s, ctx, A.unit, x, z);
-      m.face = Math.PI / 2;
+      m.face = f;
       T.archers.push(m);
     }
 }
@@ -74,7 +76,8 @@ export function tickHold(s, T, ch, arena, dt, say) {
   // gradi se uvek; `build` je zatisje izmedju napada (panel tada ostaje otvoren)
   if (s.td) s.td.state = s.enemies.some(e => !e.dead && e.area === s.area) ? 'wave' : 'build';
   // cela kapija drzi neprijatelje napolju; nasi izlaze i ulaze slobodno
-  for (const g of T.posts) {
+  const doors = arena.stages.filter(a => a.gate).map(a => a.gate);
+  for (const [i, g] of T.posts.entries()) {
     if (g.dead) {
       if (!g.fell) ((g.fell = true), say(s, 'breach', { x: g.x, z: g.z }));
       continue;
@@ -85,12 +88,12 @@ export function tickHold(s, T, ch, arena, dt, say) {
       now = g.hp / g.maxHp;
     g.seen = g.hp;
     if (ALARM.some(a => was > a && now <= a)) say(s, 'ram', { x: g.x, z: g.z, n: T.posts.indexOf(g) + 1, hp: Math.ceil(now * 100) });
+    const behind = behindGate(s, arena, doors[i]);
     for (const e of s.enemies)
-      if (!e.dead && e.area === s.area && e.z > g.z - 0.5 && e.z < g.z + LINE) {
-        e.z = g.z + LINE;
+      if (!e.dead && e.area === s.area && holdOut(e, behind)) {
         // ko je iza kapije ne moze da mu bude meta: rusi kapiju (inace je junak iza nje cuva samim stajanjem)
         const t = s.byId.get(e.aggro);
-        if (!t || t.z < g.z) e.aggro = g.id;
+        if (!t || behind(t.x, t.z)) e.aggro = g.id;
       }
   }
   // boss priziva i pratioce: i oni idu na izvor
@@ -108,6 +111,7 @@ export function tickHold(s, T, ch, arena, dt, say) {
     T.posts = T.posts.map((p, i) => {
       if (!p.dead) return p;
       const g = post(s, T, T.ph.hold.gate, gates[i].gate.x, gates[i].gate.z, arena);
+      g.face = gates[i].gate.face ?? Math.PI / 2;
       g.hp = g.seen = g.maxHp * (T.ph.hold.rebuild ?? 0.4);
       return g;
     });
