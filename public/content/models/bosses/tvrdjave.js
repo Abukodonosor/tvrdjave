@@ -5,7 +5,7 @@ import { tones, ragBottom } from './kit.js';
 const K = (...v) => v; // citljiviji kljucevi: K([t, poza], ...)
 const swing = (a, b) => K([0, a], [0.5, b]);
 
-function human(id, name, colors, o, draw) {
+export function human(id, name, colors, o, draw) {
   return model(
     id,
     {
@@ -174,8 +174,8 @@ function human(id, name, colors, o, draw) {
 }
 
 // oruzje: kriva sablja, topuz, zezlo (secivo napred, +z)
-const weapon = (m, size, pivot) => m.part('weapon', { parent: 'armR', size, pivot, at: [5, 3, 5] });
-function saber(m, col = 'steel') {
+export const weapon = (m, size, pivot) => m.part('weapon', { parent: 'armR', size, pivot, at: [5, 3, 5] });
+export function saber(m, col = 'steel') {
   const w = weapon(m, [6, 14, 36], [3, 3, 3]);
   w.box(2, 2, 0, 3, 4, 6, 'wood').box(0, 1, 7, 5, 5, 7, 'trim');
   for (let z = 8; z < 36; z++) {
@@ -183,7 +183,7 @@ function saber(m, col = 'steel') {
     w.box(2, 2 + lift, z, 3, 5 + lift - (z > 33 ? 2 : 0), z, col).box(2, 2 + lift, z, 3, 2 + lift, z, `${col}L`);
   }
 }
-function mace(m) {
+export function mace(m) {
   const w = weapon(m, [12, 12, 34], [6, 6, 3]);
   w.box(5, 5, 0, 6, 6, 24, 'wood').box(4, 4, 6, 7, 7, 7, 'trim').ellipsoid(5.5, 5.5, 27, 5, 5, 5.5, 'steel');
   for (const [x, y] of [
@@ -194,7 +194,7 @@ function mace(m) {
   ])
     w.box(x, y, 26, Math.min(11, x + 1), Math.min(11, y + 1), 28, 'steelL');
 }
-function turban(head, plume) {
+export function turban(head, plume) {
   head
     .ellipsoid(7.5, 14, 7, 7.8, 4.2, 7.6, 'under')
     .box(5, 17, 4, 10, 19, 9, 'cloth')
@@ -202,7 +202,7 @@ function turban(head, plume) {
   for (let x = 1; x < 15; x += 3) head.paint(x, 11, 0, x, 17, 15, 'underD', 'under');
   if (plume) head.box(7, 16, 13, 8, 19, 13, 'trimL');
 }
-const beard = (head, len, c = 'hair') => {
+export const beard = (head, len, c = 'hair') => {
   head.ellipsoid(7.5, 1.5, 9.5, 6, 3.4, 4.6, c).box(4, 4, 13, 11, 4, 14, c);
   if (len) head.box(5, 0, 12, 10, 1, 14, `${c}D`);
 };

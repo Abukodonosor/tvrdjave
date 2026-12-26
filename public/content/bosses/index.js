@@ -10,6 +10,7 @@ import alaOluja from './ala-oluja.js';
 import kotao from './kotao.js';
 
 import { aga, sava, vestica, protomajstor, vojskovodja, golubackiPasa, porca, trojan, prijezda, jerina, balacko, velikiTodor, vidosava, brodarica, cuma } from './tvrdjave.js';
+import { atila, dukljan, arapin, djerzelez, mehmed, kulin, bukavac, bogdan, evgenije } from './istorija.js';
 import kapijaGrada from './kapija-grada.js';
 
 export default [
@@ -28,6 +29,15 @@ export default [
   vidosava,
   brodarica,
   cuma,
+  atila,
+  dukljan,
+  arapin,
+  djerzelez,
+  mehmed,
+  kulin,
+  bukavac,
+  bogdan,
+  evgenije,
   kapijaGrada,
   musa,
   humbaba,

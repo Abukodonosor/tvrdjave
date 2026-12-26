@@ -9,5 +9,6 @@ import ptica from './ptica.js';
 import alaOluja from './ala-oluja.js';
 
 import { LJUDI } from './tvrdjave.js';
+import { LJUDI as STARI } from './istorija.js';
 
-export default [...Object.values(LJUDI).map(make => make()), musa, humbaba, babaroga, morana, zmaj, bascelik, ptica, alaOluja];
+export default [...[...Object.values(LJUDI), ...Object.values(STARI)].map(make => make()), musa, humbaba, babaroga, morana, zmaj, bascelik, ptica, alaOluja];

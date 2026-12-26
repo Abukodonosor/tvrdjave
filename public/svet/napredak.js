@@ -23,12 +23,13 @@ export function cleanUp(o) {
 }
 export const cleanGold = v => Math.min(1e6, Math.max(0, Math.floor(Number(v)) || 0));
 
-// Nagrada za bitku. Odbrana tvrdjave kojoj niko ne preti je vezba, pa ne moze da se farmira; poraz ipak nesto donese.
+// Nagrada za bitku. Vezba (nasa mirna tvrdjava, pravila.js) ne moze da se farmira; poraz ipak nesto donese.
 // round: koliko je pohoda vec zavrseno; gold: relikvija Novog Brda
 // level: tezina koju igrac bira pred bitku (TEZINE)
-export function reward({ diff, kind, won, threat, round = 0, gold = 1, level = 2 }) {
+export function reward({ diff, won, stake = 'osvajanje', round = 0, gold = 1, level = 2 }) {
   const full = (40 + diff * 25) * (1 + 0.5 * round) * gold * TEZINE[cleanLevel(level) - 1].gold;
-  if (kind === 'odbrana' && !threat) return won ? Math.round(full * 0.25) : 0;
+  if (stake === 'proba') return 0;
+  if (stake === 'vezba') return won ? Math.round(full * 0.25) : 0;
   return Math.round(full * (won ? 1 : 0.25));
 }
 // Kupovina: novo stanje, ili null kad nema dukata ili je pojacanje na vrhu.

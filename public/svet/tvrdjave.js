@@ -28,6 +28,15 @@ Object.assign(GOSPODARI, {
   cuma: 'Čuma',
   'veliki-todor': 'Veliki Todor',
   morana: 'Morana',
+  atila: 'Atila',
+  'car-dukljan': 'Car Dukljan',
+  'crni-arapin': 'Crni Arapin',
+  'djerzelez-alija': 'Đerzelez Alija',
+  'mehmed-osvajac': 'Mehmed Osvajač',
+  'kulin-kapetan': 'Kulin-kapetan',
+  bukavac: 'Bukavac',
+  'ljutica-bogdan': 'Ljutica Bogdan',
+  'evgenije-savojski': 'Evgenije Savojski',
   bascelik: 'Baš Čelik',
 });
 export const VOJSKE = { vojska: 'Vojnici', suma: 'Šumske zveri', aveti: 'Aveti' };

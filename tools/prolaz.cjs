@@ -24,10 +24,10 @@ async function run(c, mobile) {
   };
   const state = async () => JSON.parse(await t.ev('JSON.stringify(__svet.S)'));
   // otvori izabranu bitku i pokreni je onako kako to radi igrac
-  const enter = async () => {
-    await t.ev(`document.getElementById('go').scrollIntoView()`);
-    if (mobile) await tap(`document.getElementById('go')`);
-    else await t.ev(`document.getElementById('go').click()`);
+  const enter = async (kind = 'napad') => {
+    await t.ev(`document.getElementById('go-${kind}').scrollIntoView()`);
+    if (mobile) await tap(`document.getElementById('go-${kind}')`);
+    else await t.ev(`document.getElementById('go-${kind}').click()`);
     await t.until(`${W}.__siege && !${W}.document.getElementById('loading')`, 60000);
     if (mobile) {
       await t.until(`${P}.querySelector('.pk-ready')?.getBoundingClientRect().width > 0`);
@@ -39,8 +39,8 @@ async function run(c, mobile) {
     assert.equal(await t.ev(`document.querySelectorAll('#battle').length`), 1, 'jedna bitka');
   };
   // odigraj izabranu bitku do pobede i vrati se na mapu
-  const win = async pics => {
-    await enter();
+  const win = async (pics, kind) => {
+    await enter(kind);
     const id = await t.ev(`[...${W}.__siege.players.keys()][0]`);
     await t.ev(`${W}.__siege.setAuto('${id}', true)`);
     await t.ev(`${W}.__siege.advance(55)`);
@@ -111,7 +111,7 @@ async function run(c, mobile) {
   const all = (await state()).forts.map(f => f.id);
   assert.ok(all.length > 65 && !all.includes('celicna-tvrdjava'), `${label}: stara igra`);
   await t.ev(`__svet.S.own = __svet.S.forts.map(f => f.id).filter(i => i !== 'jerinin-trstenik'); __svet.pick('jerinin-trstenik')`);
-  await win(false);
+  await win(false, 'odbrana'); // i odbrana tudje tvrdjave je osvaja (svet/pravila.js)
   S = await state();
   assert.ok(S.forts.some(f => f.id === 'celicna-tvrdjava') && !S.own.includes('celicna-tvrdjava'), `${label}: finale`);
   await shot('finale');

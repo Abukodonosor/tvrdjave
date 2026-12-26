@@ -11,6 +11,7 @@ import { validateMap } from '../public/engine/world/validate.js';
 import { createNav } from '../public/engine/world/nav.js';
 import { createSiege, siegeTick, takeEvents, STEP } from '../public/engine/sim/siege.js';
 import { POJACANJA, MAX, buy, cost, cleanUp, cleanGold, reward, starsOf, cleanStars, rankOf } from '../public/svet/napredak.js';
+import { stake, settle } from '../public/svet/pravila.js';
 import { OBLASTI, relicsOf, relicEffect } from '../public/svet/oblasti.js';
 import { spawnEnemy } from '../public/engine/sim/spawn.js';
 import { OSOBINE, OPASNOSTI, traitOf, hazardOf } from '../public/svet/osobine.js';
@@ -101,8 +102,8 @@ test('riznica: cena, vrh, vezba se ne isplati i pokvaren zapis', () => {
   assert.equal(buy(st, 'vojska'), null);
   assert.deepEqual(cleanUp({ vojska: 99, zidine: -3, junak: 'x' }), { vojska: MAX, zidine: 0, strelci: 0, sprave: 0, junak: 0 });
   assert.equal(cleanGold(NaN), 0);
-  const r = o => reward({ diff: 3, kind: 'odbrana', won: true, threat: true, ...o });
-  assert.ok(r({ threat: false }) < r({ won: false }) + 1 && r({ won: false }) < r({}));
+  const r = o => reward({ diff: 3, won: true, stake: 'spas', ...o });
+  assert.ok(r({ stake: 'vezba' }) < r({ won: false }) + 1 && r({ stake: 'proba' }) === 0 && r({ won: false }) < r({}));
   assert.ok(Object.values(POJACANJA).every(p => p.text(1) && p.text(MAX)));
 });
 test('pojacanja menjaju bitku', () => {
@@ -137,7 +138,7 @@ test('svaki protivnik i bos se negde pojavljuje i ima model i opis', () => {
   const units = new Set(FORTS.flatMap(f => poolUnits(f, 'odbrana'))),
     lords = new Set([...FORTS, FINAL].flatMap(f => f.lords));
   for (const id of ['strelac', 'zastavnik', 'ovan', 'lesnik', 'mora']) assert.ok(units.has(id), id);
-  for (const id of ['balacko', 'veliki-todor', 'morana', 'bascelik']) assert.ok(lords.has(id), id);
+  for (const id of ['balacko', 'veliki-todor', 'morana', 'bascelik', 'atila', 'car-dukljan', 'crni-arapin', 'djerzelez-alija', 'mehmed-osvajac', 'kulin-kapetan', 'bukavac', 'ljutica-bogdan', 'evgenije-savojski']) assert.ok(lords.has(id), id);
   for (const id of [...units, ...lords]) {
     const d = index.monsters.find(m => m.id === id) ?? index.bosses.find(m => m.id === id);
     assert.ok(d?.desc && index.models.some(m => m.id === d.model), id);
@@ -212,4 +213,27 @@ test('gospodar tvrdjave se najavljuje na pocetku i pojavljuje u obe bitke (Smede
     }
     assert.ok(kill && told && met, `${kind}: najava ${told}, pojava ${met}`);
   }
+});
+
+test('odbrana ili napad po izboru: sta je na kocki zavisi od toga cija je tvrdjava', () => {
+  assert.deepEqual([stake({ near: true }), stake({}), stake({ own: true }), stake({ own: true, threat: true })], ['osvajanje', 'proba', 'vezba', 'spas']);
+  const S = { own: ['a', 'b'], threat: 'b' };
+  assert.deepEqual(settle(S, 'c', 'osvajanje', true).own, ['a', 'b', 'c']);
+  assert.deepEqual(settle(S, 'c', 'osvajanje', false), { own: ['a', 'b'], threat: 'b', change: null });
+  assert.deepEqual(settle(S, 'b', 'spas', false), { own: ['a'], threat: null, change: 'pala' });
+  assert.deepEqual(settle(S, 'b', 'spas', true), { own: ['a', 'b'], threat: null, change: 'spasena' });
+  for (const won of [true, false]) assert.deepEqual(settle(S, 'a', 'vezba', won), { own: ['a', 'b'], threat: 'b', change: null });
+  assert.deepEqual(settle({ own: ['b'], threat: 'b' }, 'b', 'spas', false).own, ['b'], 'poslednja ne pada');
+});
+test('novi bosovi: svako ima bar tri razlicite vrste poteza i nijedan par nema iste', () => {
+  const kinds = new Map();
+  const walk = (list, out) => list.forEach(e => (out.push(`${e.type}${e.shape ?? ''}`), e.effects && walk(e.effects, out)));
+  for (const b of index.bosses.filter(o => ['atila', 'car-dukljan', 'crni-arapin', 'djerzelez-alija', 'mehmed-osvajac', 'kulin-kapetan', 'bukavac', 'ljutica-bogdan', 'evgenije-savojski'].includes(o.id))) {
+    const out = [];
+    for (const a of b.abilities) walk(a.effects, out);
+    const key = [...new Set(out)].sort().join();
+    assert.ok(new Set(out).size >= 3 && !kinds.has(key), b.id);
+    kinds.set(key, b.id);
+  }
+  assert.equal(kinds.size, 9);
 });

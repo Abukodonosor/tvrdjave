@@ -2,11 +2,21 @@
 // Nov model bosa ili cudovista dobija red ovde (test/paketi.test.js pada ako ga nema).
 const list = m => Object.values(m).flat().filter(x => x?.parts);
 const man = id => () => import('./bosses/tvrdjave.js').then(m => [m.LJUDI[id]()]);
+const stari = id => () => import('./bosses/istorija.js').then(m => [m.LJUDI[id]()]);
 const boss = f => () => f().then(list);
 const vojnici = () => import('./monsters/vojnici.js').then(list),
   opsada = () => import('./monsters/opsada.js').then(list);
 
 export const PROTIVNICI = {
+  atila: stari('atila'),
+  'car-dukljan': stari('car-dukljan'),
+  'crni-arapin': stari('crni-arapin'),
+  'djerzelez-alija': stari('djerzelez-alija'),
+  'mehmed-osvajac': stari('mehmed-osvajac'),
+  'kulin-kapetan': stari('kulin-kapetan'),
+  'ljutica-bogdan': stari('ljutica-bogdan'),
+  'evgenije-savojski': stari('evgenije-savojski'),
+  bukavac: stari('bukavac'),
   balacko: man('balacko'),
   vidosava: man('vidosava'),
   brodarica: man('brodarica'),
