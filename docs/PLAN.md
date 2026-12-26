@@ -124,3 +124,43 @@ ulaze u paket; TD kod ulazi jer ga odbrana koristi.
 Prekidač na tabli tvrđave, zasad samo za Smederevo i samo na računaru (`PROTOTIP` u `svet/ljuska.js`). Isti motor, pravila
 i tasteri; menja se kamera (stalan ugao, skoro paralelna projekcija), svetlo i donja komandna traka. Sve je naše: modeli,
 ikonice i boje iz igre. Za sve tvrđave se otvara tek kad prototip bude odobren.
+
+## Četvrti krug: složeni zamkovi, svih 70 nacrta, izbor vrste bitke, novi bosovi
+
+### Složeni zamak (`svet/utvrda.js`)
+
+Kruševac je bio ravan kvadrat. Umesto ručnog doterivanja sedamdeset mapa, jedan sloj od svake osnove pravi utvrđenje:
+
+- **Prstenovi i visine.** Svaki prsten je na svojoj visini (`rise`, `hill`), a prelaz je uvek stepenik po polju, pa se
+  svuda može hodati. Visina ide do 9 nivoa (bilo je 4), a kamera se penje sa timom.
+- **Bedem se penje.** Šetnica je tri nivoa iznad dvorišta, do nje vode stepeništa, a kule 4×4 su mesta na koja se staje.
+  Šetnica: domet +1,5, šteta +15%, primljena šteta −20%; kula: +2,5, +30%, −30%. Važi u obe vrste bitke.
+- **Šanac** je na dnu (voda ili suvi rov), a preko njega ide drveni most.
+- **Zgrade** (`engine/sim/hold-zgrade.js`) pomažu odbrani dok stoje, a neprijatelj ih ruši u prolazu. Srušena se diže
+  oslabljena pred sledeći napad. U napadu su samo zaklon, jer napad ostaje kakav je bio.
+- **Donžon** je poslednja odbrana: gađa uvek, a kad padne poslednja kapija dalje i dvostruko brže.
+- Kula na spoju dva bedema nije za stajanje, jer bi se preko nje zaobišla kapija. To proverava `provera.mjs`.
+- **Jutarnje svetlo** (`MOODS.zora`) umesto noći: u mraku se bedemi i rovovi nisu videli.
+- Mreža ide do 120×120 polja (bilo je 46×62).
+
+### Odbrana ili napad po izboru (`svet/pravila.js`)
+
+Igrač na svakoj tvrđavi bira vrstu bitke, a šta je na kocki zavisi samo od toga čija je tvrđava:
+
+| Tvrđava | Odbrana | Napad | Pobeda | Poraz |
+|---|---|---|---|---|
+| Tuđa, na dohvatu | predstraža ju je zauzela na prepad, izdržite | rušite kapije | osvojena je | ništa se ne gubi |
+| Naša, ugrožena | branite zidine | ispad na opsadnika | spasena je | gubi se |
+| Naša, mirna | vežba | vežba | četvrtina nagrade | ništa se ne gubi |
+| Tuđa, daleko | proba | proba | ništa | ništa |
+
+Vežba nije potez na mapi, pa zbog nje ugrožena tvrđava ne pada. Ranije je poraz u odbrani mirne tvrđave značio gubitak:
+to je ukinuto, jer sada i nju igrač bira slobodno.
+
+### Novi bosovi
+
+Devet, vezanih za mesta gde su ratovali ili gde ih pesma pamti. Svaki ima potez koji drugi nemaju, a test traži da
+nijedna dva nemaju isti skup poteza: Atila (tri naleta zaredom), Car Dukljan (lanac koji vuče i ograda od lanca), Crni
+Arapin (skok na najdaljeg i danak), Đerzelez Alija (topuz pada tri puta, sve šire), Mehmed Osvajač (veliki top pred
+kojim se beži u zaklon, ovnovi na kapiju), Kulin-kapetan (zastava koja ubrzava vojsku), Bukavac (skok, buka u
+talasima, jezik), Ljutica Bogdan (loza koja sapinje), Evgenije Savojski (plotuni red po red, magla, mine).

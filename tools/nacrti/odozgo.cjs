@@ -45,6 +45,6 @@ async function shot(id) {
 }
 (async () => {
   const ids = process.argv.slice(2);
-  for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(shot));
+  for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map(shot));
   process.exit();
 })();

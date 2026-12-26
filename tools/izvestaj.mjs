@@ -1,0 +1,67 @@
+// Pravi docs/IZVESTAJ.md: zahtevi sa stanjem i slikom, i spisak svih tvrdjava. node tools/izvestaj.mjs
+import fs from 'node:fs';
+import { FORTS, FINAL, GOSPODARI } from '../public/svet/tvrdjave.js';
+import { planOf } from '../public/nacrti/index.js';
+import { makeMap } from '../public/svet/bojiste.js';
+import { VRSTA, vrstaNacrta } from './nacrti/podaci.mjs';
+
+const root = new URL('../', import.meta.url),
+  img = (p, t = 'slika') => (fs.existsSync(new URL(`docs/${p}`, root)) ? `[${t}](${p})` : ''),
+  G = 'gotovo';
+const Z = [
+  ['Kruševac: visinske razlike, dva bedema, šanac, Donžon, Lazarica i dvor, nepravilan obris', G, [img('tlocrti/krusevac-bitka-kapija.jpg', 'iz bitke, kapija'), img('tlocrti/krusevac-bitka-jezgro.jpg', 'iz bitke, Mali grad'), img('tlocrti/krusevac-igra.jpg', 'odozgo')]],
+  ['Složen zamak za odbranu: prstenovi, donžon, kule za stajanje, kapije redom, šanac sa mostom, stepenice, zgrade koje deluju, mesta za kule u svakom prstenu', G, [img('tlocrti/smederevo-bitka-kapija.jpg', 'Smederevo, iz bitke'), img('tlocrti/smederevo-igra.jpg', 'odozgo')]],
+  ['Svih 70 tvrđava složeno i po stvarnom nacrtu gde postoji, a inače označena pretpostavka', G, ['[spisak dole](#svih-70-tvrđava)', '[izvori](TVRDJAVE.md)']],
+  ['Zidine i teren se vide kao 3D (jutarnje svetlo, kamera se penje sa timom)', G, [img('slike/bitka-odbrana.jpg', 'odbrana'), img('slike/bitka-napad.jpg', 'napad')]],
+  ['Igrač bira ODBRANU ili NAPAD na svakoj tvrđavi, uz težinu i prikaz; pravilo osvajanja je u PLAN.md', G, [img('slike/meni-odbrana-napad.jpg'), '[pravilo](PLAN.md)']],
+  ['Još bosova iz predanja i istorije, sa različitim potezima (devet novih)', G, [img('slike/novi-bosovi.jpg'), img('slike/bitka-bos.jpg', 'u bitki')]],
+  ['U odbrani junak i kule, u napadu kao do sada', G, [img('slike/kule-racunar.jpg', 'računar'), img('slike/kule-telefon.jpg', 'telefon')]],
+  ['Izbor težine 1 do 3 zvezdice, pamti se, veća nagrada, medalje odvojene', G, [img('slike/meni-tezina.jpg')]],
+  ['Bosovi: najava gospodara, Jerina i ostali se sigurno pojavljuju', G, ['[spisak bosova](TVRDJAVE.md#gospodari-i-bosovi)']],
+  ['Izbor poboljšanja u malom panelu sa strane, bez samootvaranja', G, [img('slike/racunar-4-izbor.jpg', 'računar'), img('slike/telefon-1-izbor.jpg', 'telefon')]],
+  ['Male kartice junaka za 4 do 5 igrača', G, [img('slike/racunar-5.jpg', 'računar'), img('slike/telefon-5.jpg', 'telefon')]],
+  ['Držanje desnog klika ili desnog palca neprekidno napada', G, ['test `npm run prolaz`']],
+  ['Brzo učitavanje u paketima', G, ['[merenja](PLAN.md)']],
+  ['Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu', 'delimično: prototip radi samo na Smederevu i na računaru; za ostale se čeka vaša ocena, kako je i traženo', [img('slike/strateski-odbrana.jpg')]],
+  ['Plan, greške i širenje igre iz tiketa', G, ['[PLAN.md](PLAN.md)']],
+];
+const rows = [];
+for (const f of FORTS) {
+  const a = makeMap({ ...f, ...(await planOf(f.id)) }, 'odbrana').arenas[0],
+    kind = vrstaNacrta(f.id);
+  rows.push(`| ${rows.length + 1} | **${f.name}**, ${f.place} | gotovo | ${VRSTA[kind]} | ${a.stages.length - 1} | ${a.slots.length} | ${GOSPODARI[f.lords.at(-1)]} | ${[img(`tlocrti/${f.id}-igra.jpg`, 'u igri'), img(`tlocrti/${f.id}.png`, 'plan')].filter(Boolean).join(', ')} |`);
+}
+const n = v => FORTS.filter(f => vrstaNacrta(f.id) === v).length;
+fs.writeFileSync(
+  new URL('docs/IZVESTAJ.md', root),
+  `GOTOVO
+
+# Izveštaj
+
+Grana \`feat/pojacanje\`, bez pusha i deploya.
+
+## Zahtevi
+
+| Zahtev | Stanje | Slika |
+|---|---|---|
+${Z.map(([a, b, c]) => `| ${a} | ${b} | ${c.filter(Boolean).join(', ')} |`).join('\n')}
+
+## Kako je provereno
+
+${fs.readFileSync(new URL('docs/PROVERA.md', root), 'utf8').trim()}
+
+## Svih 70 tvrđava
+
+Svaka ima najmanje dve kapije koje padaju redom, prstenove na različitim visinama, bedeme na koje se penje, četiri
+zgrade koje pomažu, donžon i mesta za kule u svakom prstenu; to traži test \`test/utvrda.test.js\`, a bot je svaku odigrao
+do kraja. Obris je po planu za ${n('plan')}, po opisu iz izvora za ${n('opis')}, a za ${n('pretpostavka')} plan nije sačuvan ili nije nađen, pa je
+raspored verodostojna pretpostavka. Šta je tačno stvarno a šta nije piše za svaku u [TVRDJAVE.md](TVRDJAVE.md).
+
+| # | Tvrđava | Stanje | Nacrt | Kapije | Mesta za kule | Gospodar | Slika |
+|---|---|---|---|---|---|---|---|
+${rows.join('\n')}
+
+${FINAL.name} (završna, iz bajke) nema stvarni nacrt, ali ima isto složeno utvrđenje.
+`,
+);
+console.log(`${rows.length} tvrdjava, ${Z.length} zahteva`);

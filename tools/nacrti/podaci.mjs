@@ -253,5 +253,7 @@ export const NACRT = {
   ...OSTALE,
 };
 
-// Zasto tvrdjava jos nema stvarni nacrt
-export const BEZ = {};
+// Koliko je nacrt stvaran: plan = obris iz OpenStreetMap-a, opis = sastavljen po merama i opisu iz izvora,
+// pretpostavka = plan nije sacuvan ili nije nadjen (samo polozaj i pojedini podaci su stvarni)
+export const VRSTA = { plan: 'po planu', opis: 'po opisu', pretpostavka: 'pretpostavka' };
+export const vrstaNacrta = id => (NACRT[id].trag ? 'pretpostavka' : NACRT[id].osm === false ? 'opis' : 'plan');
