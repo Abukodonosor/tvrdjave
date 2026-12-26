@@ -734,6 +734,7 @@ export function createHud(opts) {
         if (ev.kind === 'gate') banner(tx('trek.gate'), ms, 2.5, 'good');
         if (ev.kind === 'army') banner(tx('trek.army', { name: ev.name }), ms, 3, 'good');
         if (ev.kind === 'wave') banner(tx('trek.wave', { n: ev.n, of: ev.of }), ms, 2.5, 'phase');
+        if (ev.kind === 'ram') banner(tx('trek.ram', { n: ev.n, hp: ev.hp }), ms, 2.5, 'danger');
         if (ev.kind === 'breach') banner(tx('trek.breach'), ms, 3, 'danger');
         if (ev.kind === 'lost') banner(tx('trek.lost'), ms, 4, 'danger');
         if (ev.kind === 'wipe') banner(tx('trek.wipe'), ms, 4, 'danger');
@@ -802,8 +803,7 @@ export function createHud(opts) {
           of: hold ? (actOf(trek, chap).waves?.length ?? 0) : 0,
           a: trek.act + 1,
           as: chap.acts?.length ?? 1,
-          g: hold ? trek.posts.filter(p => !p.dead).length : 0,
-          gs: hold ? trek.posts.length : 0,
+          g: hold ? trek.posts.map(p => `${Math.ceil((100 * Math.max(0, p.hp)) / p.maxHp)}%`).join(' ') : '',
           hp: hold ? Math.ceil((100 * Math.max(0, trek.core.hp)) / trek.core.maxHp) : 0,
         });
       stage = `${name} · ${goal}`;
@@ -832,6 +832,22 @@ export function createHud(opts) {
       );
       if (trek) (setText($('h-phase'), trek.name), setText($('h-obj'), trek.goal));
       setClass($('h-obj'), 'event', !!E);
+      // kapije: svaka ima svoju traku, a ona koju upravo ruse i strelicu na ivici ekrana
+      const posts = keep === w ? [] : T.posts;
+      setHidden($('h-gates'), !posts.length);
+      setHtml(
+        $('h-gates'),
+        posts
+          .map((p, i) => {
+            const k = Math.ceil(pct(p.hp, p.maxHp));
+            return `<span class="gt${p.dead ? ' down' : k <= 30 ? ' low' : ''}"><small>${esc(tx('gateN', { n: i + 1 }))}</small><i><u style="width:${k}%"></u></i></span>`;
+          })
+          .join(''),
+      );
+      if (T) {
+        s0 = s;
+        gateMarks = posts.filter(p => !p.dead && s.t - (p.hurtT ?? -99) < 3).map(p => ({ x: p.x, z: p.z, label: `${Math.ceil(pct(p.hp, p.maxHp))}%` }));
+      }
       setText($('h-level'), s.mode.fortDiff ?? s.difficulty);
       setText($('h-time'), clock(realSec(s.t)));
       setText($('h-kills'), compact(s.kills ?? 0));
@@ -954,7 +970,7 @@ export function createHud(opts) {
         a.style.left = `${Math.round(cx + dx * k2)}px`;
         a.style.top = `${Math.round(cy + dy * k2)}px`;
         a.querySelector('i').style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-        a.querySelector('b').textContent = sideShort(g.side, getLang());
+        a.querySelector('b').textContent = g.label ?? sideShort(g.side, getLang());
       });
     },
     // da li se predmet na mestu i moze upotrebiti (Z X C V B N)

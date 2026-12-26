@@ -2390,3 +2390,40 @@ kbd {
   border-color: #ffd36b;
   text-shadow: 0 2px 0 #000;
 }
+
+/* odbrana: traka zivota svake kapije ispod gornjih ploca */
+.gates {
+  display: flex;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-top: 0.3rem;
+}
+.gates[hidden] {
+  display: none;
+}
+.gt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  background: #0d0b10d9;
+  border: 1px solid #6a5630;
+  color: #f0e6d0;
+}
+.gt i {
+  width: 6rem;
+  height: 0.55rem;
+  background: #000;
+}
+.gt u {
+  display: block;
+  height: 100%;
+  background: #67d15a;
+}
+.gt.low u {
+  background: #e2453c;
+}
+.gt.down {
+  opacity: 0.55;
+  text-decoration: line-through;
+}

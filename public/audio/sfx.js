@@ -32,6 +32,7 @@ const TREK_SFX = {
   wave: 'wave',
   gate: 'cleared',
   army: 'chime',
+  ram: 'boom',
   breach: 'slam',
   lost: 'lost',
   wipe: 'lost',

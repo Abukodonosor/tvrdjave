@@ -85,7 +85,8 @@ export function mapMarkers(s) {
     bosses: (s.enemies || []).filter(e => e.boss && !e.dead).map(e => ({ x: e.x, z: e.z, area: e.area })),
     barracks: enemyBase('barracks', 'barracks'),
     ice: enemyBase('iceTower', 'tower'),
-    gates,
+    // u odbrani tvrdjave kapije su jedinice nase strane (trek-hold.js), ne deo mape
+    gates: s.dir?.trek?.posts ? s.dir.trek.posts.map(p => ({ x: p.x, z: p.z, w: 3, rot: 0, state: p.dead ? 'dead' : 'alive', hp: p.hp / p.maxHp })) : gates,
     towers,
     outposts,
     villages,

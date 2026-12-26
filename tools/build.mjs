@@ -6,8 +6,19 @@ const P = 'public/',
   D = 'dist/';
 fs.rmSync(D, { recursive: true, force: true });
 fs.mkdirSync(D + 'img', { recursive: true });
-for (const [i, o] of [['svet/ljuska.js', 'svet.js'], ['siege/main.js', 'siege.js'], ['phone/phone.js', 'phone.js']])
-  await esbuild.build({ entryPoints: [P + i], bundle: true, format: 'esm', outfile: D + o, target: 'es2022', charset: 'utf8', logLevel: 'warning' });
+// zajednicki deo (three, modeli, engine) ide u svoj fajl, pa ga domacin i kontroler na telefonu ucitaju samo jednom
+await esbuild.build({
+  entryPoints: { svet: P + 'svet/ljuska.js', siege: P + 'siege/main.js', phone: P + 'phone/phone.js' },
+  bundle: true,
+  splitting: true,
+  minify: true,
+  format: 'esm',
+  outdir: D,
+  chunkNames: 'deo-[hash]',
+  target: 'es2022',
+  charset: 'utf8',
+  logLevel: 'warning',
+});
 const css = l => l.map(f => fs.readFileSync(P + f, 'utf8')).join('\n').replaceAll('/lobby/img/', 'img/');
 const names = ['engine/ui/name-tags.css', 'engine/ui/td-panel.css'];
 const back = `

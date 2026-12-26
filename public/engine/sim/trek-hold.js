@@ -9,7 +9,8 @@ import { teleport } from './director.js';
 import { lordScale, foeScale } from './trek.js';
 import { giveGold } from './heroes.js';
 
-const LINE = 1.3;
+const LINE = 1.3,
+  ALARM = [0.6, 0.3];
 
 function post(s, T, d, x, z, arena) {
   const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
@@ -55,6 +56,12 @@ export function tickHold(s, T, ch, arena, dt, say) {
       if (!g.fell) ((g.fell = true), say(s, 'breach', { x: g.x, z: g.z }));
       continue;
     }
+    // uzbuna: kapija van ekrana inace padne neprimetno. hurtT vodi strelicu, a natpis ide na 60% i 30%
+    if (g.hp < (g.seen ?? g.maxHp) - 0.5) g.hurtT = s.t;
+    const was = (g.seen ?? g.maxHp) / g.maxHp,
+      now = g.hp / g.maxHp;
+    g.seen = g.hp;
+    if (ALARM.some(a => was > a && now <= a)) say(s, 'ram', { x: g.x, z: g.z, n: T.posts.indexOf(g) + 1, hp: Math.ceil(now * 100) });
     for (const e of s.enemies)
       if (!e.dead && e.area === s.area && e.z > g.z - 0.5 && e.z < g.z + LINE) {
         e.z = g.z + LINE;

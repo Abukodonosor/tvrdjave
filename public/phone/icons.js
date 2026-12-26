@@ -2,6 +2,10 @@
 // telefonu i velikom ekranu. Telefon ih ucitava tek kad zatrebaju (dinamicki import), crta jednom u malo platno i
 // pamti; kad ikonice nema (jos nije napravljena), crta se opsta kesa. normalizeIcon i paintIcon su CISTI.
 import { safeId } from '../engine/net/protocol.js';
+import icons from '../content/icons/index.js';
+
+// ikonice su ionako u zajednickom delu paketa: posebni zahtevi po ikonici bi bili samo sto malih fajlova
+const ICONS = new Map(icons.map(i => [i.id, i]));
 
 export const RARITIES = Object.freeze(['obican', 'redak', 'epski', 'legendarni']);
 export const rarityOf = r => (RARITIES.includes(r) ? r : 'obican');
@@ -64,7 +68,7 @@ const load = id => {
   if (!cache.has(safe))
     cache.set(
       safe,
-      import(`../content/icons/${safe}.js`).then(normalizeIcon).catch(() => null), // nema ikonice: opsta
+      Promise.resolve(ICONS.has(safe) ? normalizeIcon({ default: ICONS.get(safe) }) : null), // nema ikonice: opsta
     );
   return cache.get(safe);
 };
