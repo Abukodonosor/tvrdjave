@@ -2696,6 +2696,33 @@ button.sell {
 .stat .bars {
   pointer-events: auto;
 }
+/* otvoren panel uz karticu: najava, cilj i poruke idu pored njega (polozeno) ili ispod njega (uspravno), nikad iza */
+.phone:has(.picks:not([hidden])) .toast,
+.phone:has(.picks:not([hidden])) .boss-alert,
+.phone:has(.picks:not([hidden])) .boss-hint {
+  left: 298px;
+  right: 162px; /* torba */
+  width: fit-content;
+  max-width: none;
+  margin-inline: auto;
+  transform: none;
+  white-space: normal;
+}
+@media (orientation: portrait) {
+  .phone:has(.picks:not([hidden])) .toast,
+  .phone:has(.picks:not([hidden])) .boss-alert,
+  .phone:has(.picks:not([hidden])) .boss-hint {
+    left: 12px;
+    right: 12px;
+    top: 300px;
+  }
+}
+
+/* dok stoji poruka, cilj ceka: inace viri ispod nje */
+.phone:has(> .toast:not([hidden])) .boss-hint {
+  visibility: hidden;
+}
+
 /* cilj iz vodica: strelica kruzi oko sredine ekrana, gde je junak */
 .aim-to {
   position: absolute;

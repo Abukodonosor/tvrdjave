@@ -40,6 +40,8 @@ Grana `feat/pojacanje`, bez pusha i deploya.
   tvrđave koja je osvaja, povlačenje, završna tvrđava, nov pohod), i još sedam celih bitaka do pobede: odbrana Smedereva,
   Novog Brda, Kupinika, Niša i Šapca (telefon), napad na Kruševac i Novo Brdo. Bez greške stranice. Svaka od 70 tvrđava je
   otvorena i slikana u igri.
+  Posle poslednje izmene ponovo je pušten ceo prolaz (tastatura i telefon) i izmereno je da se na položenom telefonu
+  otvoren panel junaka ne preklapa sa najavom i ciljem.
 - **Brzina:** Kruševac je kao pre izmena (28 do 33 ms po frejmu). Smederevo je 23 ms u dvorištu, a 33 do 40 ms usred borbe
   kod kapije, gde je ranije bilo oko 20: sporije je, jer se sada tamo vidi više kula i borbe. Telefon (emulacija): 29 ms.
 

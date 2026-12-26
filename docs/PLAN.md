@@ -177,4 +177,5 @@ Proba je pokazala da nov igrač ne zna ni kako da počne ni šta da radi. Odluke
   neiskorišćen izbor ili zlato. Tasteri se mogu sakriti, cilj ostaje. Telefon dobija isti cilj svojim rečima.
 - **Jedno mesto za junaka**: na kartici (dole levo) su magije, zvezda za talente i statistika. Zeleni plus znači da magija
   može da se pojača. Strateški pogled ima isto u donjoj traci.
+  Na telefonu najava, cilj i poruke idu pored otvorenog panela, a cilj se skloni dok najava traje.
 - Trava u lobiju je bila crna jer naličje vlati ima okrenutu normalu; sada se osvetljava kao tlo.
