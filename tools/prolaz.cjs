@@ -25,9 +25,16 @@ async function run(c, mobile) {
   const state = async () => JSON.parse(await t.ev('JSON.stringify(__svet.S)'));
   // otvori izabranu bitku i pokreni je onako kako to radi igrac
   const enter = async (kind = 'napad') => {
-    await t.ev(`document.getElementById('go-${kind}').scrollIntoView()`);
-    if (mobile) await tap(`document.getElementById('go-${kind}')`);
-    else await t.ev(`document.getElementById('go-${kind}').click()`);
+    const start = `document.getElementById('go')`,
+      way = `document.querySelector('[data-kind="${kind}"]')`;
+    if (mobile) {
+      await t.ev(`${way}.scrollIntoView({ block: 'center' })`);
+      await tap(way);
+      await tap(start);
+    } else {
+      await t.ev(`${way}.click()`);
+      await t.ev(`${start}.click()`);
+    }
     await t.until(`${W}.__siege && !${W}.document.getElementById('loading')`, 60000);
     if (mobile) {
       await t.until(`${P}.querySelector('.pk-ready')?.getBoundingClientRect().width > 0`);

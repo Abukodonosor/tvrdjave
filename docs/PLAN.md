@@ -126,6 +126,14 @@ bitke i pamti se. Isti motor, pravila i tasteri; menja se kamera (stalan ugao, s
 donja komandna traka. Svetlo je isto jutarnje kao u običnom prikazu. Sve je naše: modeli, ikonice i boje iz igre.
 Počeo je kao prototip na Smederevu; sada nijedan deo prikaza ne zna za pojedinačnu tvrđavu (`test/svaka-mapa.test.js`).
 
+### Izgled kao Bunar Saga, ali prostije
+
+Boje, fontovi i ukrasi (tamni kamen, zlato) su u jednom fajlu, `engine/ui/izgled.css`, i važe za mapu, meni, bitku i
+telefon. Spoljni fontovi su izbačeni. Na svakom ekranu je jedno zlatno dugme. Meni tvrđave ima tri reda (bitka, mod,
+težina), a ostalo je sklopljeno. Izbor junaka: tri kartice i jedna rečenica. U bitki su stalno vidljivi izvor, cilj, vreme,
+moj junak i mapa; brzina, auto, zvuk i tasteri su iza ☰, a prazna torba se ne crta. Na telefonu su AUTO i prikaz u
+podešavanjima.
+
 ### Brzina kod kapije
 
 Usko grlo je bila boja piksela, ne broj trouglova. Dve izmene u `render/three` daju istu sliku: piksel preskače tačkasto

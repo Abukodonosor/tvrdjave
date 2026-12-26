@@ -31,9 +31,10 @@ export function createIzbor({ root, content, onPick, onStart, onMates, onMore })
     mates = el('div', 'ij-mates', [el('span', '', 'Saborci (vodi ih računar)'), minus, count, plus]),
     crew = el('p', 'ij-crew'),
     more = el('button', 'btn', 'Podešavanja'),
+    full = el('button', 'btn', 'Više o junaku'), // trake, magije, saborci i podesavanja
     start = el('button', 'ij-start', [el('b', '', 'Počni bitku'), el('kbd', '', 'Enter')]),
-    box = el('section', 'izbor card', [title, aim, el('h2', '', 'Izaberi junaka'), row, all, grid, info, crew, el('div', 'ij-foot', [mates, more]), start]);
-  for (const b of [all, minus, plus, more, start]) b.type = 'button';
+    box = el('section', 'izbor card', [title, aim, row, el('div', 'ij-more', [all, full]), grid, info, crew, el('div', 'ij-foot', [mates, more]), start]);
+  for (const b of [all, full, minus, plus, more, start]) b.type = 'button';
   grid.hidden = true;
   root.append(box);
 
@@ -53,8 +54,9 @@ export function createIzbor({ root, content, onPick, onStart, onMates, onMore })
   const extra = el('div', 'ij-extra'); // izabran junak van predloga dobija cetvrtu karticu
   row.append(extra);
   grid.append(...heroes.map(h => card(h, true)));
-  const label = () => setText(all, grid.hidden ? `Prikaži svih ${heroes.length} junaka` : 'Prikaži samo predloge');
+  const label = () => setText(all, grid.hidden ? `Svih ${heroes.length} junaka` : 'Samo predlozi');
   all.addEventListener('click', () => ((grid.hidden = !grid.hidden), setClass(box, 'all', !grid.hidden), label(), all.blur(), paintFaces()));
+  full.addEventListener('click', () => (setText(full, box.classList.toggle('full') ? 'Manje' : 'Više o junaku'), full.blur()));
   minus.addEventListener('click', () => (onMates(-1), minus.blur()));
   plus.addEventListener('click', () => (onMates(1), plus.blur()));
   more.addEventListener('click', () => (onMore(), more.blur()));

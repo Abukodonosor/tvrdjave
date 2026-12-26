@@ -2,37 +2,7 @@
    tamni kamen i gvozdje, prigusena zlatna i srebrna ornamentika, mat povrsine, tekst sa tamnom konturom i blagim
    sjajem. Ukrasi su CSS + male inline SVG slike (bez spoljnih fajlova). Donji desni ugao (~25% x 25%) je mini-mapa. */
 :root {
-  --ink: #07060a;
-  --stone: #1b1920;
-  --stone2: #2a2731;
-  --iron: #4a4552;
-  --iron-hi: #6d6676;
-  --gilt: #b4935a;
-  --gilt-hi: #e2c27f;
-  --gilt-lo: #6e5732;
-  --silver: #b9bdc6;
-  --cream: #ece3cc;
-  --gold: #e8c36a;
-  --green: #74bd5e;
-  --red: #d24a3f;
-  --blue: #5c9ad6;
-  --frost: #a9d2e6;
-  --purple: #a27ad8;
-  --ol: 0.14rem;
-  --orn: 0.95rem;
-  /* retkost predmeta (iste boje kao engine/ui/icons.js RARITY_COLOR) */
-  --r-obican: #8b8f98;
-  --r-redak: #4f8fd0;
-  --r-epski: #a35fd6;
-  --r-legendarni: #d79a3a;
-  /* ugaoni ukras: zlatni ugaonik sa dijamantom; ostala tri ugla su ista slika preslikana */
-  --orn-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/svg%3E");
-  --orn-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(-1 0 0 1 16 0)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
-  --orn-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(1 0 0 -1 0 16)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
-  --orn-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(-1 0 0 -1 16 16)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
-  /* sitno zrno kamena (mat povrsina, ne ravna boja) */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
-  --serif: Georgia, 'DejaVu Serif', 'Times New Roman', serif;
+  /* boje, ukrasi i zrno su zajednicki: engine/ui/izgled.css */
   font-size: clamp(14px, min(1.45vw, 2.6vh), 30px);
 }
 html,
@@ -2133,10 +2103,6 @@ kbd {
   padding: 0 0.3rem;
   font-weight: 900;
 }
-.watchbar .help:hover + .keys,
-.watchbar.show-keys .keys {
-  display: block;
-}
 .paused {
   position: fixed;
   left: 50%;
@@ -2715,7 +2681,7 @@ kbd {
   padding: 0.65rem;
   color: #231503;
   text-shadow: none;
-  background: linear-gradient(180deg, #ffe39a, #d99a2f);
+  background: var(--go);
   box-shadow: 0 0 0 0.1rem #7a4d10, 0 0.2rem 0.6rem #0009;
 }
 .ij-start b {
@@ -2853,4 +2819,91 @@ kbd {
 /* otvorena statistika uzima visinu saboracima: oni se vrate cim se zatvori */
 .cards.wide .pcard:not(.me) {
   display: none;
+}
+
+/* ---------------- malo panela u bitki: stalno se vide izvor, cilj, vreme, moj junak i mapa; ostalo je iza ☰ */
+.teambar {
+  gap: 0;
+}
+.teambar .tb:not(:first-child) {
+  margin-left: -0.14rem;
+}
+.tb.phase {
+  min-width: 9rem;
+}
+.tb.stats .st:not(:has(#h-time)) {
+  display: none;
+}
+.tb.stats .st small {
+  display: none;
+}
+.gates {
+  font-size: 0.85em;
+}
+.watchbar[data-role='play']:not(.open) > :not(.help) {
+  display: none;
+}
+.watchbar[data-role='play']:not(.open) {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.watchbar .help {
+  order: -1;
+  min-width: 2rem;
+  min-height: 1.8rem;
+  font-size: 0.9rem;
+}
+.watchbar .role {
+  display: none;
+}
+.watchbar[data-role='watch'] .role {
+  display: block;
+}
+.watchbar.open .keys {
+  display: block;
+}
+/* zvuk je u istom meniju; tasteri J, K i M rade uvek */
+body:has(#hud:not([hidden])) .sound-btns {
+  display: none;
+}
+body:has(.watchbar.open) .sound-btns {
+  display: flex;
+  z-index: 9;
+}
+/* torba: dok je zatvorena vide se samo predmeti koje imas */
+.hp-inv:not(.open) {
+  width: auto;
+}
+.hp-inv:not(.open):not(:has(.slot[class*='r-'])),
+.hp-inv:not(.open) .slot:not([class*='r-']),
+.hp-inv:not(.open) > :not(.slots) {
+  display: none;
+}
+.hp-inv:not(.open) .slots {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 2.4rem;
+}
+/* u pripremi se vidi samo sledeci korak */
+.vd-steps {
+  padding: 0;
+  list-style: none;
+}
+.vd-steps li:not(.now) {
+  display: none;
+}
+
+/* ---------------- izbor junaka: tri kartice, jedna recenica i jedno dugme; ostalo iza „Vise" */
+.izbor .ij-more {
+  display: flex;
+  gap: 0.4rem;
+}
+.izbor:not(.full) .ij-info > :not(.ij-who, p),
+.izbor:not(.full) .ij-foot {
+  display: none;
+}
+.ij-start b {
+  font-family: var(--serif);
+  letter-spacing: 0.03em;
 }

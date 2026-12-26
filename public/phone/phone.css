@@ -2,16 +2,17 @@
    okviri (dvostruka ivica), debele tamne konture, podebljan monospace, dugmad koja "propadnu" na dodir; kontrast
    teksta ostaje visok. Landscape je glavni raspored u igri, portrait radi isto. */
 :root {
-  --bg: #0d0b10;
-  --panel: #18141d;
-  --panel2: #262029;
-  --line: #3b3140;
-  --ink: #040306;
-  --text: #ece4d6;
-  --dim: #b0a596;
-  --gold: #d9a441;
-  --bronze: #7a5a32;
-  --green: #3f7a4e;
+  /* isti jezik kao mapa i bitka na racunaru (engine/ui/izgled.css); ovde su samo nazivi koje telefon koristi */
+  --bg: #0b0d18;
+  --panel: #1b1920;
+  --panel2: #2a2731;
+  --line: #4a4552;
+  --ink: #07060a;
+  --text: #ece3cc;
+  --dim: #a89f90;
+  --gold: #e8c36a;
+  --bronze: #8a6f42;
+  --green: #4c8f52;
   --blue: #3c5a8c;
   --red: #a8402f;
   --hp: #5fb05a;
@@ -29,11 +30,11 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    700 16px ui-monospace,
-    'Cascadia Mono',
-    'DejaVu Sans Mono',
-    'Courier New',
-    monospace;
+    700 16px 'Trebuchet MS',
+    Verdana,
+    'DejaVu Sans',
+    system-ui,
+    sans-serif;
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -54,14 +55,14 @@ button {
   font: inherit;
   color: var(--text);
   background: var(--panel2);
-  border: 3px solid var(--ink);
-  border-radius: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
   min-height: var(--tap);
   min-width: var(--tap);
   padding: 6px 12px;
   box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 2px 0 #ffffff22;
+    0 2px 5px #000a,
+    inset 0 0 0 1px var(--bronze);
   touch-action: none;
   cursor: pointer;
 }
@@ -673,51 +674,6 @@ button.big {
   align-items: stretch;
   gap: 8px;
 }
-.pk-rand {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  min-height: 56px;
-  padding: 2px;
-  background: #3a2f48;
-}
-.pk-die {
-  font-size: 24px;
-  line-height: 1;
-}
-.pk-rand small {
-  font-size: 9px;
-  color: var(--dim);
-}
-button.pk-choose {
-  flex: 1;
-  min-width: 0;
-  width: auto;
-  white-space: nowrap;
-  overflow: hidden;
-  min-height: 56px;
-  font-size: 22px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--ink);
-  text-shadow: 0 1px 0 #fff5;
-  background: linear-gradient(#f0c062, #b4832e);
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 2px 0 #fff6,
-    inset 0 -3px 0 #7a5a32;
-}
-button.pk-choose.chosen {
-  font-size: 18px; /* "✓ Izabran" pored dugmeta Spreman staje u jedan red */
-  color: #e6ffe0;
-  text-shadow: 1px 1px 0 var(--ink);
-  background: linear-gradient(#3f7a4e, #2a5636);
-  box-shadow:
-    0 4px 0 var(--ink),
-    inset 0 0 0 2px var(--gold);
-}
 .pk-ready {
   width: 112px;
   min-height: 56px;
@@ -825,8 +781,6 @@ button.pk-choose.chosen {
     width: 46px;
     height: 46px;
   }
-  .pk-rand,
-  button.pk-choose,
   .pk-ready {
     min-height: 50px;
   }
@@ -2752,4 +2706,33 @@ button.sell {
   text-align: center;
   color: #ffe9b8;
   text-shadow: 0 1px 3px #000, 0 0 3px #000;
+}
+
+/* ---------------- jednostavnije: naslovi kao u ostatku igre, jedno zlatno dugme, manje ikonica */
+h1,
+h2,
+.pk-name {
+  font-family: var(--serif);
+  letter-spacing: 0.03em;
+}
+button.pk-ready {
+  flex: 1;
+  width: auto;
+  font: 700 20px var(--serif);
+  color: var(--go-ink);
+  text-shadow: none;
+  background: var(--go);
+}
+button.pk-ready.on {
+  color: var(--text);
+  background: var(--green);
+}
+/* mala mapa je vec na ekranu (dodir je siri), prikaz A/B i AUTO su u podesavanjima, zum je sa dva prsta */
+.scr-play.vb .map-btn,
+.icons .mode-btn,
+.icons .auto-btn:not(.on),
+.icons .recall:disabled:not(.cooling),
+.scr-play.vb .zoom-btns,
+.phone:not(.desk) .bag-slot.empty {
+  display: none;
 }

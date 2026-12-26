@@ -97,7 +97,8 @@ export function createVodic({ root, onGo = () => {}, store = globalThis.localSto
       setHidden(keys, !show);
       setHtml(keys, KEYS.filter(([k]) => g.hold || k !== 'G').map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join(''));
       setHidden(hide, !show);
-      setHtml(steps, g.steps.map(q => `<li class="${q.done ? 'done' : ''}">${esc(q.text)}</li>`).join(''));
+      const now = g.steps.find(q => !q.done);
+      setHtml(steps, g.steps.map(q => `<li class="${q.done ? 'done' : ''}${q === now ? ' now' : ''}">${esc(q.text)}</li>`).join(''));
       setHidden(go, !g.prep);
       if (g.prep) setText(go, `Kreni odmah (Enter) · počinje za ${Math.ceil(g.left)} s`);
     },

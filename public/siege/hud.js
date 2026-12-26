@@ -301,7 +301,7 @@ export function createHud(opts) {
     if (top) bar.style.setProperty('--wb-top', `${Math.round(top)}px`);
   }
   $('watchbar').addEventListener('click', e => {
-    if (e.target.closest('#w-help')) return $('watchbar').classList.toggle('show-keys');
+    if (e.target.closest('#w-help')) return ($('w-help').blur(), $('watchbar').classList.toggle('open'));
     const b = e.target.closest('[data-watch]');
     if (!b) return;
     const k = b.dataset.watch;

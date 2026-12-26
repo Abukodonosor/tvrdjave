@@ -212,12 +212,14 @@ export function createPhoneUI(root, opts = {}) {
   const gear = ico('gear', 'gear', 'set.title', () => toggleSettings());
   // auto: junak igra sam dok igrac ne dodirne palicu ili magiju (tada domacin sam gasi auto); telefon samo
   // prikazuje view.auto, a do sledeceg pogleda odmah pokaze novo stanje
-  const autoBtn = press(h('button', { class: 'ico auto-btn', 'data-tl': 'hud.autoHint', text: 'AUTO' }), () => {
+  const toggleAuto = () => {
     send({ k: 'auto', v: !view.auto });
     view.auto = !view.auto;
     buzz(15);
     render();
-  });
+  };
+  // u traci je samo dok je ukljucen; ukljucuje se u podesavanjima
+  const autoBtn = press(h('button', { class: 'ico auto-btn', 'data-tl': 'hud.autoHint', text: 'AUTO' }), toggleAuto);
   // strelica ka cilju: krug oko junaka, uvek u pravom smeru jer se kamera ne okrece
   const aimI = h('i'),
     aimT = h('b'),
@@ -835,6 +837,19 @@ export function createPhoneUI(root, opts = {}) {
       renderSettings();
     };
     setBody.replaceChildren(
+      ...(screen === 'play' && view
+        ? [
+            choiceRow(
+              'set.auto',
+              [
+                [true, 'set.autoOn'],
+                [false, 'set.autoOff'],
+              ],
+              !!view.auto,
+              v => (v !== !!view.auto && toggleAuto(), renderSettings()),
+            ),
+          ]
+        : []),
       choiceRow(
         'set.stick',
         [
@@ -1065,7 +1080,7 @@ export function createPhoneUI(root, opts = {}) {
     slotChip.hidden = !view.slot;
     slotChip.style.background = view.color;
     transChip.hidden = !hr.transformed;
-    autoChip.hidden = !view.auto;
+    autoChip.hidden = true; // stanje pokazuje dugme u traci
     autoBtn.classList.toggle('on', view.auto);
     scr.play.classList.toggle('auto-on', view.auto);
     setBar(hpBar, hr.hp, hr.maxHp, `${Math.ceil(hr.hp)}/${Math.ceil(hr.maxHp)}`);

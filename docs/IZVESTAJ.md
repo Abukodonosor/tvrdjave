@@ -26,6 +26,7 @@ Grana `feat/pojacanje`, bez pusha i deploya.
 | Brzo učitavanje u paketima | gotovo | [merenja](PLAN.md) |
 | Strateški pogled kao mod igre: jasno vidljiv izbor uz Odbranu i Napad, na svih 70 tvrđava, za obe vrste bitke, pamti se | gotovo | [izbor](slike/meni-mod.jpg), [tri tvrđave](slike/strateski-sve.jpg) |
 | Sve novo važi na svakoj mapi (strateški pogled, traka, statistika, magije, talenti, cilj, strelice, kule, visine, ubrzanje) | gotovo | test `test/svaka-mapa.test.js` |
+| Izgled kao Bunar Saga, samo prostiji: isti jezik na mapi, u meniju i u bitki, računar i telefon | gotovo | [slika](slike/izgled.jpg) |
 | Usporenje na Smederevu kod kapije | gotovo | [merenje](#kako-je-provereno) |
 | Plan, greške i širenje igre iz tiketa | gotovo | [PLAN.md](PLAN.md) |
 

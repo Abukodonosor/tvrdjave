@@ -116,20 +116,23 @@ function regionLine(f) {
     o = OBLASTI[id];
   return `<p class="region"><b>${o.name}</b> ${r.have} od ${r.of}. ${r.done ? 'Relikvija je vaša' : 'Cela oblast donosi relikviju'}: ${o.relic.name}. ${o.relic.text}</p>`;
 }
-// Mod prikaza: vidi se kao i Odbrana/Napad, vazi za sve tvrdjave i obe vrste bitke, i pamti se
-const MODOVI = {
-  obican: { name: 'Uz junaka', text: 'kamera prati junaka', icon: '<circle cx="12" cy="7" r="4"/><path d="M4 22c0-6 3-9 8-9s8 3 8 9z"/>' },
-  strateski: { name: 'Strateški', text: 'pogled odozgo, komande dole', icon: '<path d="M12 2l10 6-10 6L2 8z"/><path d="M2 16h20v6H2z"/>' },
-};
-const viewPick = () =>
-  `<h3 id="view-h">Mod igre</h3><div class="views" role="radiogroup" aria-labelledby="view-h">${Object.entries(MODOVI)
-    .map(([id, m]) => `<button role="radio" aria-checked="${S.view === id}" data-view="${id}"><svg viewBox="0 0 24 24" aria-hidden="true">${m.icon}</svg><span><b>${m.name}</b><small>${m.text}</small></span></button>`)
+// Tabla tvrdjave: tri ista reda (bitka, pogled, tezina) i jedno dugme. Pogled i tezina se pamte za sve tvrdjave, a
+// vrsta bitke se sama namesti: svoja tvrdjava se brani, tudja napada; igrac je menja jednim klikom.
+const BITKE = { odbrana: 'Odbrana', napad: 'Napad' },
+  POGLEDI = { obican: 'Uz junaka', strateski: 'Strateški' };
+let vrsta = null; // { id, kind } dok igrac ne promeni tvrdjavu
+const kindOf = f => (vrsta?.id === f.id ? vrsta.kind : mine(f.id) ? 'odbrana' : 'napad');
+const seg = (name, key, cur, items) =>
+  `<span id="s-${key}">${name}</span><div class="seg" role="radiogroup" aria-labelledby="s-${key}">${items
+    .map(([v, html]) => `<button role="radio" aria-checked="${String(cur) === String(v)}" data-${key}="${v}">${html}</button>`)
     .join('')}</div>`;
-// zvezdice su tezina koju igrac bira; pamti se za sve tvrdjave
-const levelPick = () =>
-  `<div class="level" role="radiogroup" aria-label="Težina bitke">${TEZINE.map(
-    (t, k) => `<button role="radio" aria-checked="${S.level === k + 1}" data-level="${k + 1}"><span>${'★'.repeat(k + 1)}</span>${t.name}</button>`,
-  ).join('')}</div>`;
+const picks = f =>
+  `<div class="pick">${seg('Bitka', 'kind', kindOf(f), VRSTE.map(k => [k, BITKE[k]]))}${seg('Mod', 'view', S.view, Object.entries(POGLEDI))}${seg(
+    'Težina',
+    'level',
+    S.level,
+    TEZINE.map((t, k) => [k + 1, `<i aria-hidden="true">${'★'.repeat(k + 1)}</i> ${t.name}`]),
+  )}</div>`;
 function starLine(f) {
   const n = S.stars[f.id] ?? 0,
     min = t => `${Math.floor(t)}:${t % 1 ? '30' : '00'}`;
@@ -215,52 +218,45 @@ function drawSheet() {
     $('sheet').innerHTML =
       (S.log ? `<p class="log">${esc(S.log)}</p>` : '') +
       `<h2>${esc(f.name)}</h2><p class="meta">${esc(f.place)} · ${state}</p>` +
-      `<p class="lord">Gospodar: <b>${esc(GOSPODARI[lordsOf(f).at(-1)])}</b></p>` +
-      `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
-      levelPick() +
-      viewPick() +
-      `<div class="modes">${VRSTE.map(k => `<button class="big ${k === 'odbrana' ? 'def' : 'att'}" id="go-${k}" aria-describedby="why-${k}"><b>${k === 'odbrana' ? 'Odbrana' : 'Napad'}</b><small>${k === 'odbrana' ? 'junak i kule' : 'junak i vojska'}</small></button>`).join('')}</div>` +
-      (stakeText(st, 'odbrana') === stakeText(st, 'napad')
-        ? `<p class="meta why" id="why-odbrana">${stakeText(st, 'napad')}</p>`
-        : VRSTE.map(k => `<p class="meta why" id="why-${k}"><b>${k === 'odbrana' ? 'Odbrana' : 'Napad'}.</b> ${stakeText(st, k)}</p>`).join('')) +
-      `<div class="row">` +
-      (S.threat && S.threat !== f.id ? `<button id="to-threat">Idi na ugroženu</button>` : '') +
-      (S.own.length === S.forts.length && S.own.includes(FINAL.id) ? `<button id="again">Kreni u ${S.round + 2}. pohod</button>` : '') +
-      `</div>${starLine(f)}${st === 'proba' ? '' : `<p class="meta">Pobeda donosi ${prize(f, true)} dukata.</p>`}` +
-      regionLine(f) +
-      `<p class="meta">${f.predanje ? 'Po narodnom predanju' : 'Priča izmišljena za igru'}</p>` +
+      picks(f) +
+      `<p class="meta why" id="why">${stakeText(st, kindOf(f))}${st === 'proba' ? '' : ` Pobeda donosi ${prize(f, true)} dukata.`}</p>` +
+      (S.threat && S.threat !== f.id ? `<div class="row"><button id="to-threat">Idi na ugroženu: ${esc(fort(S.threat).name)}</button></div>` : '') +
+      (S.own.length === S.forts.length && S.own.includes(FINAL.id) ? `<div class="row"><button id="again">Kreni u ${S.round + 2}. pohod</button></div>` : '') +
+      `<div class="start"><button id="go" aria-describedby="why">Kreni u ${kindOf(f) === 'odbrana' ? 'odbranu' : 'napad'}</button></div>` +
+      `<details><summary>O tvrđavi i bosovima</summary><p class="lord">Gospodar: <b>${esc(GOSPODARI[lordsOf(f).at(-1)])}</b></p>` +
+      `<p>${esc(f.story || 'Dodajte priču u editoru.')} <span class="meta">${f.predanje ? 'Po narodnom predanju.' : 'Priča izmišljena za igru.'}</span></p>` +
       `<dl><div><dt>Snaga tvrđave</dt><dd>${f.diff} od 5</dd></div><div><dt>Napada</dt><dd>${lordsOf(f).length}</dd></div><div><dt>Vojska</dt><dd>${VOJSKE[f.pool]}</dd></div></dl>` +
-      `<h3>Šta vas čeka</h3><p><b>${OSOBINE[traitOf(f)].name}.</b> U odbrani: ${OSOBINE[traitOf(f)].odbrana} U napadu: ${OSOBINE[traitOf(f)].napad}</p>` +
+      `<p><b>${OSOBINE[traitOf(f)].name}.</b> U odbrani: ${OSOBINE[traitOf(f)].odbrana} U napadu: ${OSOBINE[traitOf(f)].napad}</p>` +
       `<p><b>${hazardOf(f).name}.</b> ${hazardOf(f).text}</p>` +
       `<h3>Bosovi</h3><ol>${lordsOf(f).map((l, i, a) => `<li>${esc(GOSPODARI[l])}${i === a.length - 1 ? ' (gospodar)' : ''}<p data-boss="${l}"></p></li>`).join('')}</ol>` +
-      `<details><summary>Kako radi zamak</summary><p>Kapije padaju redom, od spoljne ka donžonu. Stepeništem se ide na bedeme: sa šetnice gađate dalje i jače, a sa kule još više, i teže vas pogađaju.</p><p>U odbrani zgrade pomažu dok stoje: crkva leči i brže diže pale, kasarna šalje vojnike na kapiju, kovačnica popravlja kapije, a kraj bunara se magije pune dvaput brže. Donžon gađa sve bliže neprijatelje, najbrže kad padne poslednja kapija.</p></details>` +
-      `<details><summary>Ko je u vojsci</summary><div id="units"></div></details>`;
+      `<h3>Ko je u vojsci</h3><div id="units"></div></details>` +
+      `<details><summary>Medalje i relikvija</summary>${starLine(f)}${regionLine(f)}</details>` +
+      `<details><summary>Kako radi zamak</summary><p>Kapije padaju redom, od spoljne ka donžonu. Stepeništem se ide na bedeme: sa šetnice gađate dalje i jače, a sa kule još više, i teže vas pogađaju.</p><p>U odbrani zgrade pomažu dok stoje: crkva leči i brže diže pale, kasarna šalje vojnike na kapiju, kovačnica popravlja kapije, a kraj bunara se magije pune dvaput brže. Donžon gađa sve bliže neprijatelje, najbrže kad padne poslednja kapija.</p></details>`;
     import('./opisi.js').then(m => {
       if (sel !== f.id || !$('units')) return;
       $('sheet').querySelectorAll('[data-boss]').forEach(p => (p.textContent = m.tip(p.dataset.boss)));
       $('units').innerHTML = m.units(f, 'odbrana').map(u => `<p><b>${esc(u.name)}.</b> ${esc(u.desc)}</p>`).join('');
     });
-    for (const k of VRSTE) $(`go-${k}`).onclick = () => play(f, k, !can);
-    $('sheet')
-      .querySelectorAll('[data-view]')
-      .forEach(b => {
-        b.onclick = () => {
-          S.view = b.dataset.view;
-          save();
-          drawSheet();
-          $('sheet').querySelector(`[data-view="${S.view}"]`).focus();
-        };
-      });
-    $('sheet')
-      .querySelectorAll('[data-level]')
-      .forEach(b => {
-        b.onclick = () => {
-          S.level = +b.dataset.level;
-          save();
-          drawSheet();
-          $('sheet').querySelector(`[data-level="${S.level}"]`).focus();
-        };
-      });
+    $('go').onclick = () => play(f, kindOf(f), !can);
+    const choose = {
+      kind: v => (vrsta = { id: f.id, kind: v }),
+      view: v => (S.view = v),
+      level: v => (S.level = +v),
+    };
+    for (const [key, set] of Object.entries(choose))
+      $('sheet')
+        .querySelectorAll(`[data-${key}]`)
+        .forEach(b => {
+          b.onclick = () => {
+            const open = [...$('sheet').querySelectorAll('details')].map(d => d.open),
+              v = b.dataset[key];
+            set(v);
+            save();
+            drawSheet();
+            $('sheet').querySelectorAll('details').forEach((d, i) => (d.open = open[i]));
+            $('sheet').querySelector(`[data-${key}="${v}"]`).focus({ preventScroll: true });
+          };
+        });
     if ($('again'))
       twice($('again'), 'Mapa se vraća na početak. Kreni?', () => {
         // nov pohod: tvrdjave se vracaju neprijatelju, a riznica, pojacanja i zvezde ostaju
@@ -382,11 +378,10 @@ function play(f, kind, practice, back) {
   document.body.append(fr);
 }
 function closeBattle() {
-  const was = battle;
   $('battle')?.remove();
   battle = null;
   draw();
-  $(`go-${was?.kind}`)?.focus({ preventScroll: true });
+  $('go')?.focus({ preventScroll: true });
   // ishod bitke je na vrhu table: na uskom ekranu i do nje treba doskrolovati
   $('sheet').scrollTop = 0;
   $('sheet').querySelector('.log')?.scrollIntoView({ block: 'nearest' });

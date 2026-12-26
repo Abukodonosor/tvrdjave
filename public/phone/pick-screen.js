@@ -1,14 +1,14 @@
 // Ekran izbora junaka na telefonu (docs/KONTROLE.md 7.3): veliki 3D junak preko ekrana (prevlacenje ili strelice
 // menjaju junaka, sporo vucenje ga okrece), cetiri magije kao ikonice (dodir = opis), trake vrednosti, traka
-// portreta po druzinama i veliko "Izaberi" (posle izbora "Izabran" i "Spreman"). Odluke su ciste
+// portreta po druzinama i jedno veliko dugme „Pocni bitku". Odluke su ciste
 // (pick-carousel.js, pick-logic.js); ovde je samo DOM, a 3D i portreti su u portrait.js (jedno WebGL platno).
-// Tek "Izaberi" salje { k: 'pick' }; izbor se pamti ('tda.pick') da ga telefon posalje posle ponovnog ulaska.
+// Tek to dugme salje { k: 'pick' }; izbor se pamti ('tda.pick') da ga telefon posalje posle ponovnog ulaska.
 import { h, press } from './dom.js';
 import { tr, getLang } from './i18n.js';
 import { glyphEl } from './icons.js';
 import { abilityGlyph } from './ability-icons.js';
 import { createPortraits } from './portrait.js';
-import { randomHero, initials, mergeHeroInfo } from './pick-logic.js';
+import { initials, mergeHeroInfo } from './pick-logic.js';
 import { wrapIndex, orderHeroes, groupRuns, gestureAxis, swipeStep, statRanges, statBars } from './pick-carousel.js';
 
 const TURN = 0.6; // stepeni okreta po pikselu vucenja
@@ -21,7 +21,7 @@ const fmtStat = (key, v) => {
 // sec: <section> ekrana; deps: { send, buzz, savePick, showToast, topButtons: () => [dugmad u zaglavlju] }.
 // Tekstovi sa data-t / data-tl se prevode u ui.js (applyText) posle svakog render-a.
 export function createPickScreen(sec, deps) {
-  const { send, buzz, savePick, showToast } = deps;
+  const { send, buzz, savePick } = deps;
   const info = new Map(); // id -> { abilities, passive, stats } (stize jednom, view.heroInfo)
   let view = null,
     list = [], // junaci po druzinama
@@ -79,22 +79,6 @@ export function createPickScreen(sec, deps) {
   const statsEl = h('div', { class: 'pk-stats' });
   const strip = h('div', { class: 'pk-strip' });
 
-  const randBtn = press(
-    h(
-      'button',
-      { class: 'pk-rand', 'data-tl': 'pick.random' },
-      h('span', { class: 'pk-die', text: '⚄' }),
-      h('small', { 'data-t': 'pick.random' }),
-    ),
-    () => {
-      // nasumican slobodan junak: pokaze ga i odmah izabere (kao do sada)
-      const id = randomHero(list, Math.random, view?.pick ?? null);
-      const j = list.findIndex(x => x.id === id);
-      if (j < 0) return;
-      go(j, j > cur ? 1 : -1);
-      choose();
-    },
-  );
   function choose() {
     const hr = list[cur];
     if (!hr || view?.pick === hr.id) return;
@@ -102,13 +86,16 @@ export function createPickScreen(sec, deps) {
     savePick(hr.id);
     buzz(25);
   }
-  const chooseBtn = press(h('button', { class: 'big pk-choose' }), choose);
-  const readyBtn = press(h('button', { class: 'pk-ready' }), () => {
-    if (!view?.pick) return showToast(tr('pick.none'));
-    send({ k: 'ready', v: !view.ready });
+  // jedno dugme: uzima junaka koji se vidi i odmah je spreman (drugi pritisak vraca nazad)
+  const readyBtn = press(h('button', { class: 'pk-ready' }), start);
+  function start() {
+    if (!list[cur]) return;
+    const other = view?.pick !== list[cur].id;
+    choose();
+    send({ k: 'ready', v: other || !view.ready });
     buzz(15);
-  });
-  const foot = h('footer', { class: 'pk-foot' }, randBtn, chooseBtn, readyBtn);
+  }
+  const foot = h('footer', { class: 'pk-foot' }, readyBtn);
 
   sec.append(
     head,
@@ -307,16 +294,14 @@ export function createPickScreen(sec, deps) {
       strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
   }
 
-  // ---------------- dno: Nasumicno, Izaberi / Izabran, Spreman
+  // ---------------- dno: jedno dugme
   function renderFoot() {
     const hr = list[cur];
     const mine = !!hr && view?.pick === hr.id;
-    chooseBtn.textContent = tr(mine ? 'pick.chosen' : 'pick.choose');
-    chooseBtn.classList.toggle('chosen', mine);
-    chooseBtn.disabled = !hr;
-    readyBtn.hidden = !view?.pick;
-    readyBtn.textContent = view?.ready ? `✓ ${tr('pick.ready')}` : tr('pick.notReady');
-    readyBtn.classList.toggle('on', !!view?.ready);
+    const ready = mine && !!view?.ready;
+    readyBtn.disabled = !hr;
+    readyBtn.textContent = ready ? `✓ ${tr('pick.ready')}` : tr('pick.start');
+    readyBtn.classList.toggle('on', ready);
     taken.hidden = !hr?.takenBy;
     taken.textContent = hr?.takenBy ? tr('pick.takenBy', { slot: hr.takenBy, name: hr.takenName }) : '';
     stageEl.classList.toggle('is-mine', mine);
@@ -341,13 +326,12 @@ export function createPickScreen(sec, deps) {
   }
 
   return {
-    // tastatura (racunar): strelice ili A/D menjaju junaka, Enter ga izabere, pa sledeci Enter = spreman
+    // tastatura (racunar): strelice ili A/D menjaju junaka, Enter = isto sto i dugme
     key(code) {
       const d = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[code];
       if (d) return (go(cur + d, d), true);
       if (code !== 'Enter' && code !== 'NumpadEnter') return false;
-      if (view?.pick !== list[cur]?.id) choose();
-      else send({ k: 'ready', v: !view.ready });
+      start();
       return true;
     },
     // novi pogled sa domacina (10x/s): spisak i tekstovi; DOM se menja samo gde treba

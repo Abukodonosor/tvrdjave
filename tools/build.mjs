@@ -33,17 +33,18 @@ const deps = f => {
 const chunkOf = src => Object.keys(out).find(k => out[k].entryPoint === P + src);
 const need = (...src) => [...new Set(src.map(chunkOf).filter(Boolean).flatMap(k => [k, ...deps(k)]))].map(f => f.slice(D.length));
 const css = l => l.map(f => fs.readFileSync(P + f, 'utf8')).join('\n').replaceAll('/lobby/img/', 'img/');
+const LOOK = 'engine/ui/izgled.css'; // zajednicke boje i ukrasi, uvek prvi
 const names = ['engine/ui/name-tags.css', 'engine/ui/td-panel.css'];
 const back = `
-.map-back{position:fixed;left:calc(50% + 32px);bottom:4px;z-index:60;font-size:11px;padding:2px 8px;min-height:0;opacity:.8}
+.map-back{position:fixed;left:.5rem;top:.5rem;z-index:60;font-size:.7rem;padding:.2rem .5rem;min-height:0}
 /* na dodir: gore izmedju zivota i dugmadi, da ne prekriju izbor junaka i magije */
-@media(pointer:coarse){.map-back,.pad-menu{bottom:auto;top:8px;min-height:36px;font-size:12px;padding:4px 10px;opacity:.9;transform:none}.map-back{left:calc(50% + 2px)}.pad-menu{left:auto;right:calc(50% + 2px)}}
+@media(pointer:coarse){.map-back,.pad-menu{bottom:auto;top:8px;min-height:36px;font-size:12px;padding:4px 10px;opacity:.9;transform:none}.map-back{left:calc(50% + 2px)}.pad-menu{left:auto;right:calc(50% + 2px)}/* u bitki soba ne treba */body:has(#hud:not([hidden])) .pad-menu{display:none}body:has(#hud:not([hidden])) .map-back{left:50%;translate:-50% 0}}
 `;
-fs.writeFileSync(D + 'siege.css', css(['siege/siege.css', 'siege/strateski.css', ...names]) + back + '.card.join,#room-bar,.roombar,#h-room,#set-mode,.set-row.diff{display:none!important}\n');
-fs.writeFileSync(D + 'phone.css', css(['phone/phone.css', ...names]));
+fs.writeFileSync(D + 'siege.css', css([LOOK, 'siege/siege.css', 'siege/strateski.css', ...names]) + back + '.card.join,#room-bar,.roombar,#h-room,#set-mode,.set-row.diff{display:none!important}\n');
+fs.writeFileSync(D + 'phone.css', css([LOOK, 'phone/phone.css', ...names]));
 for (const f of ['naslovna-tel.webp', 'naslovna.webp']) fs.copyFileSync(P + 'lobby/img/' + f, D + 'img/' + f);
 // mapa: svi njeni delovi u prvom krugu zahteva
-fs.writeFileSync(D + 'index.html', fs.readFileSync('src/index.html', 'utf8').replace('<!--PAKETI-->', need('svet/ljuska.js').map(f => `<link rel="modulepreload" href="${f}">`).join('')));
+fs.writeFileSync(D + 'index.html', fs.readFileSync('src/index.html', 'utf8').replace('/*IZGLED*/', () => css([LOOK])).replace('<!--PAKETI-->', need('svet/ljuska.js').map(f => `<link rel="modulepreload" href="${f}">`).join('')));
 fs.writeFileSync(
   D + 'relay.js',
   fs.readFileSync('src/relay.js', 'utf8').replace('/*PAKETI*/ {}', JSON.stringify({ igra: need('siege/start.js', 'siege/main.js'), telefon: need('phone/phone.js', 'phone/game3d.js') })),

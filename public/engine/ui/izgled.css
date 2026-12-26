@@ -1,0 +1,66 @@
+/* Vizuelni jezik cele igre (mapa, meni, bitka, telefon): tamni kamen, gvozdje i prigusena zlatna ornamentika. Ovde su
+   samo boje, fontovi i ukrasi; raspored pise svaki ekran za sebe. Bez spoljnih fontova i slika. */
+:root {
+  --ink: #07060a;
+  --stone: #1b1920;
+  --stone2: #2a2731;
+  --iron: #4a4552;
+  --iron-hi: #6d6676;
+  --gilt: #b4935a;
+  --gilt-hi: #e2c27f;
+  --gilt-lo: #6e5732;
+  --silver: #b9bdc6;
+  --cream: #ece3cc;
+  --gold: #e8c36a;
+  --green: #74bd5e;
+  --red: #d24a3f;
+  --blue: #5c9ad6;
+  --frost: #a9d2e6;
+  --purple: #a27ad8;
+  --ol: 0.14rem;
+  --orn: 0.95rem;
+  /* retkost predmeta (iste boje kao engine/ui/icons.js RARITY_COLOR) */
+  --r-obican: #8b8f98;
+  --r-redak: #4f8fd0;
+  --r-epski: #a35fd6;
+  --r-legendarni: #d79a3a;
+  /* ugaoni ukras: zlatni ugaonik sa dijamantom; ostala tri ugla su ista slika preslikana */
+  --orn-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/svg%3E");
+  --orn-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(-1 0 0 1 16 0)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(1 0 0 -1 0 16)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
+  --orn-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='matrix(-1 0 0 -1 16 16)'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23070609' stroke-width='2.6'/%3E%3Cpath d='M1.5 14.5V5.5l4-4h9' stroke='%23c4a463' stroke-width='1.2'/%3E%3Cpath d='M4.5 10.5V7l2.5-2.5h3.5' stroke='%23826a3c' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M3 0.2L5.8 3 3 5.8 0.2 3z' fill='%23070609'/%3E%3Cpath d='M3 1L5 3 3 5 1 3z' fill='%23e6c983'/%3E%3C/g%3E%3C/svg%3E");
+  /* sitno zrno kamena (mat povrsina, ne ravna boja) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='96' height='96' filter='url(%23n)'/%3E%3C/svg%3E");
+  --serif: Georgia, 'DejaVu Serif', 'Times New Roman', serif;
+  --sans: 'Trebuchet MS', Verdana, 'DejaVu Sans', system-ui, sans-serif;
+  --dim: #a89f90;
+  /* glavno dugme: jedno po ekranu, uvek zlatno */
+  --go: linear-gradient(180deg, #ffe39a, #d99a2f);
+  --go-ink: #231503;
+}
+
+/* ploca od tamnog kamena: gvozdeni rub, tanka zlatna linija i ukrasi u uglovima */
+.okvir {
+  position: relative;
+  background:
+    var(--grain), radial-gradient(120% 70% at 50% 0%, #ffffff10, transparent 70%),
+    linear-gradient(180deg, var(--stone2), var(--stone) 60%, #121117);
+  border: var(--ol) solid var(--ink);
+  border-radius: 0.22rem;
+  box-shadow:
+    inset 0 0 0 0.09rem var(--iron),
+    inset 0 0 0 0.16rem var(--ink),
+    inset 0 0 0 0.22rem #8a6f4255,
+    0 0.25rem 0.7rem #000b;
+}
+.okvir::after {
+  content: '';
+  position: absolute;
+  inset: 0.05rem;
+  pointer-events: none;
+  background:
+    var(--orn-tl) left top / var(--orn) var(--orn) no-repeat,
+    var(--orn-tr) right top / var(--orn) var(--orn) no-repeat,
+    var(--orn-bl) left bottom / var(--orn) var(--orn) no-repeat,
+    var(--orn-br) right bottom / var(--orn) var(--orn) no-repeat;
+}

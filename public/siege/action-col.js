@@ -53,10 +53,11 @@ export function actionModel(v, open = {}, lang = 'sr') {
       row.attn = near && (v.shop?.items ?? []).some(x => x.canAfford);
     } else if (a.id === 'inv') {
       const n = (v.inventory ?? []).filter(Boolean).length;
-      row.count = n ? `${n}/${(v.inventory ?? []).length}` : '';
+      if (!n && !row.on) continue; // prazna torba ne trazi dugme (taster F je i dalje otvara)
+      row.count = `${n}/${(v.inventory ?? []).length}`;
     } else if (a.id === 'recall') {
       const r = v.recall;
-      if (!r) continue;
+      if (!r || (!r.can && r.state !== 'cooldown')) continue;
       row.off = !r.can;
       row.count = r.state === 'cooldown' ? String(Math.ceil(r.t)) : '';
     }
