@@ -1,10 +1,11 @@
 // Da li je stvarni nacrt igriv: ispravna mapa, ceo put, svaka kapija jedini prolaz, dovoljno mesta za kule.
-import { makeMap } from '../../public/svet/bojiste.js';
+import { makeMap, okGrid } from '../../public/svet/bojiste.js';
 import { validateMap } from '../../public/engine/world/validate.js';
 import { createNav } from '../../public/engine/world/nav.js';
 import { behindGate } from '../../public/engine/sim/trek-gate.js';
 
 export function check(fort, layout) {
+  if (!okGrid(layout.grid)) return { bad: [`osnova ${layout.grid[0].length}x${layout.grid.length} je van granica`], slots: 0, len: 0 };
   const map = makeMap({ ...fort, ...layout }, 'odbrana'),
     nav = createNav(map),
     a = map.arenas[0],

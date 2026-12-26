@@ -209,5 +209,7 @@ export const minimapBuildings = (s, q) => ({
 export function buildingStateOf(s) {
   const byId = new Map([...(s.outposts || []), ...(s.houses || [])].map(d => [d.id, d]));
   const N = { alive: 0, burning: 1, ruin: 2 };
-  return id => N[byId.get(id)?.state] ?? 0;
+  // zgrade u dvoristu tvrdjave (hold-zgrade.js)
+  const yard = id => s.dir?.trek?.houses?.find(h => h.id === id);
+  return id => N[byId.get(id)?.state] ?? (yard(id)?.unit.dead ? 2 : 0);
 }

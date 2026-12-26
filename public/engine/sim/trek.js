@@ -7,6 +7,7 @@
 //            foe?: { hp, dmg, speed } mnozioci obicne vojske, gateHp?: mnozilac kapije koju rusimo,
 //            nature?: { id, name, cue, every, dmg, lines?, effects } opasnost predela, trait?: { name, text }
 //   arena: stages: [{ gate?: { x, z }, spots: [{ x, z }] }]; dok kapija stoji, nasi ne prolaze severno od nje
+import { tickHigh } from './hold-zgrade.js';
 import { emit } from './units.js';
 import { spawnEnemy, spawnSummon } from './spawn.js';
 import { giveGold, giveXp } from './heroes.js';
@@ -161,6 +162,7 @@ export function tickTrek(s, dt) {
       h.boot = true;
       while (h.level < (T.ph.startLevel ?? 1)) giveXp(s, h, 100);
     }
+  tickHigh(s);
   tickArmy(s, T, dt);
   if (T.state === 'camp') {
     if ((T.t -= dt) <= 0) enter(s, T, ch);

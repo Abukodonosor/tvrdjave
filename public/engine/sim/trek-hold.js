@@ -10,6 +10,7 @@ import { lordScale, foeScale } from './trek.js';
 import { giveGold } from './heroes.js';
 import { initHoldTd } from './td-hold.js';
 import { behindGate, holdOut } from './trek-gate.js';
+import { initHouses, restHouses, tickHouses } from './hold-zgrade.js';
 
 const ALARM = [0.6, 0.3];
 
@@ -35,6 +36,7 @@ export function enterHold(s, T, arena) {
   T.archers = [];
   T.posts = arena.stages.filter(a => a.gate).map(a => Object.assign(post(s, T, H.gate, a.gate.x, a.gate.z, arena), { face: a.gate.face ?? Math.PI / 2 }));
   manWalls(s, T, arena);
+  initHouses(s, T, arena);
   initHoldTd(s, arena);
 }
 
@@ -47,14 +49,30 @@ function manWalls(s, T, arena) {
     for (let i = 0; st.gate && i < A.count; i++) {
       const f = st.gate.face ?? Math.PI / 2,
         side = i % 2 ? 2.2 : -2.2,
-        x = st.gate.x - Math.cos(f) * 2.6 - Math.sin(f) * side,
-        z = st.gate.z - Math.sin(f) * 2.6 + Math.cos(f) * side;
+        // na setnici uz kapiju ako je ima, inace odmah iza kapije
+        up = onWall(arena, st.gate, f, i),
+        x = up?.x ?? st.gate.x - Math.cos(f) * 2.6 - Math.sin(f) * side,
+        z = up?.z ?? st.gate.z - Math.sin(f) * 2.6 + Math.cos(f) * side;
       if (T.archers.some(m => Math.hypot(m.x - x, m.z - z) < 1)) continue;
       const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
       const m = spawnSummon(s, ctx, A.unit, x, z);
       m.face = f;
       T.archers.push(m);
     }
+}
+
+// polje setnice najblize kapiji, sa leve (paran i) ili desne strane
+function onWall(arena, g, f, i) {
+  let best = null,
+    bd = 11;
+  for (const p of arena.walls ?? []) {
+    const dx = p.x - g.x,
+      dz = p.z - g.z,
+      side = -dx * Math.sin(f) + dz * Math.cos(f),
+      d = Math.hypot(dx, dz) + (Math.floor(i / 2) ? Math.abs(Math.hypot(dx, dz) - 8) : 0);
+    if (side > 0 === (i % 2 === 0) && d < bd) ((bd = d), (best = p));
+  }
+  return best;
 }
 
 function march(s, T, kind, i, arena, scale, extra = {}) {
@@ -96,6 +114,7 @@ export function tickHold(s, T, ch, arena, dt, say) {
         if (!t || behind(t.x, t.z)) e.aggro = g.id;
       }
   }
+  tickHouses(s, T, arena, dt, say);
   // boss priziva i pratioce: i oni idu na izvor
   for (const e of s.enemies) if (!e.march && e.area === s.area) e.march = T.core;
   const clear = T.foes.every(e => e.dead);
@@ -116,6 +135,7 @@ export function tickHold(s, T, ch, arena, dt, say) {
       return g;
     });
     manWalls(s, T, arena);
+    restHouses(s, T, arena);
     T.act++;
     T.stage = 0;
     T.state = 'hold';

@@ -1,9 +1,9 @@
 // Format mape (vidi docs/MAPA.md). CISTO: bez DOM-a, testira se u node-u.
-// terrain.ground: redovi znakova (vrsta tla po polju), terrain.height: redovi cifara 0..4 (nivo po polju).
+// terrain.ground: redovi znakova (vrsta tla po polju), terrain.height: redovi cifara 0..9 (nivo po polju).
 // Polje (cx, cz) pokriva svet [cx, cx+1) x [cz, cz+1); nivo n je na visini n * HEIGHT_STEP.
 
 export const HEIGHT_STEP = 0.5; // pola polja po nivou: brda se vide, a junak i dalje izgleda veci od stepenika
-export const MAX_LEVEL = 4;
+export const MAX_LEVEL = 9; // jedna cifra; iznad 4 idu bedemi i breg tvrdjave
 // Razlika nivoa veca od ovoga izmedju susednih polja je litica (ne prelazi se).
 export const MAX_STEP = 1;
 
@@ -29,6 +29,10 @@ export const GROUND = {
   Z: { name: 'zid', walk: false },
   X: { name: 'prepreka', walk: false },
   k: { name: 'kapija', walk: true },
+  v: { name: 'rov', walk: false },
+  p: { name: 'bedem', walk: true, cost: 3 }, // setnica po zidu i stepenice do nje
+  K: { name: 'kula', walk: true, cost: 3 }, // vrh kule na koji se staje
+  M: { name: 'most-rov', walk: true }, // drveni most preko suvog rova (b je preko vode)
 };
 export const GROUND_CHARS = Object.keys(GROUND);
 
@@ -38,7 +42,7 @@ export const WALK = Uint8Array.from(GROUND_CHARS, c => (GROUND[c].walk ? 1 : 0))
 export const WATER = Uint8Array.from(GROUND_CHARS, c => (GROUND[c].water ? 1 : 0));
 export const STEP_COST = Float32Array.from(GROUND_CHARS, c => GROUND[c].cost ?? 1);
 
-// Dekodira terrain u nizove: kind[i] (kod tla), level[i] (0..4). Nepoznat znak postaje praznina; validateMap to
+// Dekodira terrain u nizove: kind[i] (kod tla), level[i] (0..9). Nepoznat znak postaje praznina; validateMap to
 // prijavljuje, a ovde ne bacamo gresku da bi editor mogao da prikaze i pokvarenu mapu.
 export function decodeTerrain(map) {
   const [w, h] = map.size,

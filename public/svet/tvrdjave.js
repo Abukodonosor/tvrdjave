@@ -33,7 +33,7 @@ Object.assign(GOSPODARI, {
 export const VOJSKE = { vojska: 'Vojnici', suma: 'Šumske zveri', aveti: 'Aveti' };
 
 export const FORTS = [
-  F('krusevac', 'Kruševac', 'Kruševac', 43.584, 21.322, 'zgariste', 1, 'zmaj', 'vojska', 'Zmaj od Jastrepca dolazi po caricu Milicu. Čuvajte Lazarev grad!'),
+  F('krusevac', 'Kruševac', 'Kruševac', 43.584, 21.322, 'brdo', 1, 'zmaj', 'vojska', 'Zmaj od Jastrepca dolazi po caricu Milicu. Čuvajte Lazarev grad!'),
   F('golubac', 'Golubac', 'Golubac', 44.661, 21.678, 'reka', 3, pasa, 'vojska', 'Paša je lepu Golubanu okovao za stenu nasred Dunava jer ga je odbila.'),
   F('zrnov', 'Žrnov', 'Avala, Beograd', 44.69, 20.516, 'brdo', 3, 'porca', 'vojska', 'Porča od Avale robi puteve ka Beogradu. U pesmi ga je ubio Zmaj Ognjeni Vuk.'),
   F('trojanov-grad', 'Trojanov grad', 'Cer', 44.6, 19.5, 'brdo', 4, 'car-trojan', 'suma', 'Car Trojan ima tri glave i kozje uši, a kreće se samo noću. Sunce ga topi.'),

@@ -37,6 +37,61 @@ export const NACRT = {
       pretpostavka: 'Kapija Malog grada je na jugozapadnom zidu, ali tačno mesto nije potvrđeno; druge kapije Velikog grada (izvori navode i pet) nisu ucrtane; niski spoljni bedem je izostavljen',
     },
   },
+  krusevac: {
+    at: [43.58419, 21.3213],
+    scale: 3.3,
+    pad: { n: 5, s: 5, e: 8, w: 4 },
+    ground: '.',
+    only: [809578659, 809578660, 809578658, 809578661],
+    noTower: [],
+    extra: [
+      // sacuvani delovi unutrasnjeg bedema spojeni u celu elipsu
+      [[-84, 56], [-84, 64]], [[-82, 91], [-64, 100], [-46, 106]], [[57, 74], [70, 50], [84, 26], [92, 14]], [[4, -39], [8, -41]], [[17, -45], [38, -52], [57, -58]],
+      // Mali grad: donzon u uglu, od njega bedem ka severu i ka istoku
+      [[42, 8], [50, -12], [57, -33], [57, -50], [64, -62], [66, -92], [84, -92], [102, -66], [108, -30], [106, 8], [42, 8]],
+      // spoljni pojas dvostrukog bedema
+      [[-138, -14], [-130, 6], [-120, 28], [-112, 56], [-110, 92], [-84, 122], [-48, 136], [-14, 148], [44, 132], [78, 108], [98, 60], [118, 20], [106, 8]],
+      [[-138, -14], [-106, -34], [-66, -52], [-30, -72], [14, -84], [66, -92]],
+    ],
+    towers: [
+      { m: [42, 6], size: 12, keep: true },
+      { m: [-45, -19], size: 10 }, { m: [-9, -37], size: 10 }, { m: [-68, 10], size: 10 }, { m: [-86, 79], size: 10 }, { m: [-15, 122], size: 10 },
+      { m: [75, -91], size: 9 }, { m: [106, -30], size: 9 },
+      { m: [-138, -14], size: 9 }, { m: [-66, -52], size: 9 }, { m: [-108, 94], size: 9 }, { m: [44, 131], size: 9 }, { m: [98, 60], size: 9 },
+    ],
+    yard: [[[-138, -14], [-66, -52], [14, -84], [66, -92], [84, -92], [108, -30], [118, 20], [78, 108], [44, 132], [-14, 148], [-84, 122], [-112, 56]]],
+    court: [[[46, 4], [60, -40], [68, -88], [84, -88], [104, -30], [102, 4]], [[-34, -4], [22, -4], [22, 32], [-34, 32]]],
+    // suvi rov ispred Donzona i bedema Malog grada (4,5 m dubok, do 9 m sirok) i spoljni rov ispred prvog bedema
+    moat: [
+      { line: [[46, -62], [44, -44], [34, -14], [26, 6], [30, 24], [60, 26], [96, 27]], width: 9, dry: true },
+      { line: [[-40, -88], [-76, -72], [-116, -54], [-158, -26], [-148, 6], [-136, 34], [-130, 60], [-128, 100], [-98, 136], [-52, 154], [-14, 166]], width: 10 },
+    ],
+    // potok i podnozje brega na istoku, prema Rasini
+    water: [[[122, -200], [134, -110], [126, -40], [138, 20], [128, 80], [140, 200], [260, 200], [260, -200]]],
+    gates: [
+      { m: [-119, 34], dir: 'W', name: 'kapija spoljnog bedema' },
+      { m: [-84, 50], dir: 'W', name: 'zapadna kapija Velikog grada' },
+      { m: [72, 9], dir: 'S', name: 'ulaz u Mali grad pored Donžona, sa mostom preko suvog rova' },
+    ],
+    core: [82, -22],
+    entry: [-184, 36],
+    path: [[[-184, 36], [-122, 34]], [[-116, 34], [-88, 48]], [[-80, 48], [-44, 40], [20, 44], [70, 44], [72, 14]], [[72, 4], [80, -14]]],
+    rise: [2, 3, 4, 4],
+    hill: [{ m: [-62, 86], l: 6 }, { m: [-20, 96], l: 6 }, { m: [-8, 14], l: 5 }, { m: [40, 70], l: 4 }, { m: [70, 44], l: 3 }, { m: [20, -30], l: 4 }, { m: [-76, 48], l: 4 }],
+    zgrade: [
+      { kind: 'crkva', m: [-8, 13], rot: -Math.PI / 2 },
+      { kind: 'dvor', m: [-26, 88] },
+      { kind: 'kovacnica', m: [-60, 84] },
+      { kind: 'bunar', m: [22, -26] },
+      { kind: 'kasarna', m: [80, -66] },
+    ],
+    trees: 0.05,
+    note: {
+      izvor: 'OpenStreetMap (sačuvani bedemi, Donžon, Lazarica); krusevacgrad.rs (Narodni muzej: Mali i Veliki grad, suvi rov, zapadna kapija); lazarica.rs (300×200 m, Donžon preko 20 m, pokretni most, knežev dvor, kovačnica); mycity-military.com (N. Đokić: dvostruki bedem, pet manjih kula)',
+      verno: 'Elipsa Velikog grada sa sačuvanim zapadnim i južnim bedemom, dvostruki bedem, jedina kapija na zapadu, Mali grad na severoistoku, nižem delu platoa, Donžon u njegovom uglu, suvi rov uz Donžon i bedeme, Lazarica u jezgru, knežev dvor i kovačnica na najvišem, jugozapadnom delu, cisterna severno van Malog grada',
+      pretpostavka: 'Istočna strana, tok spoljnog bedema i njegova kapija nisu sačuvani, pa su povučeni uporedo sa unutrašnjim; mesto mosta i kapije Malog grada nije poznato (stavljeni uz Donžon); kasarna stoji na ostacima u Malom gradu; Rasina je u stvari oko 1,5 km istočno, a ovde je potok u podnožju brega',
+    },
+  },
   golubac: {
     at: [44.66116, 21.67838],
     scale: 2.4,

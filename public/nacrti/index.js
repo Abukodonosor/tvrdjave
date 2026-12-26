@@ -4,6 +4,7 @@ export const NACRTI = {
   'bac': () => import('./bac.js'),
   'beograd': () => import('./beograd.js'),
   'golubac': () => import('./golubac.js'),
+  'krusevac': () => import('./krusevac.js'),
   'maglic': () => import('./maglic.js'),
   'petrovaradin': () => import('./petrovaradin.js'),
   'ram': () => import('./ram.js'),

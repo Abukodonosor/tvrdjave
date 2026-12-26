@@ -56,6 +56,15 @@ export const hex = s => {
 // grading posle scene. 'day' je neutralan; siege koristi 'night'.
 export const MOODS = {
   day: { grade: GRADE_NEUTRAL },
+  // bitka za tvrdjavu: rano jutro, nisko toplo sunce i hladne senke; bedemi, rovovi i breg se jasno citaju
+  zora: {
+    sun: [2.3, 2.05, 1.75],
+    amb: [1.25, 1.3, 1.35],
+    light: [-0.62, -0.62, -0.42],
+    sky: [0.46, 0.54, 0.66],
+    fog: [0.5, 0.56, 0.64],
+    grade: { ...GRADE_NEUTRAL, expo: 1.12, sat: 1.08, con: 0.12, shadow: [0.94, 0.98, 1.06], high: [1.05, 1.01, 0.95], vig: 0.16 },
+  },
   // dark fantasy (ENGINE 7.11): sumrak/noc, hladan mesec sa dugim senkama, prigusena paleta, topla svetla baklji
   night: {
     sun: [0.95, 1.0, 1.25],

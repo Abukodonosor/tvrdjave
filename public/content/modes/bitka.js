@@ -94,6 +94,19 @@ const archers = (n, d) =>
     ? { count: 2, unit: { model: 'vojnik-luk', hp: 300 + d * 220, dmg: (9 + d * 8) * (1 + (n - 1) * 0.5), armor: 3, speed: 0, range: 8, atkCd: 1.1, attack: 'ranged', projectile: 'strela', dur: 1e6 } }
     : null;
 
+// zgrade u dvoristu (engine/sim/hold-zgrade.js)
+const houses = (d, wall) => ({
+  hp: (900 + d * 700) * wall,
+  near: 5,
+  heal: 0.04, // crkva: deo zivota u sekundi
+  rise: 0.35, // crkva: koliko brze ustaju pali
+  mend: 0.004, // kovacnica: deo zivota kapije u sekundi
+  men: 2 + Math.floor(d / 3),
+  every: 14,
+  unit: { model: 'vojnik-2', hp: 260 + d * 240, dmg: 12 + d * 12, armor: 4, speed: 3.6, range: 1.3, atkCd: 1, dur: 1e6 },
+  keep: { range: 11, cd: 1.1, dmg: 14 + d * 16 },
+});
+
 export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level, foe: probe }) {
   const d = Math.min(5, Math.max(1, fort.diff ?? 1)),
     pool = POOLS[fort.pool] ? fort.pool : 'vojska',
@@ -165,6 +178,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
     wishes: { ...pohod.wishes, vote: 45 },
     par: parOf(kind, d),
     team: R.team,
+    high: { wall: { range: 1.5, dmg: 0.15, cover: 0.2 }, tower: { range: 2.5, dmg: 0.3, cover: 0.3 } }, // setnica i kula (hold-zgrade.js)
     arenaWipe: { wellDamage: 0.34, retry: 15 },
     phases: [
       {
@@ -181,7 +195,7 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, level
         trait: { name: trait.name, text: trait[kind], lord: GOSPODARI[boss] },
         nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1] * L.dmg, every: 24 - d * 2 },
         army: { ...base.army, cap, tiers },
-        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
+        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, houses: houses(d, wall), core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
         chapters: [
           {
             id: 'bitka',

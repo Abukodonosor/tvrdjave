@@ -1,7 +1,7 @@
 // Navigacija po mapi: hodanje, visina, kolizija sa klizanjem, flow field ka bunaru i ka bilo kojoj tacki.
 // CISTO (bez DOM-a). Sve sto se zove po cudovistu po tiku (move, dirToWell, height, walkable) je O(1):
 // polja su unapred dekodirana u tipizovane nizove, a flow field se racuna jednom i kesira.
-import { decodeTerrain, HEIGHT_STEP, MAX_STEP, WALK, STEP_COST } from './format.js';
+import { decodeTerrain, GROUND_CHARS, HEIGHT_STEP, MAX_STEP, WALK, STEP_COST } from './format.js';
 
 export { validateMap } from './validate.js';
 export { gateCells, gateFront } from './castle.js';
@@ -337,6 +337,7 @@ export function createNav(map) {
     h,
     kind,
     level,
+    charAt: (x, z) => (inside(Math.floor(x), Math.floor(z)) ? GROUND_CHARS[kind[Math.floor(z) * w + Math.floor(x)]] : '_'), // vrsta tla (GROUND)
     walkable,
     clearLine,
     height,

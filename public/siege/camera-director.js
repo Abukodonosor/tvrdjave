@@ -115,7 +115,7 @@ const lowFx = () => {
 };
 
 // opts.listen = false: bez tastature i tocka (testovi)
-export function createDirector({ map, listen = true, tuning = TUNING, camera = {} }) {
+export function createDirector({ map, height = null, listen = true, tuning = TUNING, camera = {} }) {
   const T = tuning;
   const cam = createCamera({ bounds: map.play, x: map.well.x, z: map.well.z, minView: T.minView, ...camera });
   const st = {
@@ -248,6 +248,11 @@ export function createDirector({ map, listen = true, tuning = TUNING, camera = {
         limits = limitsFor(rect, aspect);
       const alive = s.heroes.filter(h => !h.dead && (h.area ?? 'main') === s.area);
       const heroes = alive.map(h => [h.x, h.z]);
+      // kamera se penje sa timom: na bregu i na zidinama junaci ostaju u sredini kadra
+      if (height && alive.length) {
+        const y = alive.reduce((a, h) => a + height(h.x, h.z), 0) / alive.length;
+        cam.y = cam.started ? (cam.y ?? 0) + (y - (cam.y ?? 0)) * expK(2, dt) : y;
+      }
       // vodjenje: glatka brzina svakog junaka
       const lead = [];
       const ks = expK(4, dt);

@@ -150,6 +150,7 @@ export function damage(s, src, u, amount, opts = {}) {
   let amt = opts.pure ? amount : amount * (1 + (u.vuln || 0)) * armorMult((u.armor || 0) + (u.armorMod || 0));
   if (!opts.pure && u.guard && s.hooks.guard) amt *= s.hooks.guard(s, src, u); // dvostruki stit TD bosova (td-towers.js)
   if (!opts.pure && u.side === 0) amt *= s.mods.dmgTaken || 1;
+  if (!opts.pure && u.cover && !src?.boss) amt *= 1 - u.cover; // zaklon na zidinama (hold-zgrade.js)
   // lekcija: prvi smrtonosni udarac jedne mehanike/magije bosa junak prezivi sa 1 zivota (uci caku)
   if (opts.lesson && u.type === 'hero' && amt >= u.hp + (u.shield || 0)) {
     u.learned ??= new Set();

@@ -73,6 +73,7 @@ function topOf(kind, level, i) {
   const y = level[i] * HEIGHT_STEP,
     k = kind[i];
   if (k === C['~'] || k === C.b) return y - 0.42;
+  if (k === C.M) return 0; // dno rova ispod mosta
   if (k === C.s) return y - 0.16;
   if (k === C[','] || k === C.k) return y - PATH_SINK;
   return y;
@@ -138,7 +139,7 @@ export function prepareTerrain(map) {
     if (cr && x >= cr[0] && z >= cr[1] && x < cr[0] + cr[2] && z < cr[1] + cr[3]) {
       const fz = (z - cr[1]) / Math.max(1, cr[3] - 1);
       wallH[i] = fz < 0.1 ? 1.05 : fz > 0.9 ? 0.55 : 0.8;
-    } else wallH[i] = th(i).id === 'tabor' ? 0.3 : 0.72;
+    } else wallH[i] = th(i).id === 'tabor' ? 0.3 : areaAt(i)?.tall ? 0.42 : 0.72; // tall: zid je vec podignut nivoom, ovo je grudobran
   }
 
   const top = i => topOf(kind, level, i) + rockUp[i];
@@ -331,6 +332,8 @@ export function buildChunk(P, qx, qz) {
       else if (k === C['~'] || k === C.b) capC = mix(col('bed', t), col('waterDeep', t), 0.45);
       else if (k === C['#']) capC = y >= 2.8 && t.snow ? t.snow : mix(col('cliff', t), col('rock', t), patch);
       else if (k === C.Z) capC = col('stoneDark', t);
+      else if (k === C.p || k === C.K) capC = shade(col('wallTop', t), 0.86);
+      else if (k === C.v || k === C.M) capC = mix(col('soilDark', t), col('pathDark', t), patch);
       else capC = col('grassA', t);
       M = cellMat(P, x, z, i, y);
       B(cx, y - CAP, cz, 1, CAP, 1, shade(capC, tone));
@@ -352,6 +355,27 @@ export function buildChunk(P, qx, qz) {
         M = MAT.stone;
         const c = mix(col('stone', t), col('stoneDark', t), ring * 0.25 + r * 0.25);
         B(cx, y - 0.01, cz, 0.92, 0.03, 0.92, shade(c, tone * (1.02 - patch * 0.06)));
+      } else if (k === C.M || (k === C.b && areaAt(i)?.tall)) {
+        // drveni most: daske popreko, a grede po ivici koja gleda u rov
+        const top = level[i] * HEIGHT_STEP;
+        M = MAT.wood;
+        for (let q = 0; q < 3; q++) B(cx, top - 0.12, cz - 0.33 + q * 0.33, 1.02, 0.12, 0.3, shade(col('plank', t), (0.95 + hash(x, z, q) * 0.3) * 1.2));
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const j = at(x + dx, z + dz);
+          if (j >= 0 && (kind[j] === C['~'] || kind[j] === C.v)) (B(cx + dx * 0.44, top, cz + dz * 0.44, dx ? 0.12 : 1.02, 0.34, dz ? 0.12 : 1.02, shade(col('beam', t), 1.25)), B(cx + dx * 0.4, y, cz + dz * 0.4, 0.2, top - y, 0.2, col('beam', t)));
+        }
+      } else if (k === C.p || k === C.K) {
+        // ploce setnice; na kuli zupci po ivici koja gleda u prazno
+        M = MAT.stone;
+        for (const o of [-0.25, 0.25]) B(cx + o, y - 0.01, cz, 0.47, 0.03, 0.94, shade(col('stone', t), tone * (0.95 + hash(x, z, o > 0 ? 3 : 4) * 0.12)));
+        if (k === C.K)
+          for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const j = at(x + dx, z + dz);
+            if (j >= 0 && (kind[j] === C.K || kind[j] === C.p)) continue;
+            const wc = shade(col('wall', t), 0.98 * ao);
+            B(cx + dx * 0.4, y, cz + dz * 0.4, dx ? 0.22 : 1.02, 0.24, dz ? 0.22 : 1.02, wc);
+            B(cx + dx * 0.4 + (dz ? -0.22 : 0), y + 0.24, cz + dz * 0.4 + (dx ? -0.22 : 0), dx ? 0.22 : 0.46, 0.26, dz ? 0.22 : 0.46, shade(wc, 1.06));
+          }
       } else if (k === C[','] && r < 0.12) {
         // sitno kamenje i tragovi na zemljanom putu
         B(cx + (r - 0.06) * 6, y, cz + (hash(z, x, 4) - 0.5) * 0.7, 0.14, 0.05, 0.11, shade(col('cobble', t), 0.9));
@@ -411,7 +435,8 @@ export function buildChunk(P, qx, qz) {
       }
 
       // --- bocni slojevi: od najnizeg suseda do ispod gornjeg sloja, po pola polja (voxel slojevi)
-      M = k === C['#'] || level[i] >= 3 ? (y >= 2.8 && t.snow ? MAT.snow : MAT.stone) : MAT.dirt;
+      const built = k === C.Z || k === C.p || k === C.K;
+      M = k === C['#'] || level[i] >= 3 || built ? (y >= 2.8 && t.snow ? MAT.snow : MAT.stone) : MAT.dirt;
       let low = y;
       for (const [dx, dz] of [
         [1, 0],
@@ -423,12 +448,12 @@ export function buildChunk(P, qx, qz) {
         low = Math.min(low, isVoid(j) ? BOTTOM : top(j));
       }
       if (low < y - CAP - 1e-3) {
-        const rocky = k === C['#'] || level[i] >= 3,
+        const rocky = k === C['#'] || level[i] >= 3 || built,
           snowy = k === C['#'] && y >= 2.8 && t.snow,
-          side = rocky ? col('cliff', t) : col('soil', t),
-          side2 = rocky ? col('rockDark', t) : col('soilDark', t);
+          side = built ? col('wall', t) : rocky ? col('cliff', t) : col('soil', t),
+          side2 = built ? shade(col('wall', t), 0.86) : rocky ? col('rockDark', t) : col('soilDark', t);
         let yt = y - CAP;
-        if (snowy || (!rocky && !WATERY.has(k) && k !== C['='] && k !== C.c)) {
+        if (snowy || (!rocky && !WATERY.has(k) && k !== C['='] && k !== C.c && k !== C.v && k !== C.M)) {
           // traka trave/snega koja visi preko ivice (kao u voxel igrama)
           const bt = Math.min(0.12, yt - low);
           B(cx, yt - bt, cz, 1.02, bt, 1.02, shade(capC, 0.85));
@@ -437,7 +462,7 @@ export function buildChunk(P, qx, qz) {
         for (let seg = 0; yt > low + 1e-3; seg++) {
           const yb = Math.max(low, Math.floor((yt - 1e-3) / HEIGHT_STEP) * HEIGHT_STEP),
             depth = y - yb,
-            dark = Math.max(0.5, 1 - depth * 0.13) * (yb <= BOTTOM + 1e-3 ? 0.78 : 1),
+            dark = Math.max(built ? 0.72 : 0.5, 1 - depth * (built ? 0.07 : 0.13)) * (yb <= BOTTOM + 1e-3 ? 0.78 : 1),
             c = (seg + Math.floor(yb * 2) + (r > 0.5 ? 1 : 0)) % 2 ? side : side2;
           B(cx, yb, cz, 1, yt - yb, 1, shade(c, dark * (0.94 + hash(x, Math.floor(yb * 2), 3) * 0.12)));
           yt = yb;
@@ -597,7 +622,7 @@ export function buildFarChunk(P, qx, qz) {
       const t = th(i);
       M = kind[i] === C['#'] ? MAT.stone : MAT.dirt;
       if (low < y - CAP - 1e-3)
-        B(x + 0.5, low, z + 0.5, 1, y - CAP - low, 1, shade(kind[i] === C['#'] ? t.rockDark : t.soilDark, 0.9));
+        B(x + 0.5, low, z + 0.5, 1, y - CAP - low, 1, shade(kind[i] === C['#'] ? t.rockDark : kind[i] === C.Z || kind[i] === C.p || kind[i] === C.K ? t.wall : t.soilDark, 0.9));
       // LOD sume u grubom pogledu: u gustoj sumi krosnja na svakom drugom polju (sahovnica), malo veca, pa se
       // izdaleka vidi ista suma sa upola manje kocki; usamljeno drvo (bez suseda drveta) se uvek crta
       const dense = () =>
@@ -773,7 +798,7 @@ export function createTerrain(r, map, opts = {}) {
     if (i < 0) return 0;
     const k = P.kind[i];
     if (k === C.Z) return P.top(i) + P.wallH[i];
-    if (k === C.b) return P.level[i] * HEIGHT_STEP;
+    if (k === C.b || k === C.M) return P.level[i] * HEIGHT_STEP;
     if (k === C['~'] || k === C.s) return P.waterY(i);
     if (k === C[','] || k === C.k) return P.level[i] * HEIGHT_STEP;
     return P.top(i);

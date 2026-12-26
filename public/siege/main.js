@@ -153,7 +153,7 @@ function worldFor(id) {
   w.director = createDirector(
     strat
       ? { map: m, tuning: { ...TUNING, minView: strat.KAMERA.view, biasMin: -0.35, biasMax: 0.6, threatZoom: 1 }, camera: { pitch: strat.KAMERA.pitch, fovy: strat.KAMERA.fovy } }
-      : { map: m },
+      : { map: m, height: w.nav.height },
   );
   w.cam = w.director.cam;
   w.minimap = createMinimap({ map: m, content });

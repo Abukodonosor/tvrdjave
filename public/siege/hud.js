@@ -740,6 +740,7 @@ export function createHud(opts) {
         if (ev.kind === 'wave') banner(tx('trek.wave', { n: ev.n, of: ev.of }), ms, 2.5, 'phase');
         if (ev.kind === 'ram') banner(tx('trek.ram', { n: ev.n, hp: ev.hp }), ms, 2.5, 'danger');
         if (ev.kind === 'breach') banner(tx('trek.breach'), ms, 3, 'danger');
+        if (ev.kind === 'house') banner(tx('trek.house', { name: ev.name }), ms, 2.5, 'danger');
         if (ev.kind === 'lost') banner(tx('trek.lost'), ms, 4, 'danger');
         if (ev.kind === 'wipe') banner(tx('trek.wipe'), ms, 4, 'danger');
       }

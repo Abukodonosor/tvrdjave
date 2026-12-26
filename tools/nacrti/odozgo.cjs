@@ -17,8 +17,19 @@ async function shot(id) {
   await t.until(`${W}.__siege.mode === 'game'`);
   await t.ev(`{ const g = ${W}.__siege; g.setHostPlays(false); while (g.state.dir.trek.state === 'camp') g.advance(1); g.advance(2); }`);
   await t.ev(`{ const d = ${W}.document; for (const q of ['hud', 'host-panels']) d.getElementById(q).style.visibility = 'hidden'; d.querySelectorAll('.big-minimap,.map-back,.ntags,.snd-btns').forEach(e => (e.style.visibility = 'hidden')); }`);
-  // na danu se vidi nacrt; igra svaki frejm vraca svoje svetlo, pa se ono zakljucava
-  await t.ev(`{ const r = ${W}.__siege.renderer3; r.setMood('day'); r.setMood = () => {}; }`);
+
+  // prvo ono sto igrac zaista vidi, na dva mesta: kod spoljne kapije i kod izvora
+  if (process.env.BITKA) {
+    for (const [n, js] of [['kapija', `const q = g.state.dir.trek.posts[+(${JSON.stringify(process.env.KAPIJA ?? '0')})]; h.x = q.x - Math.cos(q.face) * 4; h.z = q.z - Math.sin(q.face) * 4`], ['jezgro', `const q = g.state.dir.trek.core; h.x = q.x; h.z = q.z + 4`]]) {
+      await t.ev(`{ const g = ${W}.__siege, h = g.state.heroes[0]; ${js}; g.director.setMode('auto'); g.director.setBias?.(0.55); g.advance(1); }`);
+      await sleep(3000);
+      const b = path.join(os.tmpdir(), `bitka-${id}.png`);
+      await t.shot(b);
+      execFileSync('magick', [b, '-quality', '84', path.join(root, 'docs/tlocrti', `${id}-bitka-${n}.jpg`)]);
+      fs.rmSync(b);
+    }
+  }
+  await t.ev(`{ const r = ${W}.__siege.renderer3; r.setMood('zora'); r.setMood = () => {}; }`);
   await t.ev(`{ const D = ${W}.__siege.director; D.setMode('free'); D.cam.pitch = 1.5; }`);
   await sleep(500); // granice zuma nastaju tek u prvom frejmu slobodne kamere; bez njih zoomBy odleti
   await t.ev(`${W}.__siege.director.zoomBy(9)`);

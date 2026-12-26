@@ -136,7 +136,7 @@ export function giveGold(s, h, amount) {
 // --- tik ---------------------------------------------------------------------------------------------
 
 export function heroInRange(h, e) {
-  const r = h.range + (e.r || 0) + h.r;
+  const r = h.range + (h.high || 0) + (e.r || 0) + h.r;
   return dist2(h, e) <= r * r;
 }
 
@@ -146,7 +146,7 @@ function foeById(s, id) {
   return e && !e.dead && e.side === 1 && e.area === s.area ? e : null;
 }
 
-const acquireR = h => h.range + 4;
+const acquireR = h => h.range + (h.high || 0) + 4;
 
 export function tickHero(s, h, dt) {
   h.animT += dt;
@@ -185,7 +185,7 @@ export function tickHero(s, h, dt) {
   let tgt;
   if (aiming) tgt = coneTarget(s, h, inp.ax, inp.ay);
   else if (lock) tgt = lock;
-  else tgt = nearest(s.hash[1], h.x, h.z, h.range + h.r, null);
+  else tgt = nearest(s.hash[1], h.x, h.z, h.range + (h.high || 0) + h.r, null);
 
   // bez leve palice junak sam prilazi meti (zakljucanoj ili bliskoj)
   if (!moving && !aiming && !h.stun && !h.root) {
@@ -221,7 +221,7 @@ export function tickHero(s, h, dt) {
       fireProjectile(s, h, null, h.dmg * (1 + buffSum(h, 'dmg')), {
         ...shotOpts(h),
         dir: { x: inp.ax / l, z: inp.ay / l },
-        range: h.range + 1,
+        range: h.range + (h.high || 0) + 1,
       });
       h.atkT = h.atkCd / (1 + buffSum(h, 'atkSpeed'));
       setAnim(h, 'attack', 0.3);

@@ -15,6 +15,7 @@ export function createCamera(opts = {}) {
     bounds: opts.bounds ?? null,
     cx: opts.x ?? 0,
     cz: opts.z ?? 0,
+    y: 0, // visina tla koju kamera gleda (breg tvrdjave)
     viewW: opts.minView?.[0] ?? 22,
     aspect: 16 / 9,
     vp: null,
@@ -78,8 +79,9 @@ export function frameCamera(cam, cx, cz, viewW, aspect) {
     needW = w / 2 / (half * aspect),
     needH = (h * Math.sin(pitch) + 2 * Math.cos(pitch)) / 2 / half;
   const d = Math.max(needW, needH);
-  const eye = [cx, d * Math.sin(pitch), cz + d * Math.cos(pitch)];
-  const view = lookAt(eye, [cx, 0, cz]);
+  const y = cam.y ?? 0,
+    eye = [cx, y + d * Math.sin(pitch), cz + d * Math.cos(pitch)];
+  const view = lookAt(eye, [cx, y, cz]);
   cam.vp = multiply(perspective(fovy, aspect, 0.5, d * 4), view);
   cam.near = 0.5; // za naknadni prolaz (konture) koji linearizuje dubinu
   cam.far = d * 4;
@@ -103,7 +105,7 @@ const pz = p => (Array.isArray(p) ? p[1] : p.z);
 const HEIGHTS = [0, 3.5];
 
 // Pomocna kamera za racunanje (da se prava kamera ne dira dok se trazi okvir).
-const scratch = cam => ({ pitch: cam.pitch, fovy: cam.fovy });
+const scratch = cam => ({ pitch: cam.pitch, fovy: cam.fovy, y: cam.y });
 
 // Postavi matrice na (cx, cz, viewW) uz pomeraj (ox, oz) za drmanje, a cx/cz/viewW ostaju bez pomeraja
 // (pracenje i drmanje se ne mesaju).
@@ -116,7 +118,8 @@ export function applyView(cam, cx, cz, viewW, aspect, ox = 0, oz = 0) {
 
 // NDC okvir tacaka za kameru { vp }: [x0, y0, x1, y1].
 export function ndcBox(cam, points) {
-  const v = cam.vp;
+  const v = cam.vp,
+    base = cam.y ?? 0;
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -124,7 +127,8 @@ export function ndcBox(cam, points) {
   for (const p of points) {
     const x = px(p),
       z = pz(p);
-    for (const y of HEIGHTS) {
+    for (const up of HEIGHTS) {
+      const y = base + up;
       const w = v[3] * x + v[7] * y + v[11] * z + v[15],
         nx = (v[0] * x + v[4] * y + v[8] * z + v[12]) / w,
         ny = (v[1] * x + v[5] * y + v[9] * z + v[13]) / w;
@@ -211,7 +215,7 @@ export function viewLimits(cam, rect, aspect, { minView = [38, 21], margin = 2 }
 export function clampToRect(cam, x, z, viewW, aspect, rect, margin = 4) {
   const c = scratch(cam);
   frameCamera(c, x, z, viewW, aspect);
-  const [gx0, gz0, gx1, gz1] = groundRect(c, 0, 0);
+  const [gx0, gz0, gx1, gz1] = groundRect(c, c.y ?? 0, c.y ?? 0);
   const [rx, rz, rw, rh] = rect;
   const axis = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi));
   return {
@@ -249,7 +253,7 @@ export function pickGround(cam, ndcX, ndcY, heightFn = null) {
   if (!ray) return null;
   const { o, d } = ray;
   if (d[1] > -1e-6) return null;
-  let y = 0,
+  let y = cam.y ?? 0,
     x = 0,
     z = 0;
   for (let i = 0; i < (heightFn ? 6 : 1); i++) {
@@ -265,7 +269,7 @@ export function pickGround(cam, ndcX, ndcY, heightFn = null) {
 }
 
 // Deo tla koji se vidi (za crtanje samo vidljivih komada mape): [minX, minZ, maxX, maxZ] izmedju ravni y0 i y1.
-export function groundRect(cam, y0 = 0, y1 = 3) {
+export function groundRect(cam, y0 = 0, y1 = 3 + (cam?.y ?? 0)) {
   if (!cam?.inv) return [cam?.cx ?? 0, cam?.cz ?? 0, cam?.cx ?? 0, cam?.cz ?? 0]; // pre prvog kadra: tacka, ne izuzetak
   let minX = Infinity,
     minZ = Infinity,

@@ -54,8 +54,8 @@ const STATUS_TINT = {
 const KNOCK_T = 0.24; // trajanje leta posle odbacivanja
 
 export function createSiegeDraw(r, vox, content, sprite) {
-  // dark fantasy (ENGINE 7.11): noc, mesec, baklje; grading i senke radi renderer
-  r.setMood?.('night');
+  // jutro: utvrdjenje mora da se vidi u dubini (noc je bila pretamna za bedeme i rovove)
+  r.setMood?.('zora');
   if (globalThis.window) globalThis.window.__render = r; // za alate (merenje, screenshotovi stila)
   const warned = new Set();
   const model = id => {
@@ -606,6 +606,11 @@ export function createSiegeDraw(r, vox, content, sprite) {
       }
       for (const m of s.summons ?? []) {
         if (!here(m)) continue;
+        if (m.building) {
+          // zgradu crta teren; ovde samo zivot kad je ostecena
+          if (!m.dead && m.hp < m.maxHp - 0.5) bar(m.x, nav.height(m.x, m.z) + 3.6, m.z, m.hp / m.maxHp, 2.2, HP, 0.14);
+          continue;
+        }
         const sc = summonScale(m.model);
         unit(m, t, nav, { lod: HORDE_LOD, barW: 0.5, scale: sc.scale, spirit: sc.spirit });
       }

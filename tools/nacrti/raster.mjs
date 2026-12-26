@@ -77,7 +77,7 @@ export function raster(cfg, osm) {
       if (water.some(q => inPoly(q, p))) g[z][x] = '~';
       for (const m of cfg.moat ?? []) {
         const pts = m.line.map(turn);
-        for (let i = 1; i < pts.length; i++) if (segDist(p, pts[i - 1], pts[i]) < m.width / 2) g[z][x] = m.dry ? '#' : '~';
+        for (let i = 1; i < pts.length; i++) if (segDist(p, pts[i - 1], pts[i]) < m.width / 2) g[z][x] = m.dry ? 'v' : '~';
       }
     }
   const lineCells = (a, b, f) => {
@@ -163,13 +163,14 @@ export function raster(cfg, osm) {
           z = q.z + (dx ? a : 0) + dz * o + (dz < 0 && o > 0 ? -1 : 0);
         const c = g[z]?.[x];
         if (c === '~') put(x, z, 'b');
+        else if (c === 'v') put(x, z, 'M');
         else if (c && '#TZ'.includes(c)) put(x, z, ',');
       }
     }
   }
   // put od ulaza do kapije i kroz tvrdjavu (samo izgled; rute racuna motor)
   for (const p of cfg.path ?? [])
-    for (let i = 1; i < p.length; i++) lineCells(turn(p[i - 1]), turn(p[i]), (x, z) => [0, 1].forEach(d => '.,=c#T~'.includes(g[z]?.[x + d] ?? '_') && put(x + d, z, g[z][x + d] === '~' ? 'b' : ',')));
+    for (let i = 1; i < p.length; i++) lineCells(turn(p[i - 1]), turn(p[i]), (x, z) => [0, 1].forEach(d => '.,=c#T~v'.includes(g[z]?.[x + d] ?? '_') && put(x + d, z, g[z][x + d] === '~' ? 'b' : g[z][x + d] === 'v' ? 'M' : ',')));
   // drvece po obodu i retko po polju
   for (let z = 0; z < h; z++)
     for (let x = 0; x < w; x++) {
@@ -189,8 +190,13 @@ export function raster(cfg, osm) {
       off = q.dir === 'S' || q.dir === 'N' ? Math.abs(t.z - q.z) : Math.abs(t.x - q.x);
     return along >= 4 || off >= 4;
   }) && Math.hypot(t.x - core[0], t.z - core[1]) > 4);
+  // visine i stvarna mesta zgrada (svet/utvrda.js)
+  const extras = {};
+  if (cfg.rise) extras.rise = cfg.rise;
+  if (cfg.hill) extras.hill = cfg.hill.map(q => ({ x: at(q.m)[0], z: at(q.m)[1], l: q.l }));
+  if (cfg.zgrade) extras.zgrade = cfg.zgrade.map(q => ({ kind: q.kind, x: at(q.m)[0], z: at(q.m)[1], rot: q.rot ?? 0 }));
   return {
-    layout: { plan: true, grid: g.map(r => r.join('')), gates: gates.map(({ x, z, dir }) => ({ x, z, dir })), core: { x: core[0], z: core[1] }, entry: { x: entry[0], z: entry[1] }, towers: free },
+    layout: { plan: true, grid: g.map(r => r.join('')), gates: gates.map(({ x, z, dir }) => ({ x, z, dir })), core: { x: core[0], z: core[1] }, entry: { x: entry[0], z: entry[1] }, towers: free, ...extras },
     gates,
     dropped: towers.length - free.length,
     towers: towers.length,
@@ -199,7 +205,7 @@ export function raster(cfg, osm) {
   };
 }
 
-const COLOR = { Z: '#8c2f1c', k: '#ffd23f', '~': '#7fb7d8', '#': '#6b6a70', T: '#4d7a48', '.': '#a9c27e', ',': '#c8aa77', '=': '#b9b4aa', c: '#d9cfb8', b: '#b07a3a', X: '#d9763a' };
+const COLOR = { M: '#b07a3a', v: '#5a4636', Z: '#8c2f1c', k: '#ffd23f', '~': '#7fb7d8', '#': '#6b6a70', T: '#4d7a48', '.': '#a9c27e', ',': '#c8aa77', '=': '#b9b4aa', c: '#d9cfb8', b: '#b07a3a', X: '#d9763a' };
 export function gridSvg(L, u = 9) {
   const h = L.grid.length,
     w = L.grid[0].length,
