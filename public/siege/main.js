@@ -48,7 +48,7 @@ import { createFx } from './fx.js';
 import { createHud } from './hud.js';
 import { createLobbyScene } from './lobby-scene.js';
 import { createIzbor, MAX_MATES } from './izbor-junaka.js';
-import { guideOf } from './vodic.js';
+import { guideOf, phoneGoal } from './vodic.js';
 import { statsOf } from './ui-format.js';
 import { pickView, abilityIcon } from './pick-view.js';
 import { treeView, levelMark, autoTalents } from '../engine/sim/talents.js';
@@ -398,7 +398,7 @@ function viewOf(id, { full = false } = {}) {
     color: p.color,
     mapW: s.w,
     mapH: s.h,
-    stageText: goalText(guideOf(s, s.players[id])) ?? hud.stage,
+    stageText: phoneGoal(guideOf(s, s.players[id])) ?? hud.stage,
     mark: markFor(s.players[id]),
     stats: statsOf(s.players[id]).full.map(([k, v]) => [k, String(v)]),
     msgText: f && f.until > performance.now() ? f.reason : hud.banner,
@@ -412,7 +412,6 @@ const markFor = h => {
   const g = guideOf(s, h)?.target;
   return g ? { dx: Math.round(g.x - h.x), dz: Math.round(g.z - h.z), label: g.label } : null;
 };
-const goalText = g => g && (g.prep ? `${g.goal} (${Math.ceil(g.left)} s)` : g.goal);
 const nameOf = pid => players.get(pid)?.name ?? '';
 const markOf = h => levelMark(h, { auto: auto.has(h.pid) });
 // tekst talent stabla junaka, sa ikonicom svake magije

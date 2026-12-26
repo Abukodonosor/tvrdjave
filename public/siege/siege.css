@@ -2849,3 +2849,8 @@ kbd {
 .vd-tip[hidden] {
   display: none;
 }
+
+/* otvorena statistika uzima visinu saboracima: oni se vrate cim se zatvori */
+.cards.wide .pcard:not(.me) {
+  display: none;
+}

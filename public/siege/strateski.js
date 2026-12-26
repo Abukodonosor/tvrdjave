@@ -1,6 +1,6 @@
 // Strateski pogled (prototip): kosi pogled odozgo sa stalnim uglom, dnevno svetlo i donja komandna traka. Raspored je
 // klasican za strategije: mala mapa | izabrana jedinica i njena statistika | magije i talenti | komande i torba u mrezi
-// 3 x 3, a resursi iznad desnog kraja trake. Pravila i komande su iste kao u obicnom prikazu.
+// 3 x 3, saborci i resursi su jezicci iznad levog i desnog kraja trake. Pravila i komande su iste kao u obicnom prikazu.
 import { el, esc, setHtml, setText, setStyle, setHidden, setClass } from './ui-dom.js';
 import { statsOf, compact } from './ui-format.js';
 import { HUD_ICONS } from '../phone/hud-icons.js';
@@ -43,8 +43,8 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
     res = el('div', 'st-res');
   face.alt = '';
   const unit = el('div', 'st-unit', [name, sub, hp, xp]),
-    info = el('div', 'st-info', [el('div', 'st-portrait', [face]), unit, stats, team]),
-    bar = el('div', 'st-bar', [res, mini, info, magic, grid]);
+    info = el('div', 'st-info', [el('div', 'st-portrait', [face]), unit, stats]),
+    bar = el('div', 'st-bar', [team, res, mini, info, magic, grid]);
   document.getElementById('hud').append(bar);
   const portraits = createPortraits();
   let shown = null;

@@ -164,3 +164,17 @@ nijedna dva nemaju isti skup poteza: Atila (tri naleta zaredom), Car Dukljan (la
 Arapin (skok na najdaljeg i danak), Đerzelez Alija (topuz pada tri puta, sve šire), Mehmed Osvajač (veliki top pred
 kojim se beži u zaklon, ovnovi na kapiju), Kulin-kapetan (zastava koja ubrzava vojsku), Bukavac (skok, buka u
 talasima, jezik), Ljutica Bogdan (loza koja sapinje), Evgenije Savojski (plotuni red po red, magla, mine).
+
+### Igra za novog igrača
+
+Proba je pokazala da nov igrač ne zna ni kako da počne ni šta da radi. Odluke:
+
+- **Izbor junaka** (`siege/izbor-junaka.js`): jedna tabla sa tri predloga (izdržljiv, izdaleka, lečenje), ostalih 17 na
+  jedan klik, i veliko dugme „Počni bitku". Hodanje duha oko fontane je izbačeno. Ostalo je iza „Podešavanja".
+- **Odbrana počinje iza prve kapije**, a ne u logoru: odmah se vide zidine, prilaz i mesta za kule. Priprema traje 32 s i
+  može da se preskoči (Enter). Kupuje se i iz zamka.
+- **Vodič** (`siege/vodic.js`): jedna rečenica cilja, koraci pripreme sa štikliranjem, strelica ka mestu i podsetnik na
+  neiskorišćen izbor ili zlato. Tasteri se mogu sakriti, cilj ostaje. Telefon dobija isti cilj svojim rečima.
+- **Jedno mesto za junaka**: na kartici (dole levo) su magije, zvezda za talente i statistika. Zeleni plus znači da magija
+  može da se pojača. Strateški pogled ima isto u donjoj traci.
+- Trava u lobiju je bila crna jer naličje vlati ima okrenutu normalu; sada se osvetljava kao tlo.

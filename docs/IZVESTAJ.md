@@ -8,6 +8,9 @@ Grana `feat/pojacanje`, bez pusha i deploya.
 
 | Zahtev | Stanje | Slika |
 |---|---|---|
+| Igra za novog igrača: veliko dugme „Počni bitku”, tri predloga umesto 20 junaka, prava trava, početak u zamku, cilj, strelice i kratko uputstvo | gotovo | [izbor](slike/nov-izbor.jpg), [početak](slike/nov-pocetak.jpg), [pobeda](slike/nov-pobeda.jpg), [telefon](slike/telefon-cilj.jpg) |
+| Magije, talenti i statistika na jednom mestu, uz karticu junaka; statistika se širi na klik | gotovo | [5 igrača](slike/kartica-pet.jpg), [telefon](slike/kartica-telefon.jpg) |
+| Strateški pogled: donja traka kao celina (mapa, portret i statistika, magije i talenti, mreža komandi, resursi), bez preklapanja; i na telefonu | gotovo | [5 igrača](slike/strateski-odbrana.jpg), [telefon](slike/strateski-telefon.jpg) |
 | Kruševac: visinske razlike, dva bedema, šanac, Donžon, Lazarica i dvor, nepravilan obris | gotovo | [iz bitke, kapija](tlocrti/krusevac-bitka-kapija.jpg), [iz bitke, Mali grad](tlocrti/krusevac-bitka-jezgro.jpg), [odozgo](tlocrti/krusevac-igra.jpg) |
 | Složen zamak za odbranu: prstenovi, donžon, kule za stajanje, kapije redom, šanac sa mostom, stepenice, zgrade koje deluju, mesta za kule u svakom prstenu | gotovo | [Smederevo, iz bitke](tlocrti/smederevo-bitka-kapija.jpg), [odozgo](tlocrti/smederevo-igra.jpg) |
 | Svih 70 tvrđava složeno i po stvarnom nacrtu gde postoji, a inače označena pretpostavka | gotovo | [spisak dole](#svih-70-tvrđava), [sve odjednom](slike/sve-tvrdjave.jpg), [izvori](TVRDJAVE.md) |
@@ -17,20 +20,22 @@ Grana `feat/pojacanje`, bez pusha i deploya.
 | U odbrani junak i kule, u napadu kao do sada | gotovo | [računar](slike/kule-racunar.jpg), [telefon](slike/kule-telefon.jpg) |
 | Izbor težine 1 do 3 zvezdice, pamti se, veća nagrada, medalje odvojene | gotovo | [slika](slike/meni-tezina.jpg) |
 | Bosovi: najava gospodara, Jerina i ostali se sigurno pojavljuju | gotovo | [spisak bosova](TVRDJAVE.md#gospodari-i-bosovi) |
-| Izbor poboljšanja u malom panelu sa strane, bez samootvaranja | gotovo | [računar](slike/racunar-4-izbor.jpg), [telefon](slike/telefon-1-izbor.jpg) |
+| Izbor poboljšanja u malom panelu sa strane, bez samootvaranja | gotovo | [računar](slike/kartica-magije.jpg), [telefon](slike/kartica-telefon.jpg) |
 | Male kartice junaka za 4 do 5 igrača | gotovo | [računar](slike/racunar-5.jpg), [telefon](slike/telefon-5.jpg) |
 | Držanje desnog klika ili desnog palca neprekidno napada | gotovo | test `npm run prolaz` |
 | Brzo učitavanje u paketima | gotovo | [merenja](PLAN.md) |
-| Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu | delimično: prototip radi samo na Smederevu i na računaru; za ostale se čeka vaša ocena, kako je i traženo | [slika](slike/strateski-odbrana.jpg) |
+| Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu | delimično: prototip radi samo na Smederevu (računar i telefon); za ostale se čeka vaša ocena, kako je i traženo | [slika](slike/strateski-odbrana.jpg) |
 | Plan, greške i širenje igre iz tiketa | gotovo | [PLAN.md](PLAN.md) |
 
 ## Kako je provereno
 
-- **Testovi i lint:** `npm test` (113 testova) i `npx eslint .` prolaze.
+- **Testovi i lint:** `npm test` (118 testova) i `npx eslint .` prolaze.
 - **Balans, sve tvrđave × obe vrste bitke × 3 junaka (426 bitaka, bot, pojačanja po težini):** pobede u odbrani po
   težini 1 do 5: 6/6, 28/30, 56/57, 80/87, 22/30; u napadu 6/6, 30/30, 53/57, 73/87, 24/33. Nijednu tvrđavu ne gube sva
-  tri junaka. Ko samo stoji gubi svaku odbranu. (Odbrana 5 je posle ovog merenja ublažena i ponovo izmerena na deset
-  tvrđava te težine.)
+  tri junaka. Ko samo stoji gubi svaku odbranu. Posle toga je početak odbrane premešten na prvu kapiju, pa je
+  odbrana ponovo podešena i izmerena na 11 tvrđava: 3/3, 12/12 (težina 3), 9/9 (težina 4), 7/9 (težina 5).
+- **Kao nov igrač:** Kruševac, od mape do pobede samo mišem i tastaturom (klik na „Počni bitku”, kule klikom na krug,
+  talenti, magije, desni klik), 7:17 vremena igre. Šta je usput zapinjalo popravljeno je.
 - **U pregledaču (Chrome bez prozora):** ceo prolaz tastaturom i dodirom (mapa, napad, osvajanje, riznica, odbrana tuđe
   tvrđave koja je osvaja, povlačenje, završna tvrđava, nov pohod), i još sedam celih bitaka do pobede: odbrana Smedereva,
   Novog Brda, Kupinika, Niša i Šapca (telefon), napad na Kruševac i Novo Brdo. Bez greške stranice. Svaka od 70 tvrđava je

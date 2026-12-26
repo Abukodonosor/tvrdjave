@@ -56,7 +56,7 @@ body.strat .st-mini .big-minimap {
 }
 .st-info {
   display: grid;
-  grid-template-columns: 7.2rem minmax(7rem, 14rem) auto minmax(0, 1fr);
+  grid-template-columns: 7.2rem minmax(7rem, 1fr) auto;
   gap: 0.7rem;
   padding: 0.35rem;
   min-width: 0;
@@ -147,20 +147,22 @@ body.strat .st-mini .big-minimap {
   color: #fff3d2;
 }
 .st-team {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(4, auto);
-  justify-content: start;
-  align-content: center;
-  gap: 0.2rem 0.3rem;
-  min-width: 0;
-  overflow: hidden;
+  position: absolute;
+  left: 0.6rem;
+  bottom: 100%;
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.25rem 0.35rem;
+  background: #241e17f2;
+  border: 0.12rem solid #8c7347;
+  border-bottom: 0;
+  border-radius: 0.3rem 0.3rem 0 0;
 }
 .st-team[hidden] {
   display: none;
 }
 .st-team div {
-  width: 6.6rem;
+  width: 5.6rem;
   display: grid;
   grid-template-columns: 1.1rem minmax(0, 1fr);
   gap: 0 0.25rem;
@@ -351,6 +353,6 @@ body.strat .vodic {
     display: none;
   }
   .st-info {
-    grid-template-columns: 5.5rem minmax(6rem, 1fr) auto auto;
+    grid-template-columns: 5.5rem minmax(6rem, 1fr) auto;
   }
 }

@@ -14,13 +14,13 @@ export function guideOf(s, h) {
   const hold = !!T.ph.hold,
     left = Math.max(0, T.t ?? 0),
     steps = [],
-    add = (id, done, text, target = null) => steps.push({ id, done: !!done, text, target }),
+    add = (id, done, text, tel, target = null) => steps.push({ id, done: !!done, text, tel, target }),
     boss = s.enemies.find(e => e.boss && !e.dead && e.area === s.area),
     pick = h.tal?.points > 0 && ![0, 1, 2, 3].some(i => h.tal.open[i]);
   const picks = (h.choices?.length ?? 0) + (h.tal?.points ?? 0),
     slots = hold && s.td ? s.td.slots.some(q => slotFree(s.td, q)) : false,
     tip = h.dead ? '' : picks > 0 ? `Čeka te izbor: pojačaj magiju ili junaka (T)` : h.gold >= 450 ? `Imaš ${Math.floor(h.gold)} zlata: ${slots ? 'podigni kulu (G) ili kupi opremu (E)' : 'kupi opremu (E)'}` : '';
-  const done = (goal, target, prep = false) => ({ tip: prep ? '' : tip, goal, target: target ?? steps.find(q => !q.done && q.target)?.target ?? null, steps, prep, left });
+  const done = (goal, target, prep = false) => ({ hold, tip: prep ? '' : tip, goal, target: target ?? steps.find(q => !q.done && q.target)?.target ?? null, steps, prep, left });
 
   if (hold && T.state !== 'camp') {
     const gates = T.posts ?? [],
@@ -32,9 +32,9 @@ export function guideOf(s, h) {
       const D = s.td,
         free = (D?.slots ?? []).filter(q => slotFree(D, q)),
         slot = nearest(free.filter(q => q.gate === at), h) ?? nearest(free, h);
-      if (D && slot) add('kula', D.towers.length > 0, 'Podigni kulu na svetlom krugu: G, izaberi kulu, pa klik na krug', { x: slot.x, z: slot.z, label: 'mesto za kulu' });
-      if (h.tal) add('magija', !pick, 'Izaberi prvu magiju na svojoj kartici dole levo (T)');
-      if (gate) add('kapija', dist(h, gate) < 9, 'Stani iza prve kapije', { x: gate.x - Math.cos(gate.face) * 4, z: gate.z - Math.sin(gate.face) * 4, label: 'prva kapija' });
+      if (D && slot) add('kula', D.towers.length > 0, 'Podigni kulu na svetlom krugu: G, izaberi kulu, pa klik na krug', 'Podigni kulu na svetlom krugu: čekić gore desno', { x: slot.x, z: slot.z, label: 'mesto za kulu' });
+      if (h.tal) add('magija', !pick, 'Izaberi prvu magiju na svojoj kartici dole levo (T)', 'Izaberi prvu magiju: zvezda na tvojoj kartici');
+      if (gate) add('kapija', dist(h, gate) < 9, 'Stani iza prve kapije', 'Stani iza prve kapije', { x: gate.x - Math.cos(gate.face) * 4, z: gate.z - Math.sin(gate.face) * 4, label: 'prva kapija' });
       return done('Odbrani zamak: ne daj neprijatelju do izvora', null, true);
     }
     if (boss) return done(`Pobedi bosa: ${boss.def.name}`, { x: boss.x, z: boss.z, label: 'bos' });
@@ -44,8 +44,8 @@ export function guideOf(s, h) {
     return done('Sve kapije su pale: brani izvor!', T.core && { x: T.core.x, z: T.core.z, label: 'izvor' });
   }
   if (T.state === 'camp') {
-    if (h.tal) add('magija', !pick, 'Izaberi prvu magiju na svojoj kartici dole levo (T)');
-    add('oprema', h.inv?.some(Boolean) || Object.keys(h.books ?? {}).length > 0, 'Kupi opremu: priđi kućici i pritisni E', s.shops?.length ? { ...pos(nearest(s.shops, h)), label: 'prodavnica' } : null);
+    if (h.tal) add('magija', !pick, 'Izaberi prvu magiju na svojoj kartici dole levo (T)', 'Izaberi prvu magiju: zvezda na tvojoj kartici');
+    add('oprema', h.inv?.some(Boolean) || Object.keys(h.books ?? {}).length > 0, 'Kupi opremu: priđi kućici i pritisni E', 'Kupi opremu: priđi kućici, pa dugme prodavnice gore', s.shops?.length ? { ...pos(nearest(s.shops, h)), label: 'prodavnica' } : null);
     return done(T.tries ? 'Skupi snagu: uskoro ponovo krećeš' : 'Spremi se za napad na zamak', null, true);
   }
   if (boss && (T.state === 'boss' || dist(boss, h) < 14)) return done(`Pobedi bosa: ${boss.def.name}`, { x: boss.x, z: boss.z, label: 'bos' });
@@ -66,7 +66,7 @@ export function createVodic({ root, onGo = () => {}, store = globalThis.localSto
     box = el('div', 'vodic panel-box', [el('div', 'vd-head', [goal, hide]), tip, steps, keys, go]);
   go.type = hide.type = 'button';
   hide.title = 'Sakrij uputstvo';
-  setHtml(keys, [['WASD', 'kretanje'], ['desni klik', 'udaraj'], ['1 2 3 4', 'magije'], ['T', 'pojačaj'], ['G', 'kule'], ['E', 'prodavnica']].map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join(''));
+  const KEYS = [['WASD', 'kretanje'], ['desni klik', 'udaraj'], ['1 2 3 4', 'magije'], ['T', 'pojačaj'], ['G', 'kule'], ['E', 'prodavnica']];
   let full = true;
   try {
     full = store?.getItem(KEY) !== '0';
@@ -95,10 +95,18 @@ export function createVodic({ root, onGo = () => {}, store = globalThis.localSto
       const show = g.prep && full;
       setHidden(steps, !g.prep || !g.steps.length);
       setHidden(keys, !show);
+      setHtml(keys, KEYS.filter(([k]) => g.hold || k !== 'G').map(([k, t]) => `<span><kbd>${k}</kbd> ${t}</span>`).join(''));
       setHidden(hide, !show);
       setHtml(steps, g.steps.map(q => `<li class="${q.done ? 'done' : ''}">${esc(q.text)}</li>`).join(''));
       setHidden(go, !g.prep);
       if (g.prep) setText(go, `Kreni odmah (Enter) · počinje za ${Math.ceil(g.left)} s`);
     },
   };
+}
+
+// Isto za telefon: jedan red bez tastera. U pripremi je to sledeci korak, inace cilj.
+export function phoneGoal(g) {
+  if (!g) return null;
+  const next = g.prep && g.steps.find(q => !q.done);
+  return next ? `${next.tel} (${Math.ceil(g.left)} s)` : g.goal.replace('drži desni klik', 'drži desni palac');
 }

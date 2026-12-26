@@ -9,7 +9,7 @@ import index from '../public/content/index.js';
 import { createRegistry } from '../public/engine/content/registry.js';
 import { createNav } from '../public/engine/world/nav.js';
 import { createSiege, siegeTick, siegeCommand, STEP } from '../public/engine/sim/siege.js';
-import { guideOf } from '../public/siege/vodic.js';
+import { guideOf, phoneGoal } from '../public/siege/vodic.js';
 import { statsOf } from '../public/siege/ui-format.js';
 
 async function start(id, kind, n = 1) {
@@ -43,6 +43,7 @@ test('vodic u odbrani: kula, magija, pa kapija koju ruse, i na kraju izvor', asy
   let g = guideOf(s, h);
   assert.ok(g.prep && g.left > 25);
   assert.equal(g.target.label, 'mesto za kulu');
+  assert.match(phoneGoal(g), /čekić/);
   const q = s.td.slots.find(p => Math.abs(p.x - g.target.x) < 0.1 && Math.abs(p.z - g.target.z) < 0.1);
   Object.assign(h, { x: q.x + 2, z: q.z, gold: 900 });
   assert.ok(siegeCommand(s, 'p0', { kind: 'build', type: s.mode.td.towers[0].id, cx: q.cx, cz: q.cz }).ok, 'mesto na koje pokazuje strelica prima kulu');
@@ -69,6 +70,7 @@ test('vodic u napadu: oprema u logoru, pa prva kapija', async () => {
   s.dir.trek.t = 0;
   run(s, 1);
   assert.equal(guideOf(s, h).target.label, '1. kapija');
+  assert.ok(!/klik|\([A-Z]\)/.test(phoneGoal(guideOf(s, h))), 'telefon nema tastere ni misa');
 });
 test('statistika junaka: pojacanja su uracunata, a nema praznih vrednosti', async () => {
   const s = await start('krusevac', 'odbrana'),

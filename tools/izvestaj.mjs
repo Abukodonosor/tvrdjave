@@ -9,6 +9,9 @@ const root = new URL('../', import.meta.url),
   img = (p, t = 'slika') => (fs.existsSync(new URL(`docs/${p}`, root)) ? `[${t}](${p})` : ''),
   G = 'gotovo';
 const Z = [
+  ['Igra za novog igrača: veliko dugme „Počni bitku”, tri predloga umesto 20 junaka, prava trava, početak u zamku, cilj, strelice i kratko uputstvo', G, [img('slike/nov-izbor.jpg', 'izbor'), img('slike/nov-pocetak.jpg', 'početak'), img('slike/nov-pobeda.jpg', 'pobeda'), img('slike/telefon-cilj.jpg', 'telefon')]],
+  ['Magije, talenti i statistika na jednom mestu, uz karticu junaka; statistika se širi na klik', G, [img('slike/kartica-pet.jpg', '5 igrača'), img('slike/kartica-telefon.jpg', 'telefon')]],
+  ['Strateški pogled: donja traka kao celina (mapa, portret i statistika, magije i talenti, mreža komandi, resursi), bez preklapanja; i na telefonu', G, [img('slike/strateski-odbrana.jpg', '5 igrača'), img('slike/strateski-telefon.jpg', 'telefon')]],
   ['Kruševac: visinske razlike, dva bedema, šanac, Donžon, Lazarica i dvor, nepravilan obris', G, [img('tlocrti/krusevac-bitka-kapija.jpg', 'iz bitke, kapija'), img('tlocrti/krusevac-bitka-jezgro.jpg', 'iz bitke, Mali grad'), img('tlocrti/krusevac-igra.jpg', 'odozgo')]],
   ['Složen zamak za odbranu: prstenovi, donžon, kule za stajanje, kapije redom, šanac sa mostom, stepenice, zgrade koje deluju, mesta za kule u svakom prstenu', G, [img('tlocrti/smederevo-bitka-kapija.jpg', 'Smederevo, iz bitke'), img('tlocrti/smederevo-igra.jpg', 'odozgo')]],
   ['Svih 70 tvrđava složeno i po stvarnom nacrtu gde postoji, a inače označena pretpostavka', G, ['[spisak dole](#svih-70-tvrđava)', img('slike/sve-tvrdjave.jpg', 'sve odjednom'), '[izvori](TVRDJAVE.md)']],
@@ -18,11 +21,11 @@ const Z = [
   ['U odbrani junak i kule, u napadu kao do sada', G, [img('slike/kule-racunar.jpg', 'računar'), img('slike/kule-telefon.jpg', 'telefon')]],
   ['Izbor težine 1 do 3 zvezdice, pamti se, veća nagrada, medalje odvojene', G, [img('slike/meni-tezina.jpg')]],
   ['Bosovi: najava gospodara, Jerina i ostali se sigurno pojavljuju', G, ['[spisak bosova](TVRDJAVE.md#gospodari-i-bosovi)']],
-  ['Izbor poboljšanja u malom panelu sa strane, bez samootvaranja', G, [img('slike/racunar-4-izbor.jpg', 'računar'), img('slike/telefon-1-izbor.jpg', 'telefon')]],
+  ['Izbor poboljšanja u malom panelu sa strane, bez samootvaranja', G, [img('slike/kartica-magije.jpg', 'računar'), img('slike/kartica-telefon.jpg', 'telefon')]],
   ['Male kartice junaka za 4 do 5 igrača', G, [img('slike/racunar-5.jpg', 'računar'), img('slike/telefon-5.jpg', 'telefon')]],
   ['Držanje desnog klika ili desnog palca neprekidno napada', G, ['test `npm run prolaz`']],
   ['Brzo učitavanje u paketima', G, ['[merenja](PLAN.md)']],
-  ['Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu', 'delimično: prototip radi samo na Smederevu i na računaru; za ostale se čeka vaša ocena, kako je i traženo', [img('slike/strateski-odbrana.jpg')]],
+  ['Strateški pogled u stilu StarCraft 1: prvo prototip na Smederevu', 'delimično: prototip radi samo na Smederevu (računar i telefon); za ostale se čeka vaša ocena, kako je i traženo', [img('slike/strateski-odbrana.jpg')]],
   ['Plan, greške i širenje igre iz tiketa', G, ['[PLAN.md](PLAN.md)']],
 ];
 const rows = [];

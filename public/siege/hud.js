@@ -395,8 +395,9 @@ export function createHud(opts) {
         full = isHost ? el('div', 'pc-full') : null;
       if (stats) {
         full.hidden = !statsOpen;
+        setClass(root, 'wide', statsOpen);
         stats.title = tx('card.stats');
-        cardButton(stats, () => ((statsOpen = !statsOpen), setHidden(full, !statsOpen)));
+        cardButton(stats, () => ((statsOpen = !statsOpen), setHidden(full, !statsOpen), setClass(root, 'wide', statsOpen)));
       }
       const dead = el('div', 'dead-ov'),
         card = el('div', `pcard${isHost ? ' me' : ''}`, [
