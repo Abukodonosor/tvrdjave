@@ -28,6 +28,10 @@ export function createRegistry(index = {}) {
   return {
     ...lists,
     get,
+    // sadrzaj koji stigne kasnije, u paketu (modeli)
+    add(kind, list) {
+      for (const x of list) if (x?.id && !byId[kind].has(x.id)) (byId[kind].set(x.id, x), lists[kind].push(x));
+    },
     has: (kind, id) => !!byId[kind]?.has(id),
     hero: id => get('heroes', id),
     monster: id => get('monsters', id),

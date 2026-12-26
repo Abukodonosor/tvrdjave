@@ -204,7 +204,7 @@ const beard = (head, len, c = 'hair') => {
   if (len) head.box(5, 0, 12, 10, 1, 14, `${c}D`);
 };
 
-const pasa = human(
+const pasa = () => human(
   'golubacki-pasa',
   'Golubački paša',
   { cloth: '#1f6a72', cloak: '#7b1f2a', under: '#efe4c8' },
@@ -216,7 +216,7 @@ const pasa = human(
     saber(m);
   },
 );
-const porcaM = human(
+const porcaM = () => human(
   'porca',
   'Porča od Avale',
   { cloth: '#8a3b1f', cloak: '#5c4a35', under: '#c9b48c', skin: '#b9794e' },
@@ -232,7 +232,7 @@ const porcaM = human(
     mace(m);
   },
 );
-const trojanM = human(
+const trojanM = () => human(
   'car-trojan',
   'Car Trojan',
   { cloth: '#3b2a5c', cloak: '#1c1730', skin: '#8f8aa0', under: '#6f5f9a', hair: '#1a1626', trim: '#b9a24a' },
@@ -252,7 +252,7 @@ const trojanM = human(
     w.box(3, 3, 0, 4, 4, 28, 'wood').ellipsoid(3.5, 3.5, 30, 3.4, 3.4, 3.4, 'glow').box(2, 2, 26, 5, 5, 26, 'trim');
   },
 );
-const prijezdaM = human(
+const prijezdaM = () => human(
   'prijezda',
   'Vojvoda Prijezda',
   {
@@ -276,7 +276,7 @@ const prijezdaM = human(
     saber(m, 'under');
   },
 );
-const jerinaM = human(
+const jerinaM = () => human(
   'jerina',
   'Prokleta Jerina',
   { cloth: '#6a1530', cloak: '#241019', skin: '#dfc6b4', under: '#c79a3a', hair: '#1a0f14', trim: '#e2b84a' },
@@ -294,7 +294,7 @@ const jerinaM = human(
   },
 );
 
-const vojskovodjaM = human(
+const vojskovodjaM = () => human(
   'carski-vojskovodja',
   'Carski vojskovođa',
   { cloth: '#8c1f2b', cloak: '#1f5b3a', under: '#f1ead6', trim: '#e0b34a' },
@@ -307,7 +307,7 @@ const vojskovodjaM = human(
   },
 );
 
-const agaM = human(
+const agaM = () => human(
   'janjicarski-aga',
   'Janjičarski aga',
   { cloth: '#2f6b3f', cloak: '#b5402f', under: '#f3ead2', trim: '#d9a83e' },
@@ -320,7 +320,7 @@ const agaM = human(
     saber(m);
   },
 );
-const savaM = human(
+const savaM = () => human(
   'sava-savanovic',
   'Sava Savanović',
   { cloth: '#4a4136', cloak: '#17131a', skin: '#c9cfc4', under: '#e9e3d3', hair: '#d9d9d4', trim: '#7a1d24' },
@@ -332,7 +332,7 @@ const savaM = human(
     w.box(1, 1, 0, 2, 2, 28, 'wood').box(0, 0, 27, 3, 3, 29, 'trim');
   },
 );
-const vesticaM = human(
+const vesticaM = () => human(
   'vestica',
   'Veštica',
   { cloth: '#3d2f4f', cloak: '#20301f', skin: '#a9b887', under: '#6f7f4a', hair: '#cfd0c0', trim: '#8c5fb0' },
@@ -344,7 +344,7 @@ const vesticaM = human(
     w.box(3, 3, 6, 4, 4, 35, 'wood').ellipsoid(3.5, 3.5, 4, 3.4, 3.4, 4, 'under').box(2, 2, 8, 5, 5, 8, 'glow');
   },
 );
-const majstorM = human(
+const majstorM = () => human(
   'protomajstor',
   'Avet protomajstora',
   { cloth: '#6d8f94', cloak: '#8fb4b8', skin: '#bfe6e8', under: '#d8f0f0', hair: '#eefafa', trim: '#c9b98a', steel: '#9aa7a8' },
@@ -358,7 +358,7 @@ const majstorM = human(
   },
 );
 
-const balackoM = human(
+const balackoM = () => human(
   'balacko',
   'Balačko vojvoda',
   { cloth: '#5a2320', cloak: '#1d1a22', skin: '#b98a6a', under: '#8d8f98', hair: '#141116', trim: '#b8793a', steel: '#5f6773' },
@@ -377,7 +377,7 @@ const balackoM = human(
     mace(m);
   },
 );
-const todorM = human(
+const todorM = () => human(
   'veliki-todor',
   'Veliki Todor',
   { cloth: '#2c3340', cloak: '#0f1218', skin: '#5b4636', under: '#a5aebb', hair: '#0d0c10', trim: '#7fa0c0', boot: '#1c1a1a' },
@@ -392,4 +392,18 @@ const todorM = human(
   },
 );
 
-export default [balackoM, todorM, agaM, savaM, vesticaM, majstorM, vojskovodjaM, pasa, porcaM, trojanM, prijezdaM, jerinaM];
+// id -> pravljenje modela: gradi se samo onaj koji se pojavljuje u bitki (models/paketi.js)
+export const LJUDI = {
+  'golubacki-pasa': pasa,
+  'porca': porcaM,
+  'car-trojan': trojanM,
+  'prijezda': prijezdaM,
+  'jerina': jerinaM,
+  'carski-vojskovodja': vojskovodjaM,
+  'janjicarski-aga': agaM,
+  'sava-savanovic': savaM,
+  'vestica': vesticaM,
+  'protomajstor': majstorM,
+  'balacko': balackoM,
+  'veliki-todor': todorM,
+};

@@ -1,26 +1,21 @@
 // Bojiste iz tvrdjave: osnova na mrezi 46x62 (editor je cuva kao `grid`) i mapa za engine. CISTO, bez DOM-a.
 // Osnova: { grid: [62 reda po 46 znakova], gates: [{ x, z }], core: { x, z } }. Sever je gore; napad dolazi sa juga.
 import { encodeTerrain, CODE } from '../engine/world/format.js';
+import { PREDELI, seedOf } from './predeli.js';
+
+export { PREDELI, seedOf };
 
 export const AW = 46,
   AH = 62,
   ENTRY = { x: 23, z: 57 },
   GATE_W = 6;
 
-export const PREDELI = {
-  reka: { name: 'Uz reku', theme: 'reka', out: '~', yard: '=', court: 'c', trees: ['bor-mali'] },
-  brdo: { name: 'Šumsko brdo', theme: 'suma', out: 'T', yard: '.', court: '=', round: true, trees: ['hrast', 'bor', 'jela'] },
-  mocvara: { name: 'Močvara', theme: 'mocvara', out: '~', yard: '.', court: ',', round: true, trees: ['suvo-drvo', 'jela'] },
-  stene: { name: 'Stene', theme: 'rusevine', out: '#', yard: ',', court: '=', trees: ['suvo-drvo'] },
-  zgariste: { name: 'Zgarište', theme: 'zgariste', out: 'T', yard: ',', court: 'c', trees: ['suvo-drvo'] },
-};
 
 const hash = (a, b, s = 0) => {
   let n = Math.imul(a + 1 + s * 31, 374761393) ^ Math.imul(b + 7, 668265263);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
-export const seedOf = t => [...String(t)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) & 0xffff;
 
 // Osnova iz predela i semena: prilaz, zidine u jednom do tri prstena, dvoriste sa izvorom
 export function baseLayout(fort, seed = seedOf(fort.id)) {

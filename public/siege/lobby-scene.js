@@ -25,12 +25,16 @@ export function createLobbyScene({ r, vox, content, nav, map, hostId = 'host' })
     pick = createLobbyPick({ center, plaza: PLAZA_R, inner: 3.2, slots });
   const cam = createCamera({ pitch: 0.85, fovy: 0.6 });
   const groundY = (x, z) => nav?.height?.(x, z) ?? 0;
-  const heightOf = new Map(
-    heroes.map(h => {
-      const md = content.model(h.model ?? h.id);
-      return [h.id, md ? modelHeight(md) * md.voxel : 2];
-    }),
-  );
+  // modeli junaka stizu posle ucitavanja (content/paket.js), pa se visina racuna kad zatreba
+  const heights = new Map(),
+    heightOf = {
+      get(id) {
+        const h = content.hero(id),
+          md = !heights.has(id) && content.model(h?.model ?? id);
+        if (md) heights.set(id, modelHeight(md) * md.voxel);
+        return heights.get(id) ?? 2;
+      },
+    };
 
   // ---------------- HTML natpisi (jedan po junaku + jedan po duhu)
   const layer = typeof document !== 'undefined' ? document.getElementById('lobby-tags') : null;

@@ -4,8 +4,7 @@
 // "Igram" (WASD + mis) ili "Samo gledam" (gledalac: slobodna kamera, pracenje junaka, brzina). Botovi (engine
 // sim/bot.js) igraju Auto play partiju, popunjavaju prazna mesta i preuzimaju junaka igraca koji upali Auto.
 // Sve sto se crta samo CITA stanje simulacije.
-import contentIndex from '../content/index.js';
-import { createRegistry } from '../engine/content/registry.js';
+import { content, loadPack } from '../content/paket.js';
 import { createNav } from '../engine/world/nav.js';
 import { TEMPO } from '../engine/sim/tempo.js';
 import { createSiege, siegeInput, siegeCommand, siegeTick, takeEvents, viewFor, step } from '../engine/sim/siege.js';
@@ -63,12 +62,14 @@ const $ = id => document.getElementById(id);
 // ---------------- ucitavanje: merenje faza (konzola i window.__loadTimes) i natpis na ekranu za ucitavanje
 const loadT = { modules: Math.round(performance.now()) }; // od otvaranja stranice do pokretanja main.js (moduli + modeli)
 const loadMark = (name, t0) => (loadT[name] = Math.round(performance.now() - t0));
-const loadText = txt => {
+const loadText = (txt, k = 0.75) => {
+  const bar = document.getElementById('loading-bar');
+  if (bar) bar.style.width = `${Math.round(100 * k)}%`;
   const el = document.getElementById('loading-text');
   if (el) el.textContent = txt;
 };
 let loadStart = performance.now();
-const content = createRegistry(contentIndex);
+await loadPack(); // modeli tvrdjave (start.js ih je vec zatrazio)
 // Lobi uvek stoji na mapi opsade; partija koristi mapu svog moda (`mode.map`). Svaka mapa ima svoj svet (teren,
 // navigacija, kamera, mini-mapa) koji se pravi jednom, kad zatreba, i cuva (worldFor); `map`, `nav`, `terrain`,
 // `director`, `cam` i `minimap` su uvek svet koji se sada crta (useWorld).
@@ -119,7 +120,8 @@ r.setAtlas(sprite.buildAtlas());
 const vox = createVoxelRenderer(r);
 // mreze modela prave se postepeno (najvise ~6 ms po frejmu), pa ni prvi frejm lobija ni prvi talas novih cudovista
 // ne zastaju; model bez gotove mreze se taj frejm ne crta
-vox.setMeshBudget(6);
+const MESH_MS = 6;
+vox.setMeshBudget(MESH_MS);
 // kvacice u odeljku Grafika (senke, bloom, trava...): menjaju sliku odmah i pamte se na uredjaju
 if (PLAYER_CHOICES.graphics) bindGfxSettings({ r }); // kvacice su sakrivene (render/choices.js)
 loadMark('setup', loadStart);
@@ -175,16 +177,18 @@ loadMark('world', loadStart); // teren, lobi, crtanje, kamera
 loadText('Pripremam junake…');
 // Ekran za ucitavanje nestaje kad je nacrtan frejm u kom su svi modeli gotovi (ili posle 8 s, da nikad ne ostane).
 let loading = { frames: 0, t0: performance.now() };
+vox.setMeshBudget(80); // iza zavese nema sta da zastane: modeli se prave brzo, pa budzet pada na MESH_MS
 function loadFrame() {
   if (!loading) return;
   loading.frames++;
   const waiting = vox.pending;
-  if (waiting) loadText(`Pripremam modele… (${waiting})`);
+  if (waiting) loadText(`Pripremam modele… (${waiting})`, 0.95);
   if (waiting && performance.now() - loading.t0 < 8000) return;
   loadT.models = Math.round(performance.now() - loading.t0);
   loadT.frames = loading.frames;
   loadT.total = Math.round(performance.now());
   loading = null;
+  vox.setMeshBudget(MESH_MS);
   document.getElementById('loading')?.classList.add('done');
   setTimeout(() => document.getElementById('loading')?.remove(), 600);
   window.__loadTimes = loadT;

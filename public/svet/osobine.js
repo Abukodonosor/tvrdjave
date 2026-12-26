@@ -1,6 +1,6 @@
 // Po cemu se tvrdjave razlikuju u borbi: osobina posade (jedna po tvrdjavi) i opasnost predela (po jedna za svaki
 // predeo). Sve su podaci: bitka.js ih mnozi u talase, a engine (trek.js) baca opasnost na tlo uz upozorenje. CISTO.
-import { seedOf } from './bojiste.js';
+import { seedOf } from './predeli.js';
 
 // count/hp/dmg/speed: mnozioci obicne vojske; boss: mnozioci bosova; gate: tvrdjina neprijateljske kapije u napadu;
 // ram: koliko brze padaju nase kapije u odbrani

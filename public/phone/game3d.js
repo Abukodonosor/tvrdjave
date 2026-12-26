@@ -1,8 +1,7 @@
 // Prikaz B: igra na telefonu. Ceo ekran je 3D svet iz snimaka domacina (engine/net/snapshot.js), kamera prati MOG
 // junaka, crta se ~100 ms iza domacina (glatko). Telefon nista ne odlucuje: dodir na neprijatelja samo javlja metu.
 // Ucitava se tek kad igrac ukljuci B (dinamicki import iz ui.js), pa kontroler A ostaje lak.
-import contentIndex from '../content/index.js';
-import { createRegistry } from '../engine/content/registry.js';
+import { content, loadPack } from '../content/paket.js';
 import { createRenderer } from '../render/three/renderer.js';
 import * as sprite from '../render/sprites.js';
 import { createVoxelRenderer } from '../render/three/voxel.js';
@@ -18,7 +17,7 @@ import { followModelStyle } from '../render/model-style.js';
 
 // parent: element u koji ide platno (ispod palica i HUD-a). opts: { gfx: 'low'|'high', onGap() }
 export function createGame3D(parent, opts = {}) {
-  const content = createRegistry(contentIndex);
+  loadPack(); // modeli stizu u paketima; dok ih nema, jedinica se crta kao zamena
   const canvas = document.createElement('canvas');
   canvas.className = 'g3d';
   parent.prepend(canvas);

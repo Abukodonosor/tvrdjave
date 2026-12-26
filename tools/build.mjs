@@ -7,8 +7,8 @@ const P = 'public/',
 fs.rmSync(D, { recursive: true, force: true });
 fs.mkdirSync(D + 'img', { recursive: true });
 // zajednicki deo (three, modeli, engine) ide u svoj fajl, pa ga domacin i kontroler na telefonu ucitaju samo jednom
-await esbuild.build({
-  entryPoints: { svet: P + 'svet/ljuska.js', siege: P + 'siege/main.js', phone: P + 'phone/phone.js' },
+const built = await esbuild.build({
+  entryPoints: { svet: P + 'svet/ljuska.js', siege: P + 'siege/start.js', phone: P + 'phone/phone.js' },
   bundle: true,
   splitting: true,
   minify: true,
@@ -18,7 +18,20 @@ await esbuild.build({
   target: 'es2022',
   charset: 'utf8',
   logLevel: 'warning',
+  metafile: true,
 });
+// delovi koje ulaz sigurno trazi (staticki uvozi), da ih pregledac povuce odjednom, a ne lancem jedan po jedan
+const out = built.metafile.outputs;
+const deps = f => {
+  const seen = new Set();
+  const go = k => {
+    for (const i of out[k].imports) if (i.kind === 'import-statement' && !seen.has(i.path)) (seen.add(i.path), go(i.path));
+  };
+  go(f);
+  return [...seen];
+};
+const chunkOf = src => Object.keys(out).find(k => out[k].entryPoint === P + src);
+const need = (...src) => [...new Set(src.map(chunkOf).filter(Boolean).flatMap(k => [k, ...deps(k)]))].map(f => f.slice(D.length));
 const css = l => l.map(f => fs.readFileSync(P + f, 'utf8')).join('\n').replaceAll('/lobby/img/', 'img/');
 const names = ['engine/ui/name-tags.css', 'engine/ui/td-panel.css'];
 const back = `
@@ -29,7 +42,12 @@ const back = `
 fs.writeFileSync(D + 'siege.css', css(['siege/siege.css', ...names]) + back + '.card.join,#room-bar,.roombar,#h-room,#set-mode,.set-row.diff{display:none!important}\n');
 fs.writeFileSync(D + 'phone.css', css(['phone/phone.css', ...names]));
 for (const f of ['naslovna-tel.webp', 'naslovna.webp']) fs.copyFileSync(P + 'lobby/img/' + f, D + 'img/' + f);
-for (const f of ['index.html', 'relay.js']) fs.copyFileSync('src/' + f, D + f);
+// mapa: svi njeni delovi u prvom krugu zahteva
+fs.writeFileSync(D + 'index.html', fs.readFileSync('src/index.html', 'utf8').replace('<!--PAKETI-->', need('svet/ljuska.js').map(f => `<link rel="modulepreload" href="${f}">`).join('')));
+fs.writeFileSync(
+  D + 'relay.js',
+  fs.readFileSync('src/relay.js', 'utf8').replace('/*PAKETI*/ {}', JSON.stringify({ igra: need('siege/start.js', 'siege/main.js'), telefon: need('phone/phone.js', 'phone/game3d.js') })),
+);
 const eng = /<link rel="stylesheet" href="\/engine[^>]*>\s*/g;
 fs.writeFileSync(
   D + 'game.html',

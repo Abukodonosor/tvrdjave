@@ -26,6 +26,14 @@
     if (m.bs === 'enter') { pad = e.source; pad.postMessage({ bs: 'to', o: { t: 'hello', pid: 0, room: 'SOLO', token: 'y' } }, '*'); host.deliver({ t: 'join', pid: 0 }); }
     if (m.bs === 'msg') host.deliver({ t: 'from', pid: 0, data: m.data });
   });
+  // paketi koje ova strana sigurno trazi (tools/build.mjs): svi krecu odmah, i dok se ceka nacrt tvrdjave
+  const PAKETI = /*PAKETI*/ {};
+  for (const f of PAKETI[inFrame ? 'telefon' : 'igra'] ?? []) {
+    const l = document.createElement('link');
+    l.rel = 'modulepreload';
+    l.href = f;
+    document.head.append(l);
+  }
   // podaci bitke: ljuska -> game.html -> phone.html; igra se ucitava tek kad stignu
   addEventListener('message', e => {
     if (e.data?.tv === 'ask' && !inFrame && window.__CFG) e.source.postMessage({ tv: 'cfg', cfg: window.__CFG }, '*');

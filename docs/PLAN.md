@@ -100,3 +100,21 @@ Mera iznad je iz prvog kruga. Posle širenja (12 bitaka po polju, odbrana / napa
 | Teško ima dodatak na slabim tvrđavama (`STEEP`) | Isti množilac se na snazi 1 do 3 jedva osećao |
 | U odbrani se grade kule (sistem iz TD moda) samo na zadatim mestima uz zidine; u napadu ih nema | Pravilo korisnika. Bez lavirinta: neprijatelj ide kroz kapije, a zidovi i zamke iz TD moda ne postoje |
 | Kule ostaju i posle izgubljenog pokušaja, a bosovi ih ruše u prolazu | Zlato uloženo u kule ne sme da propadne zbog jedne greške |
+
+### Učitavanje u paketima
+
+Mapa se učitava prva i sama. 3D engine, protivnici i bosovi baš te tvrđave, kule (samo odbrana), nacrt tvrđave, junaci,
+muzika i editor su zasebni paketi. Polovina čekanja nije bila mreža: igra je modele pravila po 6 ms po kadru i iza zavese,
+pa je svaki ulazak čekao pun rok od 8 s.
+
+Mereno `TDA_GPU=1 node tools/merenje.cjs golubac`, prazan keš, gzip:
+
+| | Mapa pre | Mapa posle | Bitka pre | Bitka posle |
+|---|---|---|---|---|
+| Računar, 50 Mbit | 0,2 s, 51 KB | 0,2 s, 18 KB | 8,8 s | 2,1 s |
+| Telefon, 50 Mbit | 0,5 s, 51 KB | 0,2 s, 18 KB | 8,9 s | 2,2 s |
+| Računar, 1,6 Mbit | 0,8 s, 51 KB | 0,5 s, 18 KB | 12,2 s | 6,4 s |
+| Telefon, 1,6 Mbit | 1,5 s, 51 KB | 0,5 s, 18 KB | 10,8 s | 6,5 s |
+
+Bitka preuzima oko 570 KB (pre 578): dobitak je u tome što sve kreće odjednom i što se modeli prave brzo. Od veličine bitke oko dve trećine je Three.js, koji treba svakoj bitki. Alati, stari lobi i serverski deo Bunar Sage ne
+ulaze u paket; TD kod ulazi jer ga odbrana koristi.

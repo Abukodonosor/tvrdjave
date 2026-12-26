@@ -10,7 +10,6 @@
 //        efekti -> efekti(jacina) ----------------+
 //        muzika i efekti salju deo u isti odjek (konvolver sa racunatim impulsnim odzivom) -> master
 import { duckFor } from './layers.js';
-import { createMusic } from './music.js';
 import { DEFAULT_PREFS, PREFS_KEY, parsePrefs, serializePrefs } from './prefs.js';
 import { createReverb } from './reverb.js';
 import { SFX, sfxForEvent } from './sfx.js';
@@ -134,9 +133,15 @@ export function createAudio({
 
     // korisnikovi fajlovi iz public/music/ (samo u igri; render uvek svira sintetizovanu muziku)
     const user = manual || !userMusic ? null : createUserMusic({ base: new URL('../music/', import.meta.url).href });
-    music = createMusic(ctx, { out: duck, stingerOut: musicVol, wet: musicWet, seed: musicSeed, live: !manual, user });
-    music.setMuted(prefs.muted);
-    music.setIntensity(intensity, true);
+    // muzika je poseban paket: efekti rade odmah, a pesma krene kad stigne
+    import('./music.js')
+      .then(m => {
+        music = m.createMusic(ctx, { out: duck, stingerOut: musicVol, wet: musicWet, seed: musicSeed, live: !manual, user });
+        music.setMuted(prefs.muted);
+        music.setIntensity(intensity, true);
+        applyMusic();
+      })
+      .catch(e => console.warn('[zvuk] muzika nije stigla', e));
     return true;
   }
 
@@ -147,7 +152,7 @@ export function createAudio({
     ramp(master.gain, prefs.muted ? 0 : prefs.volume);
     ramp(musicVol.gain, prefs.musicOn ? MUSIC_LEVEL * prefs.music : 0);
     ramp(sfxVol.gain, prefs.sfxOn ? SFX_LEVEL * prefs.sfx : 0);
-    music.setMuted(prefs.muted);
+    music?.setMuted(prefs.muted);
   };
 
   // Kratko stisaj muziku (ne efekte) da se veliki efekat cuje; dublje stisavanje ima prednost nad plicim.
@@ -188,7 +193,7 @@ export function createAudio({
   }
 
   function applyMusic() {
-    if (!ctx) return;
+    if (!ctx || !music) return;
     music.music(want, ctx.currentTime, { section: wantSection });
     if (!manual && !timer) {
       lastTick = ctx.currentTime;

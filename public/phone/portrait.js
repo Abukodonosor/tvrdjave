@@ -41,9 +41,8 @@ export function createPortraits() {
       import('../render/mat4.js'),
       import('../render/three/voxel.js'),
       import('../engine/voxel/builder.js'),
-      import('../engine/content/registry.js'),
-      import('../content/index.js'),
-    ]).then(([gl, mats, vr, builder, reg, idx]) => {
+      import('../content/paket.js').then(async m => (m.loadPack(), await m.content.heroPack, m)),
+    ]).then(([gl, mats, vr, builder, paket]) => {
       const canvas = document.createElement('canvas');
       canvas.className = 'portrait-gl';
       document.body.append(canvas);
@@ -53,7 +52,7 @@ export function createPortraits() {
       gfx = {
         r,
         vox: vr.createVoxelRenderer(r),
-        content: reg.createRegistry(idx.default),
+        content: paket.content,
         modelHeight: builder.modelHeight,
         mats,
         canvas,

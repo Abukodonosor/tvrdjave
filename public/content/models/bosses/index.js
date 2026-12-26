@@ -8,6 +8,6 @@ import bascelik from './bascelik.js';
 import ptica from './ptica.js';
 import alaOluja from './ala-oluja.js';
 
-import tvrdjave from './tvrdjave.js';
+import { LJUDI } from './tvrdjave.js';
 
-export default [...tvrdjave, musa, humbaba, babaroga, morana, zmaj, bascelik, ptica, alaOluja];
+export default [...Object.values(LJUDI).map(make => make()), musa, humbaba, babaroga, morana, zmaj, bascelik, ptica, alaOluja];
