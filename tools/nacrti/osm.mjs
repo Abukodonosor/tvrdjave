@@ -39,6 +39,7 @@ export function planSvg({ lines, points }, r, { k = 1.6, label = false, extra = 
   for (const l of lines) if (isTower(l.tags)) out.push(draw(l, 'fill="#5c2e8a88" stroke="#3b1a60" stroke-width="2"'));
   for (const p of points) if (/gate|entrance|sally/.test(p.tags.barrier ?? '') || /gate/.test(p.tags.historic ?? '')) out.push(`<circle cx="${P(p.at[0])}" cy="${P(p.at[1])}" r="6" fill="#e8a800"/>`);
   if (label) for (const l of lines) if (isWall(l.tags) || isTower(l.tags) || (l.tags.building && l.tags.name)) out.push(`<text x="${P(l.pts.reduce((a, p) => a + p[0], 0) / l.pts.length)}" y="${P(l.pts.reduce((a, p) => a + p[1], 0) / l.pts.length)}" font-size="11">${String(l.id).slice(-4)}</text>`);
-  for (let m = -r; m <= r; m += 50) out.push(`<text x="${P(m)}" y="10" font-size="9" fill="#666">${m}</text><text x="0" y="${P(m)}" font-size="9" fill="#666">${m}</text>`);
+  const st = r > 250 ? 100 : r > 100 ? 50 : 20;
+  for (let m = -Math.floor(r / st) * st; m <= r; m += st) out.push(`<text x="${P(m)}" y="10" font-size="9" fill="#666">${m}</text><text x="0" y="${P(m)}" font-size="9" fill="#666">${m}</text>`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${w}" viewBox="0 0 ${w} ${w}"><rect width="100%" height="100%" fill="#f3efe4"/>${out.join('')}${extra}</svg>`;
 }

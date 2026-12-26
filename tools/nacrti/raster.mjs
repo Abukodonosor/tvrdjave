@@ -1,7 +1,7 @@
 // Od stvarnih linija (metri, sever gore) pravi bojiste: mreza znakova kao u svet/bojiste.js, kapije, kule, izvor, ulaz.
 // Podesavanja po tvrdjavi su u podaci.mjs. Nista se ne dopisuje samo: svaki rucni dodatak je polje podesavanja
 // (`seal`, `extra`, `gates`...), a razlog stoji u `note`, pa ide u docs/TVRDJAVE.md.
-import { isWall, isTower } from './osm.mjs';
+import { isWall, isTower, isWater } from './osm.mjs';
 
 const inPoly = (p, [x, y]) => {
   let c = false;
@@ -49,9 +49,13 @@ export function raster(cfg, osm) {
     return { m: [(a + c) / 2, (b + d) / 2], size: Math.max(c - a, d - b), round: cfg.round === true || cfg.round?.includes?.(l.id) || (l.pts.length > 8 && cfg.round !== false) };
   });
   for (const t of cfg.towers ?? []) tw.push({ m: turn(t.m), size: t.size ?? 10, round: !!t.round, keep: !!t.keep });
-  const all = [...walls.flat(), ...tw.map(t => t.m)],
-    [x0, y0, x1, y1] = box(all),
-    pad = { n: 5, s: 14, e: 6, w: 6, ...cfg.pad };
+  const pad = { n: 5, s: 5, e: 5, w: 5, ...cfg.pad },
+    // ulaz uvek staje u okvir, sa pet polja iza sebe
+    e0 = turn(cfg.entry),
+    all = [...walls.flat(), ...tw.map(t => t.m)],
+    room = Math.max(0, 5 * k),
+    B = box(all),
+    [x0, y0, x1, y1] = [Math.min(B[0], e0[0] - room + pad.w * k), Math.min(B[1], e0[1] - room + pad.n * k), Math.max(B[2], e0[0] + room - pad.e * k), Math.max(B[3], e0[1] + room - pad.s * k)];
   const w = Math.max(44, Math.round((x1 - x0) / k) + pad.e + pad.w),
     h = Math.max(44, Math.round((y1 - y0) / k) + pad.n + pad.s),
     ox = (x0 + x1) / 2 - ((w + pad.w - pad.e) / 2) * k,
@@ -76,7 +80,6 @@ export function raster(cfg, osm) {
         for (let i = 1; i < pts.length; i++) if (segDist(p, pts[i - 1], pts[i]) < m.width / 2) g[z][x] = m.dry ? '#' : '~';
       }
     }
-  // zid: svako polje kroz koje linija prolazi, bez dijagonalnih rupa
   const lineCells = (a, b, f) => {
     const [ax, az] = cell(a),
       [bx, bz] = cell(b),
@@ -93,6 +96,26 @@ export function raster(cfg, osm) {
       pz = z;
     }
   };
+  // voda: obala iz OSM-a je granica, a `flood` tacke kazu sa koje je strane reka
+  if (cfg.flood) {
+    const bank = new Set();
+    for (const l of lines) if (isWater(l.tags) && !cfg.dryLines?.includes(l.id)) for (let i = 1; i < l.pts.length; i++) lineCells(l.pts[i - 1], l.pts[i], (x, z) => bank.add(`${x},${z}`));
+    for (const e of cfg.bank ?? []) for (let i = 1; i < e.length; i++) lineCells(turn(e[i - 1]), turn(e[i]), (x, z) => bank.add(`${x},${z}`));
+    const q = cfg.flood.map(v => cell(turn(v)).map(Math.floor)).map(([x, z]) => [Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, z))]),
+      seen = new Set(q.map(String));
+    while (q.length) {
+      const [x, z] = q.pop();
+      g[z][x] = '~';
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const a = x + dx,
+          b = z + dz;
+        if (a < 0 || b < 0 || a >= w || b >= h || seen.has(`${a},${b}`) || bank.has(`${a},${b}`)) continue;
+        seen.add(`${a},${b}`);
+        q.push([a, b]);
+      }
+    }
+  }
+  // zid: svako polje kroz koje linija prolazi, bez dijagonalnih rupa
   for (const l of walls) for (let i = 1; i < l.length; i++) lineCells(l[i - 1], l[i], (x, z) => put(x, z, 'Z'));
   for (const [a, b] of cfg.seal ?? []) lineCells(turn(a), turn(b), (x, z) => put(x, z, 'Z'));
   for (const o of cfg.open ?? []) {
@@ -104,6 +127,33 @@ export function raster(cfg, osm) {
     const flat = q.dir === 'S' || q.dir === 'N';
     for (let a = -5; a < 5; a++) for (const b of [-1, 0]) if (a < -3 || a >= 3) (flat ? put(q.x + a, q.z + b, 'Z') : put(q.x + b, q.z + a, 'Z'));
     for (let a = -3; a < 3; a++) for (const b of [-1, 0]) (flat ? put(q.x + a, q.z + b, 'k') : put(q.x + b, q.z + a, 'k'));
+    // krajevi se spoje sa najblizim zidom na svojoj strani, inace bi se kapija obilazila
+    for (const s of [-1, 1]) {
+      const ex = flat ? q.x + (s < 0 ? -5 : 4) : q.x,
+        ez = flat ? q.z : q.z + (s < 0 ? -5 : 4);
+      let best = null,
+        bd = 14;
+      for (let z = 0; z < h; z++)
+        for (let x = 0; x < w; x++) {
+          if (g[z][x] !== 'Z') continue;
+          const a = (flat ? x - ex : z - ez) * s;
+          if (a < 1 || (flat ? Math.abs(z - ez) <= 1 && a < 1 : Math.abs(x - ex) <= 1 && a < 1)) continue;
+          const d = Math.hypot(x - ex, z - ez);
+          if (d < bd) ((bd = d), (best = [x, z]));
+        }
+      if (best && bd > 1.5) {
+        const n = Math.ceil(bd * 3);
+        let px = ex,
+          pz = ez;
+        for (let i = 1; i <= n; i++) {
+          const x = Math.round(ex + ((best[0] - ex) * i) / n),
+            z = Math.round(ez + ((best[1] - ez) * i) / n);
+          if (x !== px && z !== pz) put(x, pz, 'Z');
+          put(x, z, 'Z');
+          ((px = x), (pz = z));
+        }
+      }
+    }
     // prilaz: tri do pet polja ispred i iza kapije su prohodna (most preko vode)
     const [dx, dz] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[q.dir];
     for (let o = -4; o <= (cfg.apron ?? 5); o++) {

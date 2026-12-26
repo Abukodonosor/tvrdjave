@@ -6,33 +6,33 @@ ODbL 1.0); ono što tamo nema dopunjeno je iz navedenih izvora ili je zapisano k
 Zajedničko za sve nacrte: kapija je u igri široka šest polja i uz nju se zid ispravlja, jer kroz nju prolazi vojska.
 Zidovi su debeli jedno polje. Severno je uvek gore.
 
-## Po stvarnom nacrtu (1 od 70)
+## Po stvarnom nacrtu (7 od 70)
 
 | Tvrđava | Izvor | Verno | Pretpostavka |
 |---|---|---|---|
+| **Golubac**, Golubac ([plan](tlocrti/golubac.png), [u igri](tlocrti/golubac-igra.jpg)) | OpenStreetMap (zidine, kule, ulazna kapija, obala); en.wikipedia: Golubac Fortress; vreme.com: Golubačka tvrđava | Devet kula i obla topovska kula na svojim mestima, Šešir-kula na najvišoj, istočnoj steni, zid koji deli donji grad uz Dunav od gornjeg, zaliv Dunava uz zapadnu kulu, palata uz reku | Prolaz između gornjeg i donjeg grada je stavljen na sredinu pregradnog zida; prvobitna ulazna kapija je srušena 1930-ih, pa je mesto po obnovljenoj |
 | **Smederevo**, Smederevo ([plan](tlocrti/smederevo.png), [u igri](tlocrti/smederevo-igra.jpg)) | OpenStreetMap (zidine, kule, reka); sr.wikipedia: Smederevska tvrđava; galaxytravel.rs (šanac oko 14 m); vukovisadunava.com (donžon i izlaz na reku) | Trougao na ušću, Dunav i Jezava, šanac s kopna, Mali grad u severnom temenu iza vodenog rova, položaj svih kula, donžon uz Dunav, glavna kapija na kopnenom zidu | Kapija Malog grada je na jugozapadnom zidu, ali tačno mesto nije potvrđeno; druge kapije Velikog grada (izvori navode i pet) nisu ucrtane; niski spoljni bedem je izostavljen |
+| **Maglič**, Kraljevo ([plan](tlocrti/maglic.png), [u igri](tlocrti/maglic-igra.jpg)) | OpenStreetMap (obris bedema i kula, kapija); N1 i ekapija.com (110 m dužine, osam kula, donžon iznad rova) | Izduženi greben, sedam kula i donžon na severoistočnom kraju, severna kapija, šuma na strminama sa svih strana | Izvori pominju i drugu, manju kapiju, bez mesta, pa nije ucrtana; crkva i dvorac su samo dvorište |
+| **Ram**, Veliko Gradište ([plan](tlocrti/ram.png), [u igri](tlocrti/ram-igra.jpg)) | OpenStreetMap (bedemi, pet kula, obala Dunava); vreme.com i danas.rs: Ram (petougao, suvi rov, ulaz kroz glavnu kulu na jugozapadu) | Petougaona osnova, pet kula, Dunav odmah ispod zapadnog zida, rov sa kopnene strane, izvor u sredini dvorišta | Ulaz je vodio kroz samu glavnu kulu, sa više skretanja; ovde je kapija odmah uz nju |
+| **Beogradska tvrđava**, Beograd ([plan](tlocrti/beograd.png), [u igri](tlocrti/beograd-igra.jpg)) | OpenStreetMap (Beogradska tvrđava, imenovane kapije i kule); en.wikipedia: Belgrade Fortress | Oblik Gornjeg grada nad ušćem, ulaz kroz Sahat i Baroknu kapiju sa jugoistoka, Despotova, Defterdarova i Mala kapija na svojim mestima, Sava sa zapada, rov prema varoši | Prikazan je samo Gornji grad: Donji grad i spoljni bastionski pojas sa Karađorđevom i Stambol kapijom ne staju u istu razmeru; ostale kapije su zatvorene |
+| **Bač**, Bač ([plan](tlocrti/bac.png), [u igri](tlocrti/bac-igra.jpg)) | OpenStreetMap (bedemi, kule, donžon, barbakan); en.wikipedia i vreme.com: Bač (četiri kule i donžon, most i ulazna kula, rukavac Mostonge) | Nepravilan petougao, dve oble i četvrtasta ugaona kula, donžon u dvorištu, ulaz sa juga preko barbakana i mosta | Voda je vraćena oko cele tvrđave, jer je rukavac danas isušen; širina rova je procena |
+| **Petrovaradin**, Novi Sad ([plan](tlocrti/petrovaradin.png), [u igri](tlocrti/petrovaradin-igra.jpg)) | OpenStreetMap (zvezdasti obris bedema, Dunav, imenovane kapije) | Zvezdasti obris cele tvrđave, Dunav sa zapada, Hornverk na jugu, redosled i položaj kapija Hornverk, Kamenička i Molinarijeva, Beogradska kapija na severu | Unutrašnji bedemi Gornje tvrđave nisu ucrtani u OSM-u, pa su povučeni kroz položaje kapija; rovovi i podzemni hodnici nedostaju |
 
-## Još ne liče na stvarne (69)
+## Još ne liče na stvarne (63)
 
 Imaju osnovu napravljenu po predelu, ne po nacrtu.
 
 | Tvrđava | Zašto |
 |---|---|
 | Kruševac, Kruševac | još nije rađeno |
-| Golubac, Golubac | još nije rađeno |
 | Žrnov, Avala, Beograd | još nije rađeno |
 | Trojanov grad, Cer | još nije rađeno |
 | Stalać, Stalać | još nije rađeno |
-| Maglič, Kraljevo | još nije rađeno |
 | Koznik, Aleksandrovac | još nije rađeno |
-| Ram, Veliko Gradište | još nije rađeno |
 | Markovo kale, Vranje | još nije rađeno |
 | Hisar, Prokuplje | još nije rađeno |
 | Koprijan, Doljevac | još nije rađeno |
-| Beogradska tvrđava, Beograd | još nije rađeno |
 | Zemunska tvrđava, Zemun | još nije rađeno |
-| Bač, Bač | još nije rađeno |
-| Petrovaradin, Novi Sad | još nije rađeno |
 | Vrdnička kula, Vrdnik | još nije rađeno |
 | Vršačka kula, Vršac | još nije rađeno |
 | Pančevo, Pančevo | još nije rađeno |

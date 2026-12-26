@@ -17,18 +17,23 @@ async function shot(id) {
   await t.until(`${W}.__siege.mode === 'game'`);
   await t.ev(`{ const g = ${W}.__siege; g.setHostPlays(false); while (g.state.dir.trek.state === 'camp') g.advance(1); g.advance(2); }`);
   await t.ev(`{ const d = ${W}.document; for (const q of ['hud', 'host-panels']) d.getElementById(q).style.visibility = 'hidden'; d.querySelectorAll('.big-minimap,.map-back,.ntags,.snd-btns').forEach(e => (e.style.visibility = 'hidden')); }`);
-  await t.ev(`${W}.__siege.renderer3.setMood('day')`); // na danu se vidi nacrt
-  await t.ev(`{ const D = ${W}.__siege.director; D.setMode('free'); D.cam.pitch = 1.5; D.zoomBy(9); }`);
-  await sleep(3500);
+  // na danu se vidi nacrt; igra svaki frejm vraca svoje svetlo, pa se ono zakljucava
+  await t.ev(`{ const r = ${W}.__siege.renderer3; r.setMood('day'); r.setMood = () => {}; }`);
+  await t.ev(`{ const D = ${W}.__siege.director; D.setMode('free'); D.cam.pitch = 1.5; }`);
+  await sleep(500); // granice zuma nastaju tek u prvom frejmu slobodne kamere; bez njih zoomBy odleti
+  await t.ev(`${W}.__siege.director.zoomBy(9)`);
+  await sleep(2500);
   const f = path.join(os.tmpdir(), `odozgo-${id}.png`);
   await t.shot(f);
   execFileSync('magick', [f, '-quality', '82', path.join(root, 'docs/tlocrti', `${id}-igra.jpg`)]);
   fs.rmSync(f);
-  console.log(id, c.problems);
+  const kb = fs.statSync(path.join(root, 'docs/tlocrti', `${id}-igra.jpg`)).size / 1024;
+  if (kb < 20) process.exitCode = 1;
+  console.log(id, kb < 20 ? 'PRAZNA SLIKA' : 'ok', c.problems);
   await c.close();
 }
 (async () => {
   const ids = process.argv.slice(2);
   for (let i = 0; i < ids.length; i += 3) await Promise.all(ids.slice(i, i + 3).map(shot));
-  process.exit(0);
+  process.exit();
 })();

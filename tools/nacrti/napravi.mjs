@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { NACRT } from './podaci.mjs';
-import { loadOsm, planSvg } from './osm.mjs';
+import { loadOsm, planSvg, isWall } from './osm.mjs';
 import { raster, gridSvg } from './raster.mjs';
 import { check } from './provera.mjs';
 import { FORTS } from '../../public/svet/tvrdjave.js';
@@ -20,7 +20,8 @@ for (const id of ids.length ? ids : Object.keys(NACRT)) {
   console.log(`${c.bad.length ? 'LOSE' : 'ok  '} ${id}: ${r.size.join('x')}, kula ${r.towers} (izostavljeno ${r.dropped}), mesta ${c.slots}, put ${c.len}${c.bad.length ? ` -> ${c.bad.slice(0, 4).join('; ')}` : ''}`);
   fs.writeFileSync(`${root}public/nacrti/${id}.js`, `// Pravi tools/nacrti/napravi.mjs iz stvarnog plana (izvor: docs/TVRDJAVE.md). Ne menja se rukom.\nexport default ${JSON.stringify(r.layout).replaceAll('","', '",\n"')};\n`);
   if (osm.lines.length) {
-    const R = cfg.view ?? 330;
+    const used = osm.lines.filter(l => (!cfg.only || cfg.only.includes(l.id)) && !cfg.skip?.includes(l.id) && (isWall(l.tags) || cfg.asWall?.includes(l.id))).flatMap(l => l.pts.flat());
+    const R = Math.ceil(Math.max(40, ...used.map(Math.abs)) * 1.15);
     fs.writeFileSync('/tmp/plan-a.svg', planSvg(osm, R, { k: 620 / (2 * R) }));
     fs.writeFileSync('/tmp/plan-b.svg', gridSvg(r.layout, Math.max(6, Math.round(620 / r.size[1]))));
     execFileSync('magick', ['/tmp/plan-a.svg', '/tmp/plan-b.svg', '-background', 'white', '-gravity', 'center', '+append', '-colors', '64', `${root}docs/tlocrti/${id}.png`]);
