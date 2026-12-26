@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.claude
+test
+docs
+tools/*
+!tools/build.mjs
+public/dev
+**/*.md
+.env*
+*.log
