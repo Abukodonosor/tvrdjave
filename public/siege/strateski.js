@@ -1,6 +1,6 @@
-// Strateski pogled: kosi pogled odozgo sa stalnim uglom, dnevno svetlo i donja komandna traka. Raspored je
-// klasican za strategije: mala mapa | izabrana jedinica i njena statistika | magije i talenti | komande i torba u mrezi
-// 3 x 3, saborci i resursi su jezicci iznad levog i desnog kraja trake. Pravila i komande su iste kao u obicnom prikazu.
+// Strateski pogled: kamera odozgo kao u strategiji, a igra se kao MOBA: desni klik vodi junaka (main.js, `walk`), 1-4 su
+// magije ka misu. Umesto table je jedna tanka traka u dnu: lik i zivot, magije, talenti, komande i predmeti koje imas.
+// Statistika se otvara klikom na lik. Kad svi igraju telefonom, trake nema: komande i brojke su na telefonu.
 import { el, esc, setHtml, setText, setStyle, setHidden, setClass } from './ui-dom.js';
 import { statsOf, compact } from './ui-format.js';
 import { HUD_ICONS } from '../phone/hud-icons.js';
@@ -27,8 +27,7 @@ const CMDS = [
 export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
   document.body.classList.add('strat');
   r.setMood(MOOD);
-  const mini = el('div', 'st-mini'),
-    face = el('img', 'st-face'),
+  const face = el('img', 'st-face'),
     name = el('b', 'st-name'),
     sub = el('small', 'st-sub'),
     hpI = el('i'),
@@ -42,9 +41,12 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
     grid = el('div', 'st-grid'),
     res = el('div', 'st-res');
   face.alt = '';
-  const unit = el('div', 'st-unit', [name, sub, hp, xp]),
-    info = el('div', 'st-info', [el('div', 'st-portrait', [face]), unit, stats]),
-    bar = el('div', 'st-bar', [team, res, mini, info, magic, grid]);
+  const who = el('button', 'st-portrait', [face, sub]),
+    unit = el('div', 'st-unit', [name, hp, xp]),
+    bar = el('div', 'st-bar', [team, stats, who, unit, magic, grid, res]);
+  who.type = 'button';
+  who.title = 'Statistika junaka';
+  who.addEventListener('click', () => (who.blur(), bar.classList.toggle('brojke')));
   document.getElementById('hud').append(bar);
   const portraits = createPortraits();
   let shown = null;
@@ -68,22 +70,18 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
   // magije: levi klik baca, a zeleni + u uglu otvara njeno pojacanje; zvezda = svi talenti
   const cast = [0, 1, 2, 3].map(i => {
     const x = btn(magic, i + 1, '', () => send({ k: 'cast', slot: i }), 'big'),
-      up = el('button', 'st-up', '+'),
-      label = el('small', 'st-label');
+      up = el('button', 'st-up', '+');
     up.type = 'button';
     up.title = 'Pojačaj ovu magiju';
     up.addEventListener('click', e => (e.stopPropagation(), up.blur(), pick.focus(i)));
     const cell = el('div', 'st-abil');
     x.b.replaceWith(cell);
-    cell.append(x.b, up, label);
-    return { ...x, up, label };
+    cell.append(x.b, up);
+    return { ...x, up };
   });
   const star = (() => {
-      const x = btn(magic, 'T', 'Talenti i poboljšanja (T)', () => pick.toggle(), 'big star'),
-        cell = el('div', 'st-abil');
-      x.b.replaceWith(cell);
-      cell.append(x.b, el('small', 'st-label', 'Talenti'));
-      x.ic.append(glyphEl(HUD_ICONS.star, 34));
+      const x = btn(magic, 'T', 'Talenti i poboljšanja (T)', () => pick.toggle(), 'big star');
+      x.ic.append(glyphEl(HUD_ICONS.star, 28));
       return x;
     })(),
     cmds = CMDS.map(c => {
@@ -116,35 +114,24 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
   }
 
   return {
-    mini,
     // v = viewFor racunara, xpNeed = iskustvo do sledeceg nivoa
     update(s, v, { xpNeed = 0 } = {}) {
       const h = s.players[hostId];
       setHidden(bar, !h || !v);
       if (!h || !v) return;
       // panel izbora izlazi tacno iznad magija, na svakoj sirini ekrana
-      setStyle(document.body, '--pick-x', `${magic.offsetLeft}px`);
+      setStyle(document.body, '--pick-x', `${Math.round(magic.getBoundingClientRect().left)}px`);
       const u = selected(s, h);
       portrait(u.model);
       setText(name, u.name);
-      setText(sub, h.dead && u.hero ? `Ustaje za ${Math.ceil(v.hero.respawn)} s` : u.sub);
+      setText(sub, u.hero ? (h.dead ? `${Math.ceil(v.hero.respawn)} s` : h.level) : '');
       setClass(bar, 'foe', !!u.foe);
       setStyle(hpI, 'width', `${Math.max(0, Math.min(100, (100 * u.hp) / u.maxHp))}%`);
       setText(hpT, `${Math.ceil(Math.max(0, u.hp))} / ${Math.ceil(u.maxHp)}`);
       setHidden(xp, !u.hero);
       setStyle(xpI, 'width', `${xpNeed > 0 ? Math.min(100, (100 * h.xp) / xpNeed) : 100}%`);
       setHtml(stats, u.stats.map(([k, x]) => `<span>${esc(k)}</span><b>${esc(x)}</b>`).join(''));
-      setHtml(
-        res,
-        [
-          ['zlato', 'Zlato', compact(h.gold)],
-          ...(v.td ? [['kule', 'Kule', `${v.td.towers}/${v.td.cap}`]] : []),
-          ['poeni', 'Izbori', pick.count],
-          ['ubistva', 'Ubistva', compact(h.kills)],
-        ]
-          .map(([k, t, x]) => `<span class="${k}">${t} <b>${esc(x)}</b></span>`)
-          .join(''),
-      );
+      setHtml(res, `<b>${esc(compact(h.gold))}</b>${v.td ? `<small>kule ${v.td.towers}/${v.td.cap}</small>` : ''}`);
       const mates = s.heroes.filter(q => q !== h);
       setHidden(team, !mates.length);
       setHtml(team, mates.slice(0, 7).map(q => `<div class="${q.dead ? 'down' : ''}" style="--pc:${esc(q.color)}"><b>${q.level}</b><span>${esc(q.name)}</span><i><u style="width:${q.dead ? 0 : Math.round((100 * q.hp) / q.maxHp)}%"></u></i></div>`).join(''));
@@ -153,9 +140,8 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
         cast.forEach((x, i) => {
           const a = h.def.abilities[i],
             k = abilityIcon(a);
-          x.ic.replaceChildren(glyphEl(abilityGlyph(k.icon, k.el), 38));
+          x.ic.replaceChildren(glyphEl(abilityGlyph(k.icon, k.el), 32));
           x.b.title = `${a.name}: ${a.desc}`;
-          setText(x.label, a.name);
         });
       }
       const ups = pick.slots;
@@ -176,13 +162,13 @@ export function createStrateski({ r, content, hostId, send, onPanel, pick }) {
           d = it && content.item(it.id);
         setHtml(x.ic, d ? iconHtml(content.icon(d.icon ?? it.id) ?? content.icon(it.id), 28) : '');
         x.b.title = d ? `${d.name}: ${d.desc ?? ''}` : 'Prazno mesto u torbi';
-        setClass(x.b, 'empty', !it);
+        setHidden(x.b, !it); // prazna mesta u torbi se ne crtaju
         x.b.disabled = !it?.usable;
         setText(x.n, it?.cd > 0 ? Math.ceil(it.cd) : it?.n > 1 ? it.n : '');
       });
       for (const c of cmds) {
-        if (c.id === 'build') c.b.disabled = !v.td;
-        if (c.id === 'recall') c.b.disabled = !v.recall?.can;
+        if (c.id === 'build') setHidden(c.b, !v.td);
+        if (c.id === 'recall') setHidden(c.b, !v.recall?.can);
       }
     },
   };

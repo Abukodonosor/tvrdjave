@@ -1,9 +1,6 @@
-/* Strateski pogled: donja komandna traka (siege/strateski.js). Sve pod body.strat, pa obican prikaz ne dira. */
+/* Strateski pogled: tanka traka u dnu (siege/strateski.js). Sve pod body.strat, pa obican prikaz ne dira. */
 body.strat {
-  --bar: 9.4rem;
-}
-body.strat #view {
-  height: calc(100vh - var(--bar) + 0.6rem);
+  --bar: 4.4rem;
 }
 body.strat .act-col,
 body.strat .hp-inv,
@@ -13,60 +10,38 @@ body.strat .ntags .nt-lv {
 }
 .st-bar {
   position: fixed;
-  inset: auto 0 0 0;
+  left: 50%;
+  bottom: 0.4rem;
+  transform: translateX(-50%);
   z-index: 4;
-  height: var(--bar);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  gap: 0.45rem;
-  padding: 0.55rem 0.6rem 0.5rem;
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3.3rem;
+  padding: 0.25rem 0.5rem;
+  box-sizing: content-box;
   pointer-events: auto;
-  color: #efe6d2;
-  background:
-    repeating-linear-gradient(90deg, #ffffff07 0 2px, transparent 2px 46px), linear-gradient(180deg, #6d5a3c 0 0.2rem, #3b3226 0.2rem, #241e17 40%, #17130f);
-  border-top: 0.12rem solid #0c0a08;
-  box-shadow: 0 -0.3rem 0.8rem #0009;
+  color: var(--cream);
+  background: linear-gradient(180deg, #2a2731e6, #121117ee);
+  border: var(--ol) solid var(--ink);
+  border-radius: 0.3rem;
+  box-shadow:
+    inset 0 0 0 0.08rem #8a6f4288,
+    0 0.2rem 0.6rem #000a;
 }
 .st-bar[hidden] {
   display: none;
 }
-.st-mini,
-.st-info,
-.st-magic,
-.st-grid {
-  background: #0d0c0ad9;
-  border: 0.12rem solid #8c7347;
-  outline: 0.12rem solid #14100b;
-  border-radius: 0.2rem;
-}
-.st-mini {
-  position: relative;
-  width: 9.6rem;
-  overflow: hidden;
-}
-body.strat .st-mini .big-minimap {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-.st-info {
-  display: grid;
-  grid-template-columns: 7.2rem minmax(7rem, 1fr) auto;
-  gap: 0.7rem;
-  padding: 0.35rem;
-  min-width: 0;
-}
 .st-portrait {
-  background: radial-gradient(circle at 50% 35%, #4a5f78, #10151c 80%);
-  border: 0.1rem solid #54462c;
+  position: relative;
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
   overflow: hidden;
-  display: grid;
-  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #4a5f78, #10151c 80%);
+  border: 0.1rem solid var(--gilt-lo);
+  border-radius: 0.2rem;
+  cursor: pointer;
 }
 .st-bar.foe .st-portrait {
   background: radial-gradient(circle at 50% 35%, #7a3b34, #1a0d0b 80%);
@@ -76,33 +51,36 @@ body.strat .st-mini .big-minimap {
   height: 100%;
   object-fit: cover;
 }
+.st-sub:not(:empty) {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--go-ink);
+  background: var(--gilt-hi);
+}
 .st-unit {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.22rem;
+  width: 9rem;
+  display: grid;
+  gap: 0.2rem;
 }
 .st-name {
   font-family: var(--serif);
-  font-size: 1rem;
+  font-size: 0.8rem;
   color: var(--gold);
-}
-.st-bar.foe .st-name {
-  color: #ff9d8a;
-}
-.st-sub {
-  font-size: 0.62rem;
-  color: #cbbfa6;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.st-bar.foe .st-name {
+  color: #ff9d8a;
+}
 .st-hp {
   position: relative;
-  max-width: 17rem;
-  height: 0.9rem;
+  height: 1rem;
   background: #000;
-  border: 1px solid #54462c;
 }
 .st-hp i {
   position: absolute;
@@ -117,11 +95,10 @@ body.strat .st-mini .big-minimap {
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 0.6rem;
+  font-size: 0.65rem;
   font-weight: 800;
 }
 .st-xp {
-  max-width: 17rem;
   height: 0.25rem;
   background: #000;
 }
@@ -130,55 +107,83 @@ body.strat .st-mini .big-minimap {
   height: 100%;
   background: #8a6ad0;
 }
+/* brojke: samo na klik na lik, iznad trake */
 .st-stats {
+  display: none;
+}
+.st-bar.brojke .st-stats {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 0.4rem);
   display: grid;
   grid-template-columns: auto auto;
-  grid-auto-rows: min-content;
-  align-content: center;
-  gap: 0.12rem 0.8rem;
-  padding: 0 0.7rem;
-  font-size: 0.62rem;
-  line-height: 1.25;
-  color: #cbbfa6;
-  border-left: 1px solid #54462c;
+  gap: 0.15rem 1rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.7rem;
+  background: #121117ee;
+  border: 0.1rem solid var(--gilt-lo);
+  border-radius: 0.3rem;
 }
 .st-stats b {
   text-align: right;
-  color: #fff3d2;
 }
+.st-magic,
+.st-grid {
+  display: flex;
+  gap: 0.25rem;
+}
+.st-magic .st-cmd,
+.st-abil {
+  position: relative;
+  width: 2.9rem;
+  height: 2.9rem;
+}
+.st-grid .st-cmd {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+.st-cmd[hidden] {
+  display: none;
+}
+.st-res {
+  min-width: 2.6rem;
+  text-align: center;
+  line-height: 1.1;
+}
+.st-res b {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+.st-res small {
+  font-size: 0.6rem;
+  color: #cbbfa6;
+}
+/* saborci: samo ime i zivot, iznad trake desno */
 .st-team {
   position: absolute;
-  left: 0.6rem;
-  bottom: 100%;
+  right: 0;
+  bottom: calc(100% + 0.3rem);
   display: flex;
   gap: 0.3rem;
-  padding: 0.25rem 0.35rem;
-  background: #241e17f2;
-  border: 0.12rem solid #8c7347;
-  border-bottom: 0;
-  border-radius: 0.3rem 0.3rem 0 0;
 }
-.st-team[hidden] {
+.st-team[hidden],
+.st-bar.brojke .st-team {
   display: none;
 }
 .st-team div {
-  width: 5.6rem;
-  display: grid;
-  grid-template-columns: 1.1rem minmax(0, 1fr);
-  gap: 0 0.25rem;
+  width: 5rem;
   padding: 0.1rem 0.25rem;
   font-size: 0.6rem;
-  background: #221d16;
+  background: #121117cc;
   border-left: 0.18rem solid var(--pc);
 }
-.st-team span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.st-team b {
+  margin-right: 0.25rem;
 }
 .st-team i {
-  grid-column: 1 / -1;
-  height: 0.3rem;
+  display: block;
+  height: 0.25rem;
   background: #000;
 }
 .st-team u {
@@ -188,31 +193,6 @@ body.strat .st-mini .big-minimap {
 }
 .st-team .down {
   opacity: 0.45;
-}
-/* magije i talenti: pet velikih dugmadi, ime ispod svakog */
-.st-magic {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.5rem;
-}
-.st-abil {
-  position: relative;
-  width: 3.7rem;
-  display: grid;
-  gap: 0.2rem;
-  text-align: center;
-}
-.st-abil .st-cmd {
-  width: 3.7rem;
-  height: 3.7rem;
-}
-.st-label {
-  height: 1.5rem;
-  font-size: 0.55rem;
-  line-height: 0.75rem;
-  color: #cbbfa6;
-  overflow: hidden;
 }
 .st-up {
   position: absolute;
@@ -235,42 +215,12 @@ body.strat .st-mini .big-minimap {
 .st-up:hover {
   background: #a5f5a5;
 }
-/* komande i torba: mreza 3 x 3 */
-.st-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 2.75rem);
-  grid-auto-rows: 2.45rem;
-  gap: 0.18rem;
-  padding: 0.3rem;
-  align-content: center;
-}
-/* resursi: jezicak na desnom kraju trake */
-.st-res {
-  position: absolute;
-  right: 0.6rem;
-  bottom: 100%;
-  display: flex;
-  gap: 0.9rem;
-  padding: 0.22rem 0.7rem;
-  font-size: 0.68rem;
-  color: #cbbfa6;
-  background: #241e17f2;
-  border: 0.12rem solid #8c7347;
-  border-bottom: 0;
-  border-radius: 0.3rem 0.3rem 0 0;
-}
-.st-res b {
-  color: #fff3d2;
-}
-.st-res .zlato b {
-  color: #ffd76a;
-}
 .st-cmd {
   position: relative;
   padding: 0;
   overflow: hidden;
   color: inherit;
-  background: linear-gradient(180deg, #4b3f2c, #241d14);
+  background: linear-gradient(180deg, #34303d, #1c1a22);
   border: 1px solid #0a0806;
   box-shadow: inset 0 0 0 1px #8c734788;
   cursor: pointer;
@@ -324,35 +274,26 @@ body.strat .st-mini .big-minimap {
 .st-cmd.sel {
   box-shadow: inset 0 0 0 2px #ffd98a;
 }
-/* izbor izlazi tik iznad magija u donjoj traci */
+/* izbor izlazi tik iznad magija */
 body.strat .hp-pick {
   left: var(--pick-x, 30rem);
-  bottom: calc(var(--bar) + 0.4rem);
+  bottom: calc(var(--bar) + 0.3rem);
 }
 body.strat #host-panels .tdp {
   left: 0.6rem;
   top: 4.6rem;
 }
 body.strat .hp-shop {
-  right: 3.4rem;
   max-height: calc(100vh - var(--bar) - 6.4rem);
-}
-body.strat .map-back {
-  left: 0.6rem;
-  top: 0.6rem;
-  bottom: auto;
 }
 /* vodic i gradnja: levo gore, ispod dugmeta Mapa */
 body.strat .vodic {
   left: 0.6rem;
-  top: 4.6rem;
+  top: 3.2rem;
 }
-/* uzi ekran: natpisi magija i saborci ustupaju mesto statistici */
-@media (max-width: 1180px) {
-  .st-label {
-    display: none;
-  }
-  .st-info {
-    grid-template-columns: 5.5rem minmax(6rem, 1fr) auto;
-  }
+
+/* svi igraju telefonom: na velikom ekranu ostaju izvor, kapije, vreme, bos i mala mapa */
+body.gledam .teambar {
+  transform: scale(0.9);
+  transform-origin: 50% 0;
 }

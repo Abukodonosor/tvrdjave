@@ -55,6 +55,8 @@ export const WATCH = Object.freeze({ MOVE, ZOOM, SLOT, NEXT: 'Tab', AUTO: 'Space
 //  onPanel(name)        - 'inv' | 'shop' | 'build' | null (Esc): otvori/zatvori panel
 //  onKey(code)          - prvi vidi taster (otvorena traka kula: brojevi biraju kulu); true = potrosen
 //  aimMode              - 'hold' (desni taster drzi nisan; inace auto napad) | 'always' (mis uvek nisani)
+//  walk                - strateski pogled: desni klik na tlo vodi junaka tamo (drzan: za misem), a on sam udara sta mu
+//                        je u dometu; { ground(x, y), hero(), dir(cilj), foe(x, y) }, vidi main.js. WASD i dalje radi.
 //  aimDead              - px oko junaka gde mis ne nisani
 export function createDesktop(opts) {
   const { send, heroScreen = () => null, pick = () => null, onPanel = () => {} } = opts;
@@ -66,12 +68,21 @@ export function createDesktop(opts) {
   const held = new Set();
   let mouse = null,
     lastAim = null, // mis tik uz junaka ne prekida napad: vazi poslednji smer
-    rmb = false;
+    rmb = false,
+    pressed = 0, // kad je pritisnut desni taster (kratak klik ne prelazi u vodjenje za misem)
+    goal = null; // { x, z, r }: kuda junak ide na klik; r = koliko blizu je dovoljno
+  const walk = opts.walk ?? null;
 
   const moveVec = () => {
     const dirs = new Set([...held].map(c => MOVE[c]).filter(Boolean));
     const x = (dirs.has('right') ? 1 : 0) - (dirs.has('left') ? 1 : 0);
     const y = (dirs.has('down') ? 1 : 0) - (dirs.has('up') ? 1 : 0);
+    if (x || y) goal = null;
+    if (goal) {
+      const h = walk.hero();
+      if (!h || Math.hypot(goal.x - h.x, goal.z - h.z) <= goal.r) goal = null;
+      else return walk.dir(goal);
+    }
     const m = Math.hypot(x, y) || 1; // dijagonala iste brzine kao prava linija
     return [x / m, y / m];
   };
@@ -86,13 +97,24 @@ export function createDesktop(opts) {
   const output = () => {
     const [mx, my] = moveVec();
     const out = { mx, my };
-    const on = aimMode === 'always' || rmb,
+    const on = !walk && (aimMode === 'always' || rmb),
       aim = on ? (mouseAim() ?? (rmb ? lastAim : null)) : null;
     lastAim = rmb ? aim : null;
     if (aim) [out.ax, out.ay] = aim;
     return out;
   };
   const push = now => sender.update(output(), now);
+  // klik na neprijatelja: zakljucaj ga i pridji na domet; na tlo: idi tamo
+  const order = (x, y, first) => {
+    const foe = first ? walk.foe(x, y) : null;
+    if (foe) {
+      send({ k: 'target', tap: { x: foe.x, z: foe.z } });
+      goal = { x: foe.x, z: foe.z, r: foe.r };
+    } else {
+      const g = walk.ground(x, y);
+      if (g) goal = { x: g.x, z: g.z, r: 0.4 };
+    }
+  };
 
   return {
     output,
@@ -139,6 +161,7 @@ export function createDesktop(opts) {
       }
       if (code === 'Escape') {
         send({ k: 'target', id: null });
+        goal = null;
         onPanel(null);
         return { handled: true, due: null };
       }
@@ -161,7 +184,14 @@ export function createDesktop(opts) {
       return push(now);
     },
     // dok se drzi: junak i kamera se pomeraju i kad mis miruje, pa se smer racuna iznova
-    tick: now => (rmb && active() ? push(now) : null),
+    tick(now) {
+      if (!active() || !(rmb || goal)) return null;
+      if (walk && rmb && mouse && now - pressed > 180) order(mouse.x, mouse.y, false);
+      return push(now);
+    },
+    get goal() {
+      return goal;
+    },
     get holding() {
       return rmb;
     },
@@ -171,6 +201,8 @@ export function createDesktop(opts) {
       if (!active()) return null;
       if (button === 2) {
         rmb = true;
+        pressed = now;
+        if (walk) order(x, y, true);
         return push(now);
       }
       if (button === 0) {

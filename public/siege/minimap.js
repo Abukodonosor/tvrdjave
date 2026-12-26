@@ -82,14 +82,15 @@ export function terrainPixels(map) {
 
 // Velicina mini-mape u CSS pikselima: ~22% visine ekrana, odnos prati mapu; visoka mapa sme malo vise visine,
 // siroka ne sme preko 30% sirine.
-export function minimapLayout(map, winW, winH) {
+// k = razmera (strateski pogled ima manju mapu)
+export function minimapLayout(map, winW, winH, k = 1) {
   const [mw, mh] = map.size;
   const aspect = mw / mh;
   let h = winH * 0.22 * (aspect < 1 ? Math.min(1.6, 1 / Math.sqrt(aspect)) : 1);
   h = Math.min(h, winH * 0.42);
   let w = h * aspect;
   if (w > winW * 0.3) ((w = winW * 0.3), (h = w / aspect));
-  return { w: Math.round(w), h: Math.round(h), margin: Math.round(Math.max(10, winH * 0.015)) };
+  return { w: Math.round(w * k), h: Math.round(h * k), margin: Math.round(Math.max(10, winH * 0.015)) };
 }
 
 // Horda kao toplota: broj zivih neprijatelja po celiji `cell` polja (CISTO). Vraca [{ x, z, n }] (x, z = ugao celije).
@@ -154,7 +155,7 @@ export function checkpointsOf(map) {
   return list;
 }
 
-export function createMinimap({ map, content = null, parent = document.body } = {}) {
+export function createMinimap({ map, content = null, parent = document.body, scale = 1 } = {}) {
   void content; // za kasnije (ikone po vrsti prodavnice); potpis je dogovoren sa main.js
   const cv = document.createElement('canvas');
   cv.className = 'big-minimap';
@@ -188,7 +189,7 @@ export function createMinimap({ map, content = null, parent = document.body } = 
     const key = `${innerWidth}x${innerHeight}x${devicePixelRatio}`;
     if (key === winKey) return;
     winKey = key;
-    lay = minimapLayout(map, innerWidth, innerHeight);
+    lay = minimapLayout(map, innerWidth, innerHeight, scale);
     dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(lay.w * dpr);
     cv.height = Math.round(lay.h * dpr);

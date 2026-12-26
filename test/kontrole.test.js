@@ -107,3 +107,42 @@ for (const [hero, team] of [['marko', 1], ['perun', 1], ['marko', 4], ['perun', 
     siegeInput(s, 'p0', { mx: 0, my: 0 });
     assert.equal(strikes(2), 0);
   });
+
+test('strateski pogled: desni klik vodi junaka do mesta, klik na neprijatelja ga zakljuca i staje na dometu, WASD prekida', () => {
+  const out = [],
+    hero = { x: 10, z: 10 };
+  let foe = null;
+  const d = createDesktop({
+    send: m => out.push(m),
+    minInterval: 0,
+    walk: { hero: () => hero, ground: (x, y) => ({ x, z: y }), foe: () => foe, dir: g => { const l = Math.hypot(g.x - hero.x, g.z - hero.z); return [(g.x - hero.x) / l, (g.z - hero.z) / l]; } },
+  });
+  // hod: 4 polja u sekundi, 20 koraka u sekundi
+  const go = (t, n) => {
+    for (let i = 0; i < n; i++) {
+      d.tick((t += 50));
+      const o = d.output();
+      hero.x += o.mx * 0.2;
+      hero.z += o.my * 0.2;
+      assert.equal(o.ax, undefined, 'desni klik ovde nije nisan: junak sam bira metu');
+    }
+    return t;
+  };
+  let t = 1000;
+  d.mouseDown(2, 16, 10, t);
+  d.mouseUp(2, t + 60);
+  t = go(t + 60, 60);
+  assert.ok(Math.abs(hero.x - 16) < 0.6 && d.goal === null, `stao kod cilja: ${hero.x}`);
+  assert.deepEqual([d.output().mx, d.output().my], [0, 0]);
+  foe = { x: 26, z: 10, r: 5 };
+  d.mouseDown(2, 26, 10, t);
+  d.mouseUp(2, t + 60);
+  assert.deepEqual(out.find(m => m.k === 'target').tap, { x: 26, z: 10 });
+  t = go(t + 60, 80);
+  assert.ok(Math.abs(hero.x - 21) < 0.4, `na dometu, ne u neprijatelju: ${hero.x}`);
+  foe = null;
+  d.mouseDown(2, 40, 10, t);
+  d.keyDown('KeyW', t + 10);
+  assert.equal(d.output().my, -1);
+  assert.equal(d.goal, null);
+});
