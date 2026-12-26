@@ -1,16 +1,23 @@
 // Ljuska igre: mapa sveta (osvajanje i odbrana), editor mape i editor tvrdjave na mrezi. Bitka se otvara u iframe-u
 // (game.html) koji trazi podatke porukom. Napredak i izmene se cuvaju u ovom browseru.
-import { FORTS, START, GOSPODARI, VOJSKE, lordsOf } from './tvrdjave.js';
+import { FORTS, FINAL, START, GOSPODARI, VOJSKE, lordsOf } from './tvrdjave.js';
 import { AW, AH, ENTRY, PREDELI, baseLayout, layoutOf, makeMap } from './bojiste.js';
 import { OSOBINE, traitOf, hazardOf } from './osobine.js';
-import { POJACANJA, MAX, cost, cleanUp, cleanGold, reward, buy } from './napredak.js';
+import { POJACANJA, MAX, cost, cleanUp, cleanGold, reward, buy, starsOf, cleanStars, rankOf, parOf, STAR_GOLD } from './napredak.js';
+import { OBLASTI, regionOf, regionState, relicsOf, relicEffect } from './oblasti.js';
+import { poolUnits } from '../content/modes/bitka.js';
+import BOSOVI from '../content/bosses/index.js';
+import CUDA from '../content/monsters/index.js';
 import { validateMap } from '../engine/world/validate.js';
 import { createNav } from '../engine/world/nav.js';
 
 const $ = id => document.getElementById(id),
   KEY = 'tvrdjave.v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-const fresh = () => ({ forts: clone(FORTS), own: [...START], threat: null, log: '', gold: 0, up: cleanUp(null) });
+const VERSION = 2; // 2: nove tvrdjave, zvezde i pohodi
+const fresh = () => ({ v: VERSION, forts: clone(FORTS), own: [...START], threat: null, log: '', gold: 0, up: cleanUp(null), stars: {}, round: 0 });
+
+const ALL = [...FORTS, FINAL];
 
 function clean(d) {
   if (!d || !Array.isArray(d.forts)) return null;
@@ -21,20 +28,22 @@ function clean(d) {
       ...f,
       name: String(f.name || 'Tvrđava').slice(0, 24),
       place: String(f.place || '').slice(0, 40),
-      story: String(f.story || FORTS.find(o => o.id === f.id)?.story || '').slice(0, 150),
-      predanje: !!FORTS.find(o => o.id === f.id && o.predanje && (!f.story || o.story === f.story)),
+      story: String(f.story || ALL.find(o => o.id === f.id)?.story || '').slice(0, 150),
+      predanje: !!ALL.find(o => o.id === f.id && o.predanje && (!f.story || o.story === f.story)),
       diff: Math.min(5, Math.max(1, Math.round(f.diff) || 1)),
       land: PREDELI[f.land] ? f.land : 'brdo',
       // starije sacuvane mape nemaju `lords`: uzmi ih iz spiska
-      lords: lordsOf(f.lords ? f : (FORTS.find(o => o.id === f.id) ?? f)),
+      lords: lordsOf(f.lords ? f : (ALL.find(o => o.id === f.id) ?? f)),
       pool: VOJSKE[f.pool] ? f.pool : 'vojska',
       lat: Math.min(46.15, Math.max(41.9, +f.lat)),
       lon: Math.min(22.95, Math.max(18.9, +f.lon)),
     }));
   if (!forts.length) return null;
+  // starija sacuvana igra: dodaj tvrdjave koje tada nisu postojale (posle toga se obrisane u editoru ne vracaju)
+  if (!(d.v >= VERSION)) for (const f of FORTS) if (!forts.some(o => o.id === f.id)) forts.push(clone(f));
   const ids = new Set(forts.map(f => f.id));
   const own = (Array.isArray(d.own) ? d.own : []).filter(i => ids.has(i));
-  return { forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || ''), gold: cleanGold(d.gold), up: cleanUp(d.up) };
+  return { v: VERSION, stars: cleanStars(d.stars, ids), round: Math.min(20, Math.max(0, Math.floor(Number(d.round)) || 0)), forts, own: own.length ? own : [forts[0].id], threat: own.includes(d.threat) ? d.threat : null, log: String(d.log || ''), gold: cleanGold(d.gold), up: cleanUp(d.up) };
 }
 let S;
 try {
@@ -99,6 +108,27 @@ let sel = S.own[0],
   zoom = 1,
   drag = null;
 const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const UNIT = new Map(CUDA.map(m => [m.id, m]));
+// savet o bosu bez imena na pocetku (ime vec stoji iznad)
+const tip = id => {
+  const h = BOSOVI.find(b => b.id === id)?.hint ?? '',
+    t = h.replace(/^[^:.]{2,20}: /, '');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const relics = () => relicsOf(S.forts, S.own);
+const prize = (f, kind, won) => reward({ diff: f.diff, kind, won, threat: S.threat === f.id, round: S.round, gold: relicEffect(relics()).gold });
+function regionLine(f) {
+  const id = regionOf(f.id);
+  if (!id) return f.id === FINAL.id ? '<p class="region">Poslednja tvrđava. Posle nje počinje novi, teži pohod.</p>' : '';
+  const r = regionState(id, S.forts, S.own),
+    o = OBLASTI[id];
+  return `<p class="region"><b>${o.name}</b> ${r.have} od ${r.of}. ${r.done ? 'Relikvija je vaša' : 'Cela oblast donosi relikviju'}: ${o.relic.name}. ${o.relic.text}</p>`;
+}
+function starLine(f, kind) {
+  const n = S.stars[f.id] ?? 0,
+    t = parOf(kind, f.diff);
+  return `<p class="stars"><span aria-label="${n} od 3 zvezde">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span> <span class="meta">pobeda, bez pada, do ${Math.floor(t)}:${t % 1 ? '30' : '00'}</span></p>`;
+}
 function drawTreasury() {
   $('sheet').innerHTML =
     `<h2>Riznica</h2><p>Dukate donose osvajanje i odbrana ugroženih tvrđava. Pojačanja su trajna i važe u svakoj bitki.</p>` +
@@ -114,7 +144,14 @@ function drawTreasury() {
         );
       })
       .join('') +
-    `</ul>`;
+    `</ul><h2>Relikvije</h2><p>Relikvija važi dok je cela oblast vaša.</p><ul class="ups">` +
+    Object.entries(OBLASTI)
+      .map(([id, o]) => {
+        const r = regionState(id, S.forts, S.own);
+        return r.of ? `<li class="${r.done ? 'got' : ''}"><div><b>${o.relic.name}</b> <span class="meta">${o.name}, ${r.have} od ${r.of}</span><p>${o.relic.text}</p></div><b>${r.done ? 'Vaša' : ''}</b></li>` : '';
+      })
+      .join('') +
+    `</ul><h2>Zvanje: ${rankOf(S.stars).name}</h2><p>${rankOf(S.stars).next ? `Još ${rankOf(S.stars).next.at - rankOf(S.stars).n} ★ do zvanja ${rankOf(S.stars).next.name}.` : 'Više zvanje ne postoji.'} Svaka nova zvezda donosi ${STAR_GOLD} dukata.</p>`;
   $('sheet').querySelectorAll('[data-up]').forEach(b => {
     b.onclick = () => {
       const id = b.dataset.up,
@@ -164,7 +201,8 @@ function drawSheet() {
     own = mine(f.id),
     can = own || reachable(f.id),
     kind = own ? 'odbrana' : 'napad';
-  $('count').textContent = `Osvojeno ${S.own.length} od ${S.forts.length} · ${S.gold} dukata`;
+  const rank = rankOf(S.stars);
+  $('count').textContent = `${rank.name} · ${S.own.length} od ${S.forts.length} tvrđava · ${rank.n} ★ · ${S.gold} dukata${S.round ? ` · ${S.round + 1}. pohod` : ''}`;
   $('tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
   if (tab === 'riznica') return drawTreasury();
   if (tab === 'igra') {
@@ -173,15 +211,28 @@ function drawSheet() {
       (S.log ? `<p class="log">${esc(S.log)}</p>` : '') +
       `<h2>${esc(f.name)}</h2><p class="meta">${esc(f.place)} · ${state}</p>` +
       `<p>${esc(f.story || 'Dodajte priču u editoru.')}</p>` +
+      `<div class="row"><button class="big ${own ? 'def' : 'att'}" id="go">${can ? (own ? 'Brani' : 'Napadni') : 'Probaj bitku'}</button>` +
+      (S.threat && S.threat !== f.id ? `<button id="to-threat">Idi na ugroženu</button>` : '') +
+      (S.own.length === S.forts.length && S.own.includes(FINAL.id) ? `<button id="again">Kreni u ${S.round + 2}. pohod</button>` : '') +
+      `</div>${starLine(f, kind)}<p class="meta">${can ? `Pobeda donosi ${prize(f, kind, true)} dukata.${own && S.threat !== f.id ? ' Ovoj tvrđavi niko ne preti, pa je nagrada mala.' : ''}` : 'Probna bitka ne menja mapu i ne donosi dukate.'}</p>` +
+      regionLine(f) +
       `<p class="meta">${f.predanje ? 'Po narodnom predanju' : 'Priča izmišljena za igru'}</p>` +
       `<dl><div><dt>Težina</dt><dd>${f.diff} od 5</dd></div><div><dt>Napada</dt><dd>${lordsOf(f).length}</dd></div><div><dt>Vojska</dt><dd>${VOJSKE[f.pool]}</dd></div></dl>` +
       `<h3>Šta vas čeka</h3><p><b>${OSOBINE[traitOf(f)].name}.</b> ${OSOBINE[traitOf(f)][kind]}</p>` +
       `<p><b>${hazardOf(f).name}.</b> ${hazardOf(f).text}</p>` +
-      `<h3>Bosovi</h3><ol>${lordsOf(f).map(l => `<li>${esc(GOSPODARI[l])}</li>`).join('')}</ol>` +
-      `<div class="row"><button class="big ${own ? 'def' : 'att'}" id="go">${can ? (own ? 'Brani' : 'Napadni') : 'Probaj bitku'}</button>` +
-      (S.threat && S.threat !== f.id ? `<button id="to-threat">Idi na ugroženu</button>` : '') +
-      `</div><p class="meta">${can ? `Pobeda donosi ${reward({ diff: f.diff, kind, won: true, threat: S.threat === f.id })} dukata.${own && S.threat !== f.id ? ' Ovoj tvrđavi niko ne preti, pa je nagrada mala.' : ''}` : 'Probna bitka ne menja mapu i ne donosi dukate.'}</p>`;
+      `<h3>Bosovi</h3><ol>${lordsOf(f).map(l => `<li>${esc(GOSPODARI[l])}<p>${esc(tip(l))}</p></li>`).join('')}</ol>` +
+      `<details><summary>Ko je u vojsci</summary>${poolUnits(f, kind).map(u => `<p><b>${esc(UNIT.get(u).name)}.</b> ${esc(UNIT.get(u).desc)}</p>`).join('')}</details>`;
     $('go').onclick = () => play(f, kind, !can);
+    if ($('again'))
+      twice($('again'), 'Mapa se vraća na početak. Kreni?', () => {
+        // nov pohod: tvrdjave se vracaju neprijatelju, a riznica, pojacanja i zvezde ostaju
+        Object.assign(S, { forts: S.forts.filter(o => o.id !== FINAL.id), threat: null, round: S.round + 1, log: 'Počinje novi pohod. Neprijatelj je jači, ali su i nagrade veće.' });
+        S.own = START.filter(i => S.forts.some(o => o.id === i));
+        if (!S.own.length) S.own = [S.forts[0].id];
+        save();
+        link();
+        pick(S.own[0]);
+      });
     if ($('to-threat')) $('to-threat').onclick = () => pick(S.threat);
     return;
   }
@@ -283,6 +334,7 @@ const draw = () => (drawMap(), drawSheet());
 function pick(id) {
   sel = id;
   draw();
+  $('sheet').scrollTop = 0;
 }
 
 // dodir bira najblizu tvrdjavu, pa mali znakovi ne smetaju; u editoru se izabrana prevlaci
@@ -360,7 +412,7 @@ function play(f, kind, practice, back) {
   if (battle) return;
   const bad = layoutError(f);
   if (bad) return say(bad);
-  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, practice: !!practice, owned: S.own.length, up: S.up } };
+  battle = { id: f.id, kind, practice, back, cfg: { fort: clone(f), kind, practice: !!practice, owned: S.own.length, up: S.up, relics: relics(), round: S.round } };
   const fr = document.createElement('iframe');
   fr.id = 'battle';
   fr.allow = 'fullscreen; autoplay';
@@ -374,24 +426,31 @@ function closeBattle() {
   battle = null;
   draw();
   $('go')?.focus({ preventScroll: true });
+  // ishod bitke je na vrhu table: na uskom ekranu i do nje treba doskrolovati
+  $('sheet').scrollTop = 0;
+  $('sheet').querySelector('.log')?.scrollIntoView({ block: 'nearest' });
 }
 addEventListener('message', e => {
   if (!battle || e.source !== $('battle')?.contentWindow || !e.data?.tv) return;
   if (e.data.tv === 'ask') e.source.postMessage({ tv: 'cfg', cfg: battle.cfg }, '*');
   if (e.data.tv === 'back') {
     // povlacenje iz zapocete bitke je poraz (inace se svaki gubitak izbegne izlaskom)
-    if (e.data.started === true && !battle.done && !battle.practice) result(fort(battle.id), battle.kind, false);
+    if (e.data.started === true && !battle.done && !battle.practice) result(fort(battle.id), battle.kind, { won: false });
     closeBattle();
   }
   if (e.data.tv === 'over' && !battle.done) {
     battle.done = true;
-    if (!battle.practice) result(fort(battle.id), battle.kind, e.data.won === true);
+    if (!battle.practice) result(fort(battle.id), battle.kind, { won: e.data.won === true, tries: Number(e.data.tries) || 0, min: Number(e.data.min) || 0 });
   }
 });
 // posle bitke: osvajanje ili gubitak; ugrozena tvrdjava koju nismo branili pada
-function result(f, kind, won) {
+function result(f, kind, { won, tries = 0, min = 0 }) {
   const log = [],
-    gain = reward({ diff: f.diff, kind, won, threat: S.threat === f.id });
+    had = relics(),
+    got = starsOf({ won, tries, min, kind, diff: f.diff }),
+    fresher = Math.max(0, got - (S.stars[f.id] ?? 0)),
+    gain = prize(f, kind, won) + fresher * STAR_GOLD;
+  if (fresher) S.stars[f.id] = got;
   if (kind === 'odbrana') {
     if (won) log.push(`Tvrđava ${f.name} je odbranjena.`);
     else if (S.own.length > 1) ((S.own = S.own.filter(i => i !== f.id)), log.push(`Tvrđava ${f.name} je pala.`));
@@ -412,7 +471,19 @@ function result(f, kind, won) {
   }
   S.gold = cleanGold(S.gold + gain);
   if (gain) log.push(`Dobili ste ${gain} dukata.`);
-  if (S.own.length === S.forts.length) log.push('Sve tvrđave su vaše. Pobedili ste!');
+  if (got) log.push(`Zvezde: ${'★'.repeat(got)}${'☆'.repeat(3 - got)}.`);
+  const have = relics();
+  for (const id of have) if (!had.includes(id)) log.push(`Cela oblast ${OBLASTI[id].name} je vaša! Relikvija: ${OBLASTI[id].relic.name}.`);
+  for (const id of had) if (!have.includes(id)) log.push(`Izgubili ste oblast ${OBLASTI[id].name}, pa relikvija ${OBLASTI[id].relic.name} miruje.`);
+  if (S.own.length === S.forts.length) {
+    if (S.own.includes(FINAL.id)) log.push(`Baš Čelik je pao i sve tvrđave su vaše. Pobedili ste! Čeka vas ${S.round + 2}. pohod.`);
+    else {
+      S.forts.push(clone(FINAL));
+      link();
+      sel = FINAL.id;
+      log.push('Sve tvrđave su vaše, ali se na Rtnju otvorila gvozdena kapija. Čeka vas Čelična tvrđava!');
+    }
+  }
   S.log = log.join(' ');
   save();
 }

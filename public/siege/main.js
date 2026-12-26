@@ -7,6 +7,7 @@
 import contentIndex from '../content/index.js';
 import { createRegistry } from '../engine/content/registry.js';
 import { createNav } from '../engine/world/nav.js';
+import { TEMPO } from '../engine/sim/tempo.js';
 import { createSiege, siegeInput, siegeCommand, siegeTick, takeEvents, viewFor, step } from '../engine/sim/siege.js';
 import { spawnEnemy } from '../engine/sim/spawn.js';
 import { jumpToBoss } from '../engine/sim/director.js';
@@ -885,7 +886,7 @@ function frame(ms) {
     // tema po fazi (staze / napad / boss / pobeda / poraz; ista tema = nista) i jacina borbe za slojeve muzike
     audio.music(musicThemeFor(s));
     audio.setIntensity(combatIntensity(s));
-    if (s.over && !s.told) ((s.told = true), parent.postMessage({ tv: 'over', won: s.over === 'won' }, '*'));
+    if (s.over && !s.told) ((s.told = true), parent.postMessage({ tv: 'over', won: s.over === 'won', tries: s.dir.trek?.tries ?? 0, min: s.t / TEMPO / 60 }, '*'));
     if (s.over && covered()) pad.show(false); // kraj partije: domacin vidi rezultat i dugme za novu
     if (covered()) return (hud.tick(s, ms), loadFrame());
     director.game(s, dt, aspect);

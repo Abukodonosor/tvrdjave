@@ -33,6 +33,7 @@ import { trekChapter } from '../engine/sim/trek.js';
 import { actOf } from '../engine/sim/trek-hold.js';
 import { viewFor, voteView } from '../engine/sim/view.js';
 import { realSec } from '../engine/sim/tempo.js';
+import { starsOf, parOf } from '../svet/napredak.js';
 import { bossesView } from '../engine/sim/bosses.js';
 import { CAST_LABELS } from '../engine/input/desktop.js';
 import { MODEL_STYLES, readModelStyle, saveModelStyle, nextModelStyle } from '../render/model-style.js';
@@ -520,6 +521,14 @@ export function createHud(opts) {
           )
         : null;
     setText($('end-level'), opened && !s.mode.fortDiff ? tx('levelOpened', { name: levelName(opened) }) : '');
+    if (s.mode.fortDiff) {
+      const kind = s.mode.objective === 'obj.hold' ? 'odbrana' : 'napad',
+        tries = s.dir.trek?.tries ?? 0,
+        n = starsOf({ won: s.over === 'won', tries, min: realSec(s.t) / 60, kind, diff: s.mode.fortDiff });
+      // sta je falilo do sledece zvezde
+      const why = n === 1 ? tx('starFall') : n === 2 ? tx('starTime', { t: clock(parOf(kind, s.mode.fortDiff) * 60) }) : '';
+      if (n) setText($('end-level'), `${'★'.repeat(n)}${'☆'.repeat(3 - n)}${why ? `  ${why}` : ''}`);
+    }
     setText(
       $('end-stats'),
       `${s.mode.fortDiff ? `${tx('difficulty')} ${s.mode.fortDiff}/5` : `${tx('difficulty')} ${levelName(s.difficulty)}`} · ${tx('time')} ${clock(realSec(s.t))} · ${compact(s.kills ?? 0)} ${tx('kills')}${s.mode.fortDiff ? '' : ` · ${tx('wave')} ${s.dir?.wave ?? 0}`}`,
@@ -830,7 +839,7 @@ export function createHud(opts) {
           ? `${tx(E.def.text)} · ${tx('eventLeft', { s: Math.ceil(realSec(Math.max(0, (E.def.dur || 0) - E.t))) })}`
           : tx(ph?.objective ?? 'obj.siege'),
       );
-      if (trek) (setText($('h-phase'), trek.name), setText($('h-obj'), trek.goal));
+      if (trek) (setText($('h-phase'), trek.name), setText($('h-obj'), T?.ph.hold ? trek.goal.split(' · ')[0] : trek.goal)); // kapije i izvor imaju svoje trake
       setClass($('h-obj'), 'event', !!E);
       // kapije: svaka ima svoju traku, a ona koju upravo ruse i strelicu na ivici ekrana
       const posts = keep === w ? [] : T.posts;

@@ -38,6 +38,23 @@ async function run(c, mobile) {
     await t.until(`${W}.__siege.mode === 'game'`);
     assert.equal(await t.ev(`document.querySelectorAll('#battle').length`), 1, 'jedna bitka');
   };
+  // odigraj izabranu bitku do pobede i vrati se na mapu
+  const win = async pics => {
+    await enter();
+    const id = await t.ev(`[...${W}.__siege.players.keys()][0]`);
+    await t.ev(`${W}.__siege.setAuto('${id}', true)`);
+    await t.ev(`${W}.__siege.advance(55)`);
+    await sleep(1200);
+    if (pics) await shot('borba');
+    for (let i = 0; i < 80 && !(await t.ev(`${W}.__siege.state.over`)); i++) await t.ev(`${W}.__siege.advance(10)`);
+    assert.equal(await t.ev(`${W}.__siege.state.over`), 'won', `${label}: bitka`);
+    await t.until(`!${W}.document.getElementById('end').hidden`);
+    await sleep(500);
+    if (pics) await shot('kraj');
+    if (mobile) await tap(`${W}.document.getElementById('end-again')`);
+    else await key('Enter', 13);
+    await t.until(`!document.getElementById('battle')`);
+  };
   if (mobile) {
     await t.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await t.send('Emulation.setEmulatedMedia', { features: [{ name: 'pointer', value: 'coarse' }] });
@@ -46,22 +63,9 @@ async function run(c, mobile) {
   await t.until('!!window.__svet');
   await t.ev(`__svet.pick('jerinin-trstenik')`);
   await shot('mapa');
-  await enter();
-  const id = await t.ev(`[...${W}.__siege.players.keys()][0]`);
-  await t.ev(`${W}.__siege.setAuto('${id}', true)`);
-  await t.ev(`${W}.__siege.advance(55)`);
-  await sleep(1200);
-  await shot('borba');
-  for (let i = 0; i < 80 && !(await t.ev(`${W}.__siege.state.over`)); i++) await t.ev(`${W}.__siege.advance(10)`);
-  assert.equal(await t.ev(`${W}.__siege.state.over`), 'won', `${label}: bitka`);
-  await t.until(`!${W}.document.getElementById('end').hidden`);
-  await sleep(500);
-  await shot('kraj');
-  if (mobile) await tap(`${W}.document.getElementById('end-again')`);
-  else await key('Enter', 13);
-  await t.until(`!document.getElementById('battle')`);
+  await win(true);
   let S = await state();
-  assert.ok(S.own.includes('jerinin-trstenik') && S.gold > 0, `${label}: osvojeno i nagradjeno`);
+  assert.ok(S.own.includes('jerinin-trstenik') && S.gold > 0 && S.stars['jerinin-trstenik'] >= 1, `${label}: osvojeno i nagradjeno`);
   await shot('posle');
   await t.ev(`document.querySelector('[data-tab=riznica]').click()`);
   await t.ev(`document.querySelector('[data-up=vojska]').click()`);
@@ -79,6 +83,22 @@ async function run(c, mobile) {
   await t.until(`!document.getElementById('battle')`);
   S = await state();
   assert.ok(!S.own.includes(target) && /odbijen/.test(S.log), `${label}: povlacenje`);
+  // stara sacuvana igra dobija nove tvrdjave; poslednja osvojena otvara Celicnu tvrdjavu, a posle nje krece nov pohod
+  await t.ev(`localStorage.setItem('tvrdjave.v1', JSON.stringify({ forts: __svet.S.forts.slice(0, 40), own: ['krusevac'], gold: 7 }))`);
+  await t.go('http://tda.local/index.html?stara');
+  await t.until('!!window.__svet && __svet.S.gold === 7');
+  const all = (await state()).forts.map(f => f.id);
+  assert.ok(all.length > 65 && !all.includes('celicna-tvrdjava'), `${label}: stara igra`);
+  await t.ev(`__svet.S.own = __svet.S.forts.map(f => f.id).filter(i => i !== 'jerinin-trstenik'); __svet.pick('jerinin-trstenik')`);
+  await win(false);
+  S = await state();
+  assert.ok(S.forts.some(f => f.id === 'celicna-tvrdjava') && !S.own.includes('celicna-tvrdjava'), `${label}: finale`);
+  await shot('finale');
+  await t.ev(`__svet.S.own.push('celicna-tvrdjava'); __svet.pick('celicna-tvrdjava')`);
+  await t.ev(`document.getElementById('again').click()`);
+  await t.ev(`document.getElementById('again').click()`);
+  S = await state();
+  assert.ok(S.round === 1 && S.own.length === 2, `${label}: nov pohod`);
   t.close();
   console.log(`${label}: prolaz je ceo`);
 }

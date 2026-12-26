@@ -14,6 +14,7 @@ Gde je šta:
 - `public/svet/price.js`: priča i bosovi svake tvrđave
 - `public/svet/osobine.js`: osobine posade i opasnosti predela
 - `public/svet/napredak.js`: dukati i trajna pojačanja
+- `public/svet/oblasti.js`: oblasti i relikvije
 - `public/svet/bojiste.js`: od mreže 46x62 pravi bojište
 - `public/svet/ljuska.js`: mapa, osvajanje i oba editora
 - `public/content/modes/bitka.js`: talasi, straža, težina i vojska

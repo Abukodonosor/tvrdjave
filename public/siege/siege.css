@@ -2151,6 +2151,7 @@ kbd {
   opacity: 0.75;
 }
 #end-again {
+  text-align: center;
   margin-top: 0.6rem;
   pointer-events: auto;
 }
