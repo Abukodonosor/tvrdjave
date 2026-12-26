@@ -49,7 +49,7 @@ const ANIMS = {
   },
 };
 
-function soldier(id, name, c, o = {}) {
+export function soldier(id, name, c, o = {}) {
   const palette = {
     ...fam('skin', c.skin ?? '#d09a70'),
     ...fam('cloth', c.cloth),
@@ -94,7 +94,17 @@ function soldier(id, name, c, o = {}) {
     const armR = part('armR', 'torso', [6, 14, 26], [3, 12, 5], [15, 8, 4]);
     box(armR, 1, 2, 3, 4, 13, 6, o.armor ? 'metalD' : 'clothL');
     if (o.stone) box(armR, 0, 0, 4, 5, 5, 11, 'metalD');
-    else {
+    else if (o.bow) {
+      // luk stoji uspravno ispred sake: luk, vrhovi i tetiva
+      box(armR, 2, 0, 9, 3, 13, 10, 'wood');
+      box(armR, 2, 0, 6, 3, 1, 8, 'wood');
+      box(armR, 2, 12, 6, 3, 13, 8, 'wood');
+      if (k === 1) armR.box(2, 2, 6, 2, 11, 6, 'trim').box(2, 6, 6, 2, 6, 17, 'metalL');
+    } else if (o.flag) {
+      box(armR, 2, 2, 1, 3, 3, 25, 'wood');
+      box(armR, 2, 4, 14, 3, 13, 24, 'cloth');
+      if (k === 1) armR.box(2, 4, 14, 3, 4, 24, 'trim').box(2, 13, 14, 3, 13, 24, 'trim').box(2, 7, 18, 3, 10, 21, 'trim');
+    } else {
       box(armR, 2, 2, 1, 3, 3, 20, 'wood');
       box(armR, 1, 1, 18, 4, 4, 25, 'metalL');
     }

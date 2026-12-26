@@ -126,7 +126,7 @@ export function createSiege({
     kills: 0,
     over: null,
     vote: null,
-    team: {},
+    team: { ...mode.team }, // trajni bonusi od pocetka (relikvije); zelje se dodaju
     wishes: [],
     lastWish: null, // izabrana zelja, za prikaz posle glasanja
     mods,

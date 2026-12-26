@@ -98,6 +98,12 @@ function separation(s, e) {
 
 function reacquire(s, e) {
   // mamac (taunt) uvek privlaci paznju ako je blizu
+  // opsadna sprava (`siege`) vidi samo kapije i izvor
+  if (e.def.siege) {
+    const g = nearest(s.hash[0], e.x, e.z, e.aggroR, o => o.post);
+    e.aggro = g ? g.id : null;
+    return;
+  }
   let best = nearest(s.hash[0], e.x, e.z, e.aggroR, o => o.taunt);
   if (!best) best = nearest(s.hash[0], e.x, e.z, e.aggroR, null);
   e.aggro = best ? best.id : null;

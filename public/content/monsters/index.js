@@ -12,10 +12,16 @@ import zlatna_ptica from './zlatna-ptica.js';
 
 import strazar from './strazar.js';
 import avet from './avet-zidara.js';
+import { strelac, zastavnik, ovan, lesnik, mora } from './opsada.js';
 
 export default [
   strazar,
   avet,
+  strelac,
+  zastavnik,
+  ovan,
+  lesnik,
+  mora,
   drekavac,
   bauk,
   vukodlak,

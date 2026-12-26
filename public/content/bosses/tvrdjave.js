@@ -389,3 +389,62 @@ export const protomajstor = boss({
   ],
   phases: [{ below: 0.5, name: 'Još jedan red kamena', title: 'Zove zidare', mult: { dmg: 1.1 }, cast: 2 }],
 });
+
+// Iz pesme „Zenidba Dusanova": Balacko ima tri glave, iz jedne bije plamen, a iz druge hladan vetar.
+export const balacko = boss({
+  id: 'balacko',
+  name: 'Balačko vojvoda',
+  title: 'Troglavi zatočnik',
+  desc: 'Iz jedne glave bije plamen, a iz druge ledeni vetar.',
+  hint: 'Balačko: plamen je kratka kupa, vetar duga linija. Kad udare zajedno, stanite mu iza leđa.',
+  hp: 28000,
+  dmg: 90,
+  armor: 7,
+  speed: 2.7,
+  range: 2,
+  atkCd: 1.4,
+  gold: 320,
+  xp: 900,
+  radius: 1.1,
+  abilities: [
+    udar('balacko-plamen', 7, kupa(5.2, 90), 1.3, { reach: 5, also: [{ type: 'status', status: 'burning', dur: 3, value: 22 }] }),
+    udar('balacko-vetar', 9, { at: 'self', shape: 'line', length: 13, width: 3 }, 1, {
+      reach: 12,
+      t: 1.3,
+      also: [{ type: 'status', status: 'chill', dur: 3 }, { type: 'knock', dist: 2.5 }],
+    }),
+    juris('balacko-megdan', 11, { from: 1 }),
+    kisa('balacko-iskre', 9, { from: 2, count: 7, spread: 6, also: [{ type: 'status', status: 'burning', dur: 2, value: 18 }] }),
+  ],
+  phases: [
+    { below: 0.65, name: 'Druga glava se budi', title: 'Juriša na megdan', cast: 1 },
+    { below: 0.3, name: 'Tri glave, jedan bes', title: 'Plamen i vetar bez predaha', mult: { atkCd: 0.8, speed: 1.1 }, cast: [0, 3] },
+  ],
+});
+
+// Banatski Todorci: konjanici koji jure u noci Todorove subote, a vodi ih hromi Veliki Todor.
+export const velikiTodor = boss({
+  id: 'veliki-todor',
+  name: 'Veliki Todor',
+  title: 'Predvodnik Todoraca',
+  desc: 'Hromi jahač koji u Todorovoj noći vodi svoju konjicu.',
+  hint: 'Todor: stalno zatrčava. Posle svakog trka zastane, tada udarajte.',
+  hp: 24000,
+  dmg: 84,
+  armor: 5,
+  speed: 3.5,
+  range: 1.9,
+  atkCd: 1.3,
+  gold: 300,
+  xp: 800,
+  abilities: [
+    juris('todor-trk', 5.5),
+    udar('todor-kopita', 8, { at: 'self', radius: 3.8 }, 1.4, { reach: 4, also: [{ type: 'status', status: 'stun', dur: 0.6 }] }),
+    zovi('todor-konjica', 'todorac', 3, 17, 1),
+    udar('todor-potkovice', 9, { at: 'self', shape: 'line', length: 15, width: 4 }, 1.3, { from: 2, reach: 13, t: 1.4, also: [{ type: 'knock', dist: 3 }] }),
+  ],
+  phases: [
+    { below: 0.65, name: 'Todorova noć', title: 'Zove konjicu', cast: 2 },
+    { below: 0.3, name: 'Hromi trk', title: 'Gazi sve pred sobom', mult: { speed: 1.2, atkCd: 0.85 } },
+  ],
+});

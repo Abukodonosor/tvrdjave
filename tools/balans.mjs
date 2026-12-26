@@ -1,12 +1,13 @@
 // Balans: bot igra bitke, po procesima. Ispis: tezina, vrsta, junak -> pobede, trajanje, padovi tima, zivot bunara.
 // --up: svako pojacanje iz riznice na tom nivou („tezina": nivo = tezina - 1, kao u obicnom toku igre).
 // --stoji: junak se ne pomera i nista ne kupuje; takva odbrana mora da padne.
-//   node tools/balans.mjs [--owned 3] [--up 0..5 | tezina] [--stoji] [--foe hp,dmg,boss] [--heroes marko,perun] [--forts a,b | --all] [--seeds 1,2]
+//   node tools/balans.mjs [--owned 3] [--up 0..5 | tezina] [--stoji] [--foe hp,dmg,boss] [--relikvije] [--pohod 1] [--heroes marko,perun] [--forts a,b | --all] [--seeds 1,2]
 import { fork } from 'node:child_process';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { FORTS } from '../public/svet/tvrdjave.js';
+import { FORTS as SVE, FINAL } from '../public/svet/tvrdjave.js';
 import { makeMap } from '../public/svet/bojiste.js';
+import { OBLASTI } from '../public/svet/oblasti.js';
 import { POJACANJA } from '../public/svet/napredak.js';
 import { makeBattle } from '../public/content/modes/bitka.js';
 import index from '../public/content/index.js';
@@ -15,10 +16,11 @@ import { createNav } from '../public/engine/world/nav.js';
 import { createSiege } from '../public/engine/sim/siege.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
-function run({ id, kind, hero, seed, owned, up, idle, foe }) {
+const FORTS = [...SVE, FINAL];
+function run({ id, kind, hero, seed, owned, up, idle, foe, relics, round }) {
   const fort = FORTS.find(f => f.id === id),
     map = makeMap(fort),
-    content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned, foe, up: Object.fromEntries(Object.keys(POJACANJA).map(k => [k, up === 'tezina' ? fort.diff - 1 : +up])) })] });
+    content = createRegistry({ ...index, maps: [map], modes: [makeBattle({ fort, kind, owned, foe, relics, round, up: Object.fromEntries(Object.keys(POJACANJA).map(k => [k, up === 'tezina' ? fort.diff - 1 : +up])) })] });
   const s = createSiege({ content, nav: createNav(map), map, mode: 'bitka', players: [{ id: 'p', heroId: hero, color: '#f00' }], seed });
   let deaths = 0;
   const onKill = s.hooks.onKill;
@@ -41,10 +43,12 @@ if (process.argv[2] === '--radnik') {
     up = arg('up', '0'),
     idle = process.argv.includes('--stoji'),
     [hp, dmg, boss] = arg('foe', '').split(',').map(Number),
+    relics = process.argv.includes('--relikvije') ? Object.keys(OBLASTI) : [],
+    round = +arg('pohod', 0),
     foe = boss ? { hp, dmg, boss } : undefined;
   // bez --all: po dve tvrdjave za svaku tezinu
   const pick = process.argv.includes('--all') ? FORTS : arg('forts', '') ? FORTS.filter(f => arg('forts').split(',').includes(f.id)) : [1, 2, 3, 4, 5].flatMap(d => FORTS.filter(f => f.diff === d).slice(0, 2));
-  const jobs = pick.flatMap(f => ['odbrana', 'napad'].flatMap(kind => heroes.flatMap(hero => seeds.map(seed => ({ id: f.id, kind, hero, seed, owned, up, idle, foe })))));
+  const jobs = pick.flatMap(f => ['odbrana', 'napad'].flatMap(kind => heroes.flatMap(hero => seeds.map(seed => ({ id: f.id, kind, hero, seed, owned, up, idle, foe, relics, round })))));
   const rows = [],
     self = fileURLToPath(import.meta.url),
     n = Math.min(jobs.length, Math.max(1, os.cpus().length - 4));

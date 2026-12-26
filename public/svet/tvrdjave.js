@@ -22,6 +22,10 @@ Object.assign(GOSPODARI, {
   'sava-savanovic': 'Sava Savanović',
   vestica: 'Veštica',
   protomajstor: 'Avet protomajstora',
+  balacko: 'Balačko vojvoda',
+  'veliki-todor': 'Veliki Todor',
+  morana: 'Morana',
+  bascelik: 'Baš Čelik',
 });
 export const VOJSKE = { vojska: 'Vojnici', suma: 'Šumske zveri', aveti: 'Aveti' };
 
@@ -87,10 +91,20 @@ export const FORTS = [
   F('zatric', 'Zatrić', 'Orahovac', 42.45, 20.58, 'stene', 4, 'ala-oluja', 'suma'),
   F('ariljaca', 'Ariljača', 'Kosovo Polje', 42.6, 21.0, 'zgariste', 4, 'porca', 'aveti'),
   F('dardana', 'Dardana', 'Kosovska Kamenica', 42.578, 21.58, 'zgariste', 4, 'ala-oluja', 'aveti'),
+  F('viminacijum', 'Viminacijum', 'Stari Kostolac', 44.735, 21.215, 'mocvara', 3, 'protomajstor', 'aveti'),
+  F('sirmijum', 'Sirmijum', 'Sremska Mitrovica', 44.97, 19.61, 'zgariste', 4, 'morana', 'aveti'),
+  F('becej', 'Bečejski grad', 'Novi Bečej', 45.59, 20.13, 'mocvara', 4, 'veliki-todor', 'aveti'),
+  F('caricin-grad', 'Caričin grad', 'Lebane', 42.955, 21.673, 'brdo', 3, 'protomajstor', 'aveti'),
+  F('leskovac-hisar', 'Hisar', 'Leskovac', 43.0, 21.95, 'brdo', 2, 'veliki-todor', 'suma'),
+  F('svrljig', 'Svrljiški grad', 'Svrljig', 43.43, 22.1, 'stene', 3, 'balacko', 'vojska'),
+  F('gurgusovac', 'Gurgusovačka kula', 'Knjaževac', 43.567, 22.257, 'reka', 4, 'sava-savanovic', 'vojska'),
+  F('kablar', 'Grad na Kablaru', 'Čačak', 43.915, 20.2, 'stene', 4, 'morana', 'aveti'),
   F('gradiste', 'Gradište', 'Podgrađe', 42.42, 21.5, 'brdo', 5, 'zmaj', 'suma'),
 ];
 // prica i bosovi iz price.js; `predanje` razdvaja narodna predanja od prica izmisljenih za igru
-for (const f of FORTS) {
+// Poslednja tvrdjava: na mapu dolazi tek kad su sve ostale nase (ljuska.js)
+export const FINAL = F('celicna-tvrdjava', 'Čelična tvrđava', 'Rtanj', 43.776, 21.893, 'stene', 5, 'bascelik', 'aveti');
+for (const f of [...FORTS, FINAL]) {
   const [story, lords] = PRICE[f.id];
   f.predanje = !story;
   if (story) f.story = story;

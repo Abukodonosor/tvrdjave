@@ -5,14 +5,15 @@ import odbrana from './odbrana.js';
 import bosses from '../bosses/index.js';
 import { layoutOf, seedOf } from '../../svet/bojiste.js';
 import { lordsOf } from '../../svet/tvrdjave.js';
+import { relicEffect } from '../../svet/oblasti.js';
 import { OSOBINE, traitOf, hazardOf } from '../../svet/osobine.js';
-import { cleanUp } from '../../svet/napredak.js';
+import { cleanUp, parOf } from '../../svet/napredak.js';
 
-// ko brani i ko napada: vrsta vojske -> [jedinica, osnovni broj, od kog talasa]. Druga vojska tvrdjave pomaze prvoj.
+// ko brani i ko napada: vrsta vojske -> [jedinica, osnovni broj, od kog talasa, samo u odbrani?]. Druga vojska tvrdjave pomaze prvoj.
 const POOLS = {
-  vojska: [['strazar', 9, 0], ['psoglav', 2.2, 0], ['todorac', 1.6, 2], ['oklopni-div', 0.55, 3]],
-  suma: [['drekavac', 10, 0], ['vukodlak', 2.4, 0], ['ala', 1.5, 1], ['rusalka', 1, 2], ['bauk', 0.7, 3]],
-  aveti: [['avet-zidara', 7, 0], ['vampir', 1.7, 0], ['drekavac', 4, 1], ['bauk', 0.7, 3]],
+  vojska: [['strazar', 9, 0], ['psoglav', 2.2, 0], ['strelac', 2.6, 1], ['todorac', 1.6, 2], ['zastavnik', 0.6, 2], ['ovan', 0.7, 2, true], ['oklopni-div', 0.55, 3]],
+  suma: [['drekavac', 10, 0], ['vukodlak', 2.4, 0], ['ala', 1.5, 1], ['rusalka', 1, 2], ['lesnik', 0.8, 2], ['bauk', 0.7, 3]],
+  aveti: [['avet-zidara', 7, 0], ['vampir', 1.7, 0], ['drekavac', 4, 1], ['mora', 1.8, 1], ['bauk', 0.7, 3]],
 };
 const HELP = { vojska: ['suma', 'aveti'], suma: ['aveti', 'vojska'], aveti: ['suma', 'vojska'] };
 
@@ -30,8 +31,8 @@ const FOE = {
   NATURE_DMG = [45, 70, 100, 130, 165];
 
 // i = redni broj talasa u celoj bici: vise vrsta i vece grupe kako bitka odmice
-function group(pool, i, power) {
-  const list = POOLS[pool].filter(u => u[2] <= i);
+function group(pool, i, power, hold) {
+  const list = POOLS[pool].filter(u => u[2] <= i && (hold || !u[3]));
   return list
     .map(([u, n], k) => [u, Math.round(n * power * (k && (i + k) % 2 ? 0.6 : 1))])
     .filter(([, n]) => n > 0);
@@ -58,9 +59,19 @@ const NAPAD = {
   'sava-savanovic': ['Vampirska noć', 'Sava Savanović je izašao iz vodenice.'],
   vestica: ['Veštičje raskršće', 'Kletve lete izdaleka, priđite joj.'],
   protomajstor: ['Ustanak zidara', 'Protomajstor diže svoje zidare.'],
+  balacko: ['Balačkov megdan', 'Iz jedne glave plamen, iz druge ledeni vetar.'],
+  'veliki-todor': ['Todorova noć', 'Hromi jahač vodi konjicu pravo na kapiju.'],
+  morana: ['Moranina zima', 'Mraz ostaje na tlu. Ne stojte u mestu!'],
+  bascelik: ['Čelični gnev', 'Dok ptica leti, neranjiv je. Oborite pticu!'],
 };
 
-export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
+// strelci na zidinama (pojacanje `strelci`): po dva iza svake kapije, stoje i gadjaju
+const archers = (n, d) =>
+  n > 0
+    ? { count: 2, unit: { model: 'vojnik-luk', hp: 300 + d * 220, dmg: (9 + d * 8) * (1 + (n - 1) * 0.5), armor: 3, speed: 0, range: 8, atkCd: 1.1, attack: 'ranged', projectile: 'strela', dur: 1e6 } }
+    : null;
+
+export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: probe }) {
   const d = Math.min(5, Math.max(1, fort.diff ?? 1)),
     pool = POOLS[fort.pool] ? fort.pool : 'vojska',
     hold = kind === 'odbrana',
@@ -69,13 +80,15 @@ export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
     trait = OSOBINE[traitOf(fort)],
     count = trait.count ?? 1,
     U = cleanUp(up),
+    R = relicEffect(relics),
+    again = 1 + Math.min(20, Math.max(0, round || 0)) * 0.35, // svaki sledeci pohod je tezi
     foe = probe ?? FOE[hold ? 'odbrana' : 'napad'][d - 1]; // probe: samo za merenje (tools/balans.mjs --foe)
   const lords = lordsOf(fort).filter(id => bosses.some(b => b.id === id && b.boss)),
     boss = lords.at(-1),
     bossMult = Object.fromEntries(
       lords.map(id => {
         const b = bosses.find(o => o.id === id);
-        return [id, { hp: (LORD_HP[d - 1] / b.hp) * (trait.boss?.hp ?? 1) * foe.boss, dmg: (LORD_DMG[d - 1] / b.dmg) * (trait.boss?.dmg ?? 1) * foe.dmg }];
+        return [id, { hp: (LORD_HP[d - 1] / b.hp) * (trait.boss?.hp ?? 1) * foe.boss * R.boss * again, dmg: (LORD_DMG[d - 1] / b.dmg) * (trait.boss?.dmg ?? 1) * foe.dmg * again }];
       }),
     ),
     // slabiji bosovi pre glavnog
@@ -92,7 +105,7 @@ export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
     waves: Array.from({ length: a === lords.length - 1 ? 3 : 2 }, () => {
       const n = w++,
         power = (1.05 + n * 0.17) * count;
-      return a % 2 ? mix(group(pool, n, power * 0.65), group(help, n, power * 0.45)) : group(pool, n, power);
+      return a % 2 ? mix(group(pool, n, power * 0.65, true), group(help, n, power * 0.45, true)) : group(pool, n, power, true);
     }),
   }));
   // napad: uz svaki stupanj straza druge vrste i njen zapovednik (poslednji bos ceka kod izvora)
@@ -103,7 +116,7 @@ export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
     const a = i - (stages.length - (lords.length - 1));
     return a >= 0 ? { boss: lords[a], k: k(a) } : null;
   });
-  const cap = Math.min(14, 5 + Math.floor(owned / 4) + Math.floor(U.vojska / 2)),
+  const cap = Math.min(14, 5 + Math.floor(owned / 4) + Math.floor(U.vojska / 2)) + R.cap,
     strong = 1 + U.vojska * 0.15,
     grow = v => ({ base: v.base * strong, perLevel: v.perLevel * strong }),
     tiers = base.army.tiers.map(t => ({ ...t, unit: { ...t.unit, hp: grow(t.unit.hp), dmg: grow(t.unit.dmg) } })),
@@ -116,6 +129,8 @@ export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
     objective: hold ? 'obj.hold' : 'obj.trek',
     economy: { ...pohod.economy, startGold: 500 + (d - 1) * 800 + U.junak * 150 },
     fortDiff: d,
+    par: parOf(kind, d),
+    team: R.team,
     arenaWipe: { wellDamage: 0.34, retry: 15 },
     phases: [
       {
@@ -126,12 +141,12 @@ export function makeBattle({ fort, kind, owned = 1, up, foe: probe }) {
         first: 20 + d * 3,
         bossMult,
         startLevel: 1 + (d - 1) * 4 + U.junak,
-        foe: { hp: foe.hp * (trait.hp ?? 1), dmg: foe.dmg * (trait.dmg ?? 1), speed: trait.speed ?? 1 },
+        foe: { hp: foe.hp * (trait.hp ?? 1) * again, dmg: foe.dmg * (trait.dmg ?? 1) * again, speed: trait.speed ?? 1 },
         gateHp: (trait.gate ?? 1) * (1 - U.sprave * 0.1),
         trait: { name: trait.name, text: trait[kind] },
         nature: { ...hazardOf(fort), dmg: NATURE_DMG[d - 1], every: 24 - d * 2 },
         army: { ...base.army, cap, tiers },
-        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, loss: 0.5, core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
+        ...(hold ? { hold: { ...odbrana.phases[0].hold, every: 20, repair: 0.1 * R.repair, heal: 0.4 * R.repair, archers: archers(U.strelci, d), loss: 0.5, core: { ...odbrana.phases[0].hold.core, hp: (2500 + d * 2500) * wall }, gate: { ...odbrana.phases[0].hold.gate, hp: ((1800 + d * 1100) * wall) / (trait.ram ?? 1) } } } : {}),
         chapters: [
           {
             id: 'bitka',

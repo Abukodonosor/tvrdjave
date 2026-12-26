@@ -358,4 +358,38 @@ const majstorM = human(
   },
 );
 
-export default [agaM, savaM, vesticaM, majstorM, vojskovodjaM, pasa, porcaM, trojanM, prijezdaM, jerinaM];
+const balackoM = human(
+  'balacko',
+  'Balačko vojvoda',
+  { cloth: '#5a2320', cloak: '#1d1a22', skin: '#b98a6a', under: '#8d8f98', hair: '#141116', trim: '#b8793a', steel: '#5f6773' },
+  { eye: '#ffb03a', eyesGlow: true, plate: true, rag: 8, heads: ['head', 'headL', 'headR'], glowColor: '#7fdcff' },
+  ({ m, head, torso, face }) => {
+    const L = face('headL', [1, 15, 7]),
+      R = face('headR', [23, 15, 7]);
+    for (const h of [head, L, R]) {
+      h.ellipsoid(7.5, 13, 7, 7.3, 4.6, 7.2, 'steel').box(1, 11, 2, 14, 11, 12, 'trim');
+      beard(h, true);
+      for (const x of [2, 12]) h.box(x, 15, 6, x + 1, 19, 7, 'trimL'); // rogovi na slemu
+    }
+    L.box(5, 2, 14, 10, 3, 15, 'trimL'); // usta iz kojih bije plamen
+    R.box(5, 2, 14, 10, 3, 15, 'glow'); // usta iz kojih duva led
+    torso.paint(4, 4, 10, 19, 15, 15, 'steelD', 'cloth').box(10, 7, 14, 13, 13, 15, 'trim');
+    mace(m);
+  },
+);
+const todorM = human(
+  'veliki-todor',
+  'Veliki Todor',
+  { cloth: '#2c3340', cloak: '#0f1218', skin: '#5b4636', under: '#a5aebb', hair: '#0d0c10', trim: '#7fa0c0', boot: '#1c1a1a' },
+  { eye: '#8fe6ff', eyesGlow: true, rag: 14, hold: { rx: 35 } },
+  ({ m, head }) => {
+    // konjska glava: duga njuska, usi i griva
+    head.box(4, 1, 12, 11, 7, 15, 'skin').box(4, 1, 15, 11, 5, 15, 'skinD').box(5, 3, 15, 6, 4, 15, 'hairK').box(9, 3, 15, 10, 4, 15, 'hairK');
+    for (const x of [3, 10]) head.box(x, 14, 6, x + 2, 19, 8, 'skin').box(x + 1, 14, 8, x + 1, 18, 8, 'skinD');
+    head.box(6, 4, 0, 9, 18, 4, 'hair').box(6, 15, 4, 9, 18, 11, 'hair');
+    const w = weapon(m, [4, 4, 36], [2, 2, 8]);
+    w.box(1, 1, 0, 2, 2, 30, 'wood').box(0, 0, 29, 3, 3, 35, 'steel').box(1, 1, 35, 2, 2, 35, 'steelL');
+  },
+);
+
+export default [balackoM, todorM, agaM, savaM, vesticaM, majstorM, vojskovodjaM, pasa, porcaM, trojanM, prijezdaM, jerinaM];

@@ -1,7 +1,7 @@
 // Odbrana tvrdjave: poglavlje pohoda (`trek`) u fazi sa `hold`. Tim je unutra, brani izvor (jezgro) iza dve kapije, a
 // talasi dolaze sa juga; posle poslednjeg talasa dolazi boss. Kapije i izvor su nepokretne jedinice nase strane, pa ih
 // neprijatelji nalaze i ruse istim pravilima kao junake. Pali junaci ustaju kod izvora dok on stoji.
-//   phase.hold: { every, repair, core: { model, hp, armor, r }, gate: { model, hp, armor, r }, loss, retry }
+//   phase.hold: { every, repair, heal, archers?: { count, unit }, core: { model, hp, armor, r }, gate: { model, hp, armor, r }, loss, retry }
 //   chapter.acts: [{ name, text, waves: [[[jedinica, broj], ...], ...], boss, k, gold }]: vise napada zaredom, svaki sa bosom
 //   chapter.waves: mesta kapija su arena.stages[].gate, izvor je na arena.bossSpawn
 import { spawnEnemy, spawnSummon } from './spawn.js';
@@ -31,7 +31,26 @@ export function enterHold(s, T, arena) {
   T.t = T.ph.holdFirst ?? 5;
   T.foes = [];
   T.core = post(s, T, H.core, c.x, c.z, arena);
+  T.archers = [];
   T.posts = arena.stages.filter(a => a.gate).map(a => post(s, T, H.gate, a.gate.x, a.gate.z, arena));
+  manWalls(s, T, arena);
+}
+
+// strelci iza kapija (hold.archers): stanu na pocetku i ponovo pred svaki napad; kapija ne mora da stoji
+function manWalls(s, T, arena) {
+  const A = T.ph.hold.archers;
+  if (!A) return;
+  T.archers = T.archers.filter(m => !m.dead);
+  for (const st of arena.stages)
+    for (let i = 0; st.gate && i < A.count; i++) {
+      const x = st.gate.x + (i % 2 ? 2.2 : -2.2),
+        z = st.gate.z - 2.6;
+      if (T.archers.some(m => Math.hypot(m.x - x, m.z - z) < 1)) continue;
+      const ctx = { caster: {}, level: 1, power: 1, mult: 1, side: 0, area: arena.id, tags: [] };
+      const m = spawnSummon(s, ctx, A.unit, x, z);
+      m.face = Math.PI / 2;
+      T.archers.push(m);
+    }
 }
 
 function march(s, T, kind, i, arena, scale, extra = {}) {
@@ -79,7 +98,8 @@ export function tickHold(s, T, ch, arena, dt, say) {
     if (T.act + 1 >= (ch.acts?.length ?? 1)) return 'won';
     // napad odbijen: zlato, popravka i kratak predah pre sledeceg
     for (const h of s.heroes) giveGold(s, h, A.gold ?? 0);
-    for (const p of [T.core, ...T.posts]) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.4);
+    for (const p of [T.core, ...T.posts]) if (!p.dead) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * (T.ph.hold.heal ?? 0.4));
+    manWalls(s, T, arena);
     T.act++;
     T.stage = 0;
     T.state = 'hold';

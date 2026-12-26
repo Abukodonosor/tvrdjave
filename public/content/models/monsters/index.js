@@ -14,8 +14,15 @@ import coil from './coil.js';
 import decoy from './decoy.js';
 
 import { strazar, avet, vojnik1, vojnik2, vojnik3 } from './vojnici.js';
+import { strelac, zastavnik, vojnikLuk, ovan, lesnik, mora } from './opsada.js';
 
 export default [
+  strelac,
+  zastavnik,
+  vojnikLuk,
+  ovan,
+  lesnik,
+  mora,
   strazar,
   avet,
   vojnik1,

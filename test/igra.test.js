@@ -96,7 +96,7 @@ test('riznica: cena, vrh, vezba se ne isplati i pokvaren zapis', () => {
   for (let i = 0; i < MAX; i++) st = buy(st, 'vojska');
   assert.equal(st.up.vojska, MAX);
   assert.equal(buy(st, 'vojska'), null);
-  assert.deepEqual(cleanUp({ vojska: 99, zidine: -3, junak: 'x' }), { vojska: MAX, zidine: 0, sprave: 0, junak: 0 });
+  assert.deepEqual(cleanUp({ vojska: 99, zidine: -3, junak: 'x' }), { vojska: MAX, zidine: 0, strelci: 0, sprave: 0, junak: 0 });
   assert.equal(cleanGold(NaN), 0);
   const r = o => reward({ diff: 3, kind: 'odbrana', won: true, threat: true, ...o });
   assert.ok(r({ threat: false }) < r({ won: false }) + 1 && r({ won: false }) < r({}));

@@ -1,21 +1,20 @@
-// Morana: nepobediva boginja zime za dogadjaj prezivljavanja. Faze idu po vremenu (`after`), jer joj zivot ne
-// pada: prvo mraz i ledenice, pa ledeni zatvor, a na kraju zimski dah koji je prati. Svaki udarac ima upozorenje.
+// Morana: boginja zime, gospodarica tvrdjava na visini. Faze idu po zivotu: prvo mraz i ledenice, pa ledeni zatvor, a na kraju zimski dah koji je prati. Svaki udarac ima upozorenje.
 export default {
   id: 'morana',
   name: 'Morana',
   title: 'Boginja zime i smrti',
   model: 'morana',
   boss: true,
-  invulnerable: true,
-  desc: 'Boginja zime. Ne može se pobediti, samo preživeti.',
+  desc: 'Boginja zime. Gde ona stoji, tu se i vatra ledi.',
   hp: 50000,
   dmg: 150,
   armor: 20,
   speed: 2.4,
   range: 2.0,
   atkCd: 1.5,
-  gold: 0,
-  xp: 0,
+  gold: 340,
+  xp: 1000,
+  hint: 'Morana: ne stojte u mestu, mraz ostaje na tlu. Iz ledenog kruga izađite pre nego što pukne!',
   tags: ['boss', 'winter'],
   radius: 1.0,
   abilities: [
@@ -37,7 +36,7 @@ export default {
               tick: 0.5,
               model: 'mraz',
               effects: [
-                { type: 'damage', atk: 0.3 },
+                { type: 'damage', atk: 0.12 },
                 { type: 'status', status: 'chill', dur: 1.5 },
               ],
             },
@@ -63,7 +62,7 @@ export default {
               shape: 'circle',
               radius: 1.6,
               t: 1,
-              effects: [{ type: 'damage', atk: 0.9 }],
+              effects: [{ type: 'damage', atk: 0.6 }],
             },
           ],
         },
@@ -105,14 +104,14 @@ export default {
           model: 'mraz',
           effects: [
             { type: 'status', status: 'chill', dur: 1.2 },
-            { type: 'damage', atk: 0.15 },
+            { type: 'damage', atk: 0.06 },
           ],
         },
       ],
     },
   ],
   phases: [
-    { after: 40, name: 'Ledeni zatvor', title: 'Ko stoji, taj se zaledi' },
-    { after: 80, name: 'Zimski dah', title: 'Hladnoća je prati', mult: { atkCd: 0.8 }, cast: 3 },
+    { below: 0.65, name: 'Ledeni zatvor', title: 'Ko stoji, taj se zaledi' },
+    { below: 0.3, name: 'Zimski dah', title: 'Hladnoća je prati', mult: { atkCd: 0.8 }, cast: 3 },
   ],
 };
