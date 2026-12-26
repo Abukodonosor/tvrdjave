@@ -237,3 +237,23 @@ test('novi bosovi: svako ima bar tri razlicite vrste poteza i nijedan par nema i
   }
   assert.equal(kinds.size, 9);
 });
+
+test('izbor uz karticu: magija otvara samo svoje pojacanje, drugi dodir zatvara, dugme vraca na sve', () => {
+  const n = (id, type, slot) => ({ id, branch: slot < 0 ? 4 : slot, type, slot, max: 1, name: id, desc: '' }),
+    tree = [n('u0', 'unlock', 0), n('r0', 'rank', 0), n('u1', 'unlock', 1), n('hp', 'stats', -1)],
+    sent = [],
+    P = createPicks({ send: m => sent.push(m) });
+  P.set({ tree, tal: { p: 2, got: [1, 0, 0, 0], can: [1, 3], need: [1, 1, 9, 1], first: false, left: 0 } });
+  assert.deepEqual([...P.slots], [0], 'plus samo na magiji koja moze da se pojaca');
+  P.focus(0);
+  assert.ok(P.open && P.sel === 'tr0');
+  assert.deepEqual(P.list().groups.map(g => [g.id, g.rows.map(r => r.name)]), [['slot', ['r0', 'u0']]]);
+  assert.ok(P.take() && sent[0].node === 'r0');
+  P.focus(1); // jos zakljucana: vidi se sta ceka, ali nema sta da se uzme
+  assert.ok(P.open && P.sel === null && !P.take());
+  P.toggleAll();
+  assert.equal(P.list().groups[0].id, 'tal');
+  P.focus(1);
+  P.focus(1);
+  assert.equal(P.open, false);
+});

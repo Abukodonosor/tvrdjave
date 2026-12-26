@@ -238,7 +238,11 @@ body.strat .st-mini .big-minimap {
 .st-cmd.ready {
   box-shadow: inset 0 0 0 1px #ffd98a;
 }
-body.strat .hp-pick,
+/* izbor izlazi tik iznad portreta junaka u donjoj traci */
+body.strat .hp-pick {
+  left: 12rem;
+  bottom: calc(var(--bar) + 0.4rem);
+}
 body.strat #host-panels .tdp {
   left: 0.6rem;
   top: 4.6rem;

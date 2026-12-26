@@ -219,11 +219,11 @@ export function createPhoneUI(root, opts = {}) {
     render();
   });
   const autoChip = h('span', { class: 'chip auto-chip', text: 'AUTO', hidden: '' });
-  const icons = h('div', { class: 'icons' }, autoBtn, recallBtn, talBtn, toolsBtn, shopBtn, mapBtn, modeBtn, gear);
+  const icons = h('div', { class: 'icons' }, autoBtn, recallBtn, toolsBtn, shopBtn, mapBtn, modeBtn, gear);
   const top = h(
     'div',
     { class: 'top' },
-    h('div', { class: 'stat' }, slotChip, h('div', { class: 'bars' }, hpBar.el, xpBar.el), goldEl, transChip, autoChip),
+    h('div', { class: 'stat' }, slotChip, h('div', { class: 'bars' }, hpBar.el, xpBar.el), goldEl, talBtn, transChip, autoChip),
     icons,
   );
 

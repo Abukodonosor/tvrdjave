@@ -950,7 +950,7 @@ button.pk-choose.chosen {
   background: var(--gold);
 }
 .bars {
-  width: clamp(90px, 24vw, 210px);
+  width: clamp(80px, 19vw, 190px);
   flex-shrink: 1;
   display: flex;
   flex-direction: column;
@@ -2091,14 +2091,14 @@ button.sell {
 }
 
 /* =====================================================================================================
-   izbor (picks.js): uzak spisak preko torbe; iznad luka magija, pa palice i magije rade dok je otvoren
+   izbor (picks.js): uzak spisak ispod moje kartice; iznad polja leve palice, pa palice i magije rade dok je otvoren
    ===================================================================================================== */
 .picks {
   position: absolute;
   top: 50px;
-  right: 6px;
-  width: 232px;
-  max-height: 146px;
+  left: 6px;
+  width: 236px;
+  max-height: 150px;
   display: flex;
   flex-direction: column;
   padding: 4px 6px 6px;
@@ -2111,20 +2111,55 @@ button.sell {
 .mates[hidden] {
   display: none;
 }
-.swap .picks {
-  right: auto;
-  left: 6px;
-}
 .picks .ph {
-  gap: 8px;
-}
-.picks .ph h2 {
-  font-size: 13px;
+  gap: 6px;
 }
 .picks .close {
+  margin-left: auto;
   min-width: 40px;
-  min-height: 28px;
+  min-height: 34px;
   padding: 0;
+}
+/* zvezda na mojoj kartici i magije u zaglavlju panela */
+.stat .tal-btn {
+  pointer-events: auto;
+  flex: none;
+}
+.pk-slots {
+  display: flex;
+  gap: 4px;
+}
+.picks button.pk-slot-b {
+  position: relative;
+  width: 36px;
+  min-width: 36px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #26212e;
+  border: 2px solid #5a5262;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.picks button.pk-slot-b.on {
+  border-color: var(--gold);
+  background: #3a3346;
+}
+.pk-slot-b.up::after {
+  content: '+';
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 12px;
+  color: #0d2210;
+  background: #7be07b;
+  border-radius: 4px;
 }
 .pk-left {
   font-size: 11px;

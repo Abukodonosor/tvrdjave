@@ -1,5 +1,5 @@
 // Kolona akcija igraca za racunarom (veliki ekran, WASD): jedna uska vertikalna kolona uz levu ivicu, ikonice jedna
-// ispod druge, svaka sa jasnom ikonicom, znackom tastera, kratkim natpisom i brojacem: T talenti, G gradnja (samo TD),
+// ispod druge, svaka sa jasnom ikonicom, znackom tastera, kratkim natpisom i brojacem: G gradnja (samo TD),
 // E prodavnica, F torba, R povratak. Stanja se vide: otvoreno (zlatno), trazi paznju (tacka i kratak sjaj), nedostupno
 // (sivo). Klik je isto sto i taster. Uz ivicu, ne pokriva igru; skuplja se strelicom i to se pamti.
 // actionModel je CIST (testira se u node-u); createActionCol samo crta i javlja klik (onAct(id)).
@@ -8,7 +8,6 @@ import { glyphEl } from '../phone/icons.js';
 
 const TEXT = {
   sr: {
-    talents: 'Talenti',
     build: 'Gradnja',
     shop: 'Prodavnica',
     inv: 'Torba',
@@ -17,7 +16,6 @@ const TEXT = {
     show: 'Prikaži ikonice',
   },
   en: {
-    talents: 'Talents',
     build: 'Build',
     shop: 'Shop',
     inv: 'Bag',
@@ -27,7 +25,6 @@ const TEXT = {
   },
 };
 const ACTIONS = [
-  { id: 'talents', key: 'T', icon: 'star' },
   { id: 'build', key: 'G', icon: 'tools' },
   { id: 'shop', key: 'E', icon: 'shop' },
   { id: 'inv', key: 'F', icon: 'bag' },
@@ -36,7 +33,7 @@ const ACTIONS = [
 export const ACTION_KEYS = Object.fromEntries(ACTIONS.map(a => [a.id, a.key]));
 export const COL_KEY = 'tda.actcol'; // localStorage: '0' = skupljena
 
-// v = viewFor(s, host) ili null; open = { talents, build, shop, inv } sta je otvoreno.
+// v = viewFor(s, host) ili null; open = { build, shop, inv } sta je otvoreno.
 // Vraca [{ id, key, title, count, attn, on, off }]; gradnja postoji samo u TD-u (u opsadi nema zabune).
 export function actionModel(v, open = {}, lang = 'sr') {
   if (!v?.hero) return [];
@@ -46,11 +43,7 @@ export function actionModel(v, open = {}, lang = 'sr') {
     const row = { id: a.id, key: a.key, icon: a.icon, title: `${t(a.id)} (${a.key})`, count: '', attn: false };
     row.on = !!open[a.id];
     row.off = false;
-    if (a.id === 'talents') {
-      // broj svega sto ceka na izbor (talenti, poboljsanje, zelja): miran broj, bez tacke i sjaja
-      if (!v.talents) continue;
-      row.count = open.picks > 0 ? String(open.picks) : '';
-    } else if (a.id === 'build') {
+    if (a.id === 'build') {
       const td = v.td;
       if (!td) continue;
       row.count = td.cap ? `${td.towers}/${td.cap}` : String(td.towers ?? 0);

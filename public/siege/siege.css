@@ -911,6 +911,89 @@ kbd {
   width: auto;
   height: 1.45rem;
 }
+/* moja kartica: magije i zvezda su dugmad; + znaci da magija moze da se otkljuca ili pojaca */
+.pcard.me .pc-foot {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+.pcard.me button {
+  position: relative;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-shadow: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pcard.me .ab:hover,
+.pcard.me .pc-pick:hover {
+  filter: brightness(1.25);
+}
+.pcard.me .ab.up::after {
+  content: '+';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  font-size: 0.55rem;
+  font-weight: 900;
+  line-height: 0.52rem;
+  text-align: center;
+  text-shadow: none;
+  color: #0d2210;
+  background: #7be07b;
+  border-radius: 0 0 0 0.15rem;
+}
+.pcard.me .ab.up.locked {
+  filter: grayscale(0.5);
+  opacity: 0.8;
+}
+.pcard.me .ab.sel,
+.pcard.me .pc-pick.on {
+  outline: 0.12rem solid var(--gilt-hi);
+}
+.pc-pick {
+  flex: none;
+  width: 1.5rem;
+  background: linear-gradient(180deg, #2c2433, #17131c);
+  border: 0.1rem solid var(--ink);
+  border-radius: 0.15rem;
+  box-shadow: 0 0 0 0.06rem #7a5a32;
+}
+.pc-pick[hidden] {
+  display: none;
+}
+.pc-pick i {
+  font-size: 0.85rem;
+  font-style: normal;
+  color: #8f8576;
+}
+.pc-pick.has i {
+  color: var(--gold);
+}
+.pc-pick kbd {
+  position: absolute;
+  left: 0.08rem;
+  bottom: -0.05rem;
+  font-size: 0.45rem;
+  font-weight: 900;
+  color: var(--silver);
+}
+.pc-pick em {
+  position: absolute;
+  top: 0;
+  right: 0.08rem;
+  font-size: 0.5rem;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--gold);
+}
+/* i dok junak ustaje moze da se bira: natpis ne pokriva donji red */
+.pcard.me .dead-ov {
+  bottom: 1.8rem;
+}
 .pcard.flash {
   animation: lvlflash 0.35s steps(2) 4;
 }
@@ -1619,14 +1702,14 @@ kbd {
   border: 0.1rem solid var(--ink);
   border-radius: 0.12rem;
 }
-/* ---------------- izbor (T): talenti, poboljsanje i zelja u uskom panelu uz levu kolonu (pick-panel.js) */
+/* ---------------- izbor (T): talenti, poboljsanje i zelja u uskom panelu tik uz moju karticu, dole levo (pick-panel.js) */
 .hp-pick {
-  z-index: 4;
-  left: 5rem;
-  top: 7rem;
+  z-index: 6;
+  left: 10.4rem;
+  bottom: 0.4rem;
   width: 13.5rem;
-  max-height: min(19rem, calc(100vh - 21rem));
-  min-height: 7rem;
+  max-height: min(16rem, 46vh);
+  min-height: 5.4rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

@@ -130,4 +130,7 @@ async function alone(mobile) {
   assert.deepEqual(c.problems, []);
   await c.close();
 }
-Promise.all([alone(false), alone(true)]).then(() => process.exit(0));
+// uvek jedan po jedan: vise Chrome-ova odjednom preoptereti racunar
+alone(false)
+  .then(() => alone(true))
+  .then(() => process.exit(0));

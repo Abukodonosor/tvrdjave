@@ -56,9 +56,6 @@ async function shot(id) {
 const twice = id => shot(id).catch(() => shot(id)).catch(e => ((process.exitCode = 1), console.log(id, 'NIJE USPELO', e.message)));
 (async () => {
   const ids = process.argv.slice(2);
-  // cetiri radnika uzimaju redom, da spora tvrdjava ne zadrzava ostale
-  await Promise.all(Array.from({ length: 4 }, async () => {
-    while (ids.length) await twice(ids.shift());
-  }));
+  for (const id of ids) await twice(id); // jedan Chrome u isto vreme
   process.exit();
 })();

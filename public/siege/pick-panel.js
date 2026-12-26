@@ -1,4 +1,4 @@
-// Panel izbora na racunaru (taster T ili ikonica): uzak, uz levu kolonu, nikad preko sredine i nikad sam od sebe.
+// Panel izbora na racunaru (taster T, zvezda ili magija na mojoj kartici): uzak, tik uz karticu dole levo, nikad sam od sebe.
 // Dok je otvoren: 7 8 9 oznace red, Enter uzima. Sta se bira i kako odlucuje engine/ui/izbori.js.
 import { tx } from './lang.js';
 import { el, esc, setHtml, setHidden, setText } from './ui-dom.js';
@@ -42,7 +42,7 @@ export function createPickPanel({ root, send = () => {} }) {
     let k = 0;
     setHtml(
       list,
-      (m.groups.length && m.count ? '' : `<p class="pk-none">${esc(tx('pick.none'))}</p>`) +
+      ((m.groups.length && m.count) || P.slot >= 0 ? '' : `<p class="pk-none">${esc(tx('pick.none'))}</p>`) +
         m.groups
           .map((g, gi) => {
             const rows = g.rows
@@ -59,7 +59,7 @@ export function createPickPanel({ root, send = () => {} }) {
             return `<h4>${esc(tx(`pick.${g.id}`, { n: g.n ?? '' }))}</h4>${rows}`;
           })
           .join('') +
-        `<button type="button" class="pk-all" data-pk="all">${esc(tx(P.all ? 'pick.less' : 'pick.all'))}</button>`,
+        `<button type="button" class="pk-all" data-pk="all">${esc(tx(P.slot >= 0 ? 'pick.back' : P.all ? 'pick.less' : 'pick.all'))}</button>`,
     );
   }
 
@@ -80,6 +80,16 @@ export function createPickPanel({ root, send = () => {} }) {
     toggle(v) {
       P.toggle(v);
       draw();
+    },
+    focus(slot) {
+      P.focus(slot);
+      draw();
+    },
+    get slots() {
+      return P.slots;
+    },
+    get slot() {
+      return P.open ? P.slot : -1;
     },
     get open() {
       return P.open;

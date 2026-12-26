@@ -42,6 +42,6 @@ async function run(job) {
   await c.close();
 }
 (async () => {
-  for (let i = 0; i < list.length; i += 2) await Promise.all(list.slice(i, i + 2).map(run));
+  for (const job of list) await run(job); // jedan Chrome u isto vreme
   process.exit(0);
 })();

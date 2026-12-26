@@ -106,15 +106,13 @@ export function createHud(opts) {
     toScreen: (x, y, z) => opts.toScreen?.(x, y, z) ?? null,
   });
   const pickPanel = createPickPanel({ root: $('host-panels'), send: m => send?.(m) });
-  // kolona akcija racunara (T G E F R) uz levu ivicu; klik je isto sto i taster
+  // kolona akcija racunara (G E F R; talenti su na mojoj kartici) uz levu ivicu; klik je isto sto i taster
   const actCol = createActionCol({
     lang: getLang,
     onAct: id => (id === 'recall' ? send?.({ k: 'recall' }) : api.panel(id)),
   });
   $('host-panels').append(actCol.el);
   const actOpen = () => ({
-    talents: pickPanel.open,
-    picks: pickPanel.count,
     build: host.buildOpen,
     shop: host.shopOpen,
     inv: host.invOpen,
@@ -333,6 +331,12 @@ export function createHud(opts) {
   };
 
   // ---------------- kartice igraca
+  // dugme na kartici: posle klika ne zadrzava tastaturu, inace bi ga Enter i razmak ponovo pritiskali
+  function cardButton(b, f) {
+    b.type = 'button';
+    b.addEventListener('pointerdown', e => e.stopPropagation());
+    b.addEventListener('click', e => (e.stopPropagation(), b.blur(), f()));
+  }
   function buildCards(list, s) {
     const root = $('h-players');
     root.textContent = '';
@@ -360,18 +364,23 @@ export function createHud(opts) {
         abils = h.def.abilities.slice(0, 4).map((ab, i) => {
           const mk = el('span', 'mk', abilityMark(ab.name)),
             num = el('b', 'cdn'),
-            a = el('div', `ab tone-${abilityTone(ab.tags)}${i === 3 ? ' ult' : ''}`, [
+            a = el(isHost ? 'button' : 'div', `ab tone-${abilityTone(ab.tags)}${i === 3 ? ' ult' : ''}`, [
               mk,
               el('i', 'sweep'),
               num,
               isHost ? el('kbd', '', CAST_LABELS[i]) : null,
             ]);
-          a.title = ab.name;
+          a.title = isHost ? tx('card.abil', { name: ab.name }) : ab.name;
+          if (isHost) cardButton(a, () => pickPanel.focus(i));
           return { a, num, wasReady: true };
         });
       const autoTag = el('span', 'auto-tag', tx('autoBadge')),
         tal = el('span', 'tal-chip');
       tal.hidden = true;
+      // moja kartica: zvezda (T) otvara sve izbore, a magija svoje pojacanje; panel izlazi tik uz karticu
+      const pickN = el('em'),
+        pick = isHost ? el('button', 'pc-pick', [el('i', '', '★'), el('kbd', '', 'T'), pickN]) : null;
+      if (pick) (cardButton(pick, () => pickPanel.toggle()), (pick.title = `${tx('tal.title')} (T)`));
       const dead = el('div', 'dead-ov'),
         card = el('div', `pcard${isHost ? ' me' : ''}`, [
           el('div', 'pc-head', [lvl, main, autoTag, tal, tf, gold]),
@@ -384,6 +393,7 @@ export function createHud(opts) {
               'abils',
               abils.map(x => x.a),
             ),
+            pick,
           ]),
           dead,
         ]);
@@ -404,6 +414,8 @@ export function createHud(opts) {
         kbT: 0,
         gold,
         tal,
+        pick,
+        pickN,
         abils,
         dead,
         autoTag,
@@ -440,7 +452,15 @@ export function createHud(opts) {
       }
       setText(c.gold, compact(h.gold));
       const tp = h.tal && !o.auto?.has(p.id) ? h.tal.points : 0;
-      // racunar ima talente u koloni akcija (T), pa ih kartica pokazuje samo za druge igrace
+      if (c.pick) {
+        const n = pickPanel.count;
+        setText(c.pickN, n || '');
+        setClass(c.pick, 'has', n > 0);
+        setClass(c.pick, 'on', pickPanel.open && pickPanel.slot < 0);
+        setHidden(c.pick, !h.tal);
+      }
+      const ups = c.pick ? pickPanel.slots : null;
+      // moja kartica ima dugme sa zvezdom, a tudje samo broj neiskoriscenih poena
       setText(c.tal, tp ? `★ ${tp}` : '');
       setHidden(c.tal, !tp || p.id === hostId);
       setText(c.dead, h.dead ? `✝ ${tx('respawn', { s: Math.ceil(realSec(Math.max(0, h.respawnT))) })}` : '');
@@ -452,6 +472,7 @@ export function createHud(opts) {
         setText(x.num, cdText(realSec(cd)));
         setClass(x.a, 'ready', ready);
         setClass(x.a, 'locked', !isOpen(h, i));
+        if (ups) (setClass(x.a, 'up', ups.has(i)), setClass(x.a, 'sel', pickPanel.slot === i));
         if (ready && !x.wasReady) replay(x.a, 'pop');
         x.wasReady = ready;
       });
