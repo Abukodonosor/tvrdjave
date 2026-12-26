@@ -75,7 +75,7 @@ export function createNameTags(root, { text, now = () => performance.now(), onPi
         const mine = !!(onPick && it.pickable);
         t.mark.hidden = !it.mark || mine;
         if (it.mark && !mine) put(t.mark, text.pick(it.mark));
-        if (it.level) put(t.lv, it.mark ? `★ ${it.level}` : String(it.level));
+        if (it.level) put(t.lv, it.mark ? `${it.level} ★` : String(it.level));
         t.lv.hidden = !it.level;
         t.lv.style.borderColor = it.color;
         t.lv.classList.toggle('click', mine);

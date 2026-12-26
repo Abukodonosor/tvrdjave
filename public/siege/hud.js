@@ -21,8 +21,7 @@ import {
 } from './ui-format.js';
 import { createHostPanels } from './ui-host.js';
 import { createActionCol } from './action-col.js';
-import { createVotePanel } from './vote-panel.js';
-import { createTalentPanel } from './talent-panel.js';
+import { createPickPanel } from './pick-panel.js';
 import { treeView, isOpen } from '../engine/sim/talents.js';
 import { minimapLayout } from './minimap.js';
 import { createProgress } from './progress.js';
@@ -106,8 +105,7 @@ export function createHud(opts) {
     send: m => send?.(m),
     toScreen: (x, y, z) => opts.toScreen?.(x, y, z) ?? null,
   });
-  const votePanel = createVotePanel({ root: $('host-panels'), send: m => send?.(m) });
-  const talentPanel = createTalentPanel({ root: $('host-panels'), send: m => send?.(m) });
+  const pickPanel = createPickPanel({ root: $('host-panels'), send: m => send?.(m) });
   // kolona akcija racunara (T G E F R) uz levu ivicu; klik je isto sto i taster
   const actCol = createActionCol({
     lang: getLang,
@@ -115,7 +113,8 @@ export function createHud(opts) {
   });
   $('host-panels').append(actCol.el);
   const actOpen = () => ({
-    talents: talentPanel.open,
+    talents: pickPanel.open,
+    picks: pickPanel.count,
     build: host.buildOpen,
     shop: host.shopOpen,
     inv: host.invOpen,
@@ -317,8 +316,8 @@ export function createHud(opts) {
       if (e.code === 'KeyV') toggleModels();
       return;
     }
-    // 7/8/9: prvo zelja (kratko traje), pa poboljsanje nivoa
-    if (mode === 'game' && (votePanel.key(e.code) || talentPanel.key(e.code) || host.key(e.code))) e.preventDefault();
+    // 7/8/9 i Enter samo dok je panel izbora otvoren
+    if (mode === 'game' && pickPanel.key(e.code)) e.preventDefault();
   });
 
   // ---------------- natpis
@@ -344,9 +343,9 @@ export function createHud(opts) {
         names = displayNames(p.name, h.name);
       const lvl = el('span', 'lvl'),
         main = el('b', 'main', names.main),
-        sub = el('small', 'sub', names.sub),
-        tf = el('span', 'tf', `★ ${tx('transformed')}`),
+        tf = el('span', 'tf', '★'),
         rank = badgeOf(p);
+      main.title = names.sub ? `${names.main}, ${names.sub}` : names.main;
       if (rank) main.append(el('i', 'rank', `T${rank}`));
       const hpFill = el('i'),
         hpTxt = el('span'),
@@ -370,16 +369,16 @@ export function createHud(opts) {
           a.title = ab.name;
           return { a, num, wasReady: true };
         });
-      const tal = el('span', 'tal-chip');
+      const autoTag = el('span', 'auto-tag', tx('autoBadge')),
+        tal = el('span', 'tal-chip');
       tal.hidden = true;
       const dead = el('div', 'dead-ov'),
         card = el('div', `pcard${isHost ? ' me' : ''}`, [
-          el('div', 'pc-head', [lvl, el('div', 'names', [main, sub]), tal, tf]),
+          el('div', 'pc-head', [lvl, main, autoTag, tal, tf, gold]),
           hp,
           xp,
           kb,
           el('div', 'pc-foot', [
-            gold,
             el(
               'div',
               'abils',
@@ -388,10 +387,7 @@ export function createHud(opts) {
           ]),
           dead,
         ]);
-      const tag = el('span', 'kb-tag', isHost ? tx('keyboard') : p.bot ? tx('bot') : '');
-      tag.hidden = !isHost && !p.bot;
-      const autoTag = el('span', 'auto-tag', tx('autoBadge'));
-      card.append(tag, autoTag);
+      tf.title = tx('transformed');
       card.dataset.id = p.id;
       setStyle(card, '--pc', p.color);
       root.append(card);
@@ -650,9 +646,8 @@ export function createHud(opts) {
       cdMax.clear();
       host.reset();
       actCol.update(null);
-      votePanel.update(null);
-      talentPanel.toggle(false);
-      talentPanel.update(null, null);
+      pickPanel.toggle(false);
+      pickPanel.update(null, null, null);
       if (m === 'lobby') api.lobby(lastList);
     },
     // cfg: { hostPlays, botCount, fillBots, bots } (bots = koliko ce botova popuniti mesta na Enter)
@@ -911,16 +906,14 @@ export function createHud(opts) {
       }
       // paneli racunara kao igraca: pogled 10x u sekundi (isti kao telefonu)
       const me = s.players[hostId] && players.has(hostId) && o.hostActive !== false;
-      const who = pid => players.get(pid)?.name || s.players[pid]?.name || '';
-      votePanel.update(s.over ? null : voteView(s, me ? hostId : null), !!me, who);
-      if (!me) (host.update(null), talentPanel.update(null, null), actCol.update(null));
+      if (!me) (host.update(null), pickPanel.update(null, null, null), actCol.update(null));
       else if (ms - hostViewAt > 100) {
         hostViewAt = ms;
         hostView = viewFor(s, hostId);
         host.update(s.over ? null : hostView);
         const h = s.players[hostId];
         if (tree.h !== h) tree = { h, t: treeView(h) };
-        talentPanel.update(tree.t, s.over ? null : hostView.talents);
+        pickPanel.update(tree.t, s.over ? null : hostView, voteView(s, hostId));
         actCol.update(s.over ? null : hostView, actOpen());
       }
       if (s.over && !endShown) ((endShown = true), showEnd(s, list));
@@ -928,8 +921,8 @@ export function createHud(opts) {
     // --- racunar kao igrac (main.js ih vezuje za desktop ulaz)
     // desktop.onPanel: 'shop' | 'inv' | null
     panel: name => {
-      if (name === 'talents') return talentPanel.toggle();
-      if (!name) talentPanel.toggle(false);
+      if (name === 'talents') return pickPanel.toggle();
+      if (!name) pickPanel.toggle(false);
       host.panel(name);
     },
     // klik na tlo { x, z } (posle pickGround): true = otvorena prodavnica, klik ne zakljucava metu
@@ -938,7 +931,7 @@ export function createHud(opts) {
     tdKey: code =>
       mode === 'game' &&
       !!hostView &&
-      !(/^Digit[789]$/.test(code) && (hostView.vote || hostView.choice || hostView.talents?.first)) &&
+      !pickPanel.open &&
       host.tdKey(code),
     get buildOpen() {
       return mode === 'game' && !!hostView && host.buildOpen;

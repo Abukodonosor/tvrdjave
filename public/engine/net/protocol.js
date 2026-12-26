@@ -671,6 +671,8 @@ export function parseView(d) {
             color: typeof t[2] === 'string' && COLOR_RE.test(t[2]) ? t[2] : '#ffffff',
             level: Math.round(numIn(t[3], 1, 99, 1)),
             mark: Math.round(numIn(t[4], 0, 99, 0)),
+            hp: numIn(t[5], 0, 1, 1),
+            me: t[6] === 1,
           }
         : null,
     ),

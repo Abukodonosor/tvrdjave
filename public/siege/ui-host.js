@@ -13,7 +13,6 @@ import { createTdSel } from '../engine/ui/td-sel.js';
 import { ITEM_LABELS } from '../engine/input/desktop.js';
 
 // predmete (Z X C V B N) obradjuje desktop.js; ovde samo izbor poboljsanja
-const CHOICE_KEYS = ['Digit7', 'Digit8', 'Digit9'];
 
 // Stablo recepta kao ugnjezdena lista: deo koji junak ima je oznacen i ne siri se dalje.
 function treeHtml(n) {
@@ -34,9 +33,8 @@ const offerCard = (content, it) => ({
 // toScreen(x, y, z) -> { x, y } u pikselima prozora ili null: panel izabrane kule stoji uz nju
 export function createHostPanels({ root, map = null, content = null, send = () => {}, toScreen = () => null }) {
   const shopEl = el('div', 'hp-shop panel-box'),
-    invEl = el('div', 'hp-inv panel-box'),
-    choiceEl = el('div', 'hp-choice panel-box');
-  shopEl.hidden = invEl.hidden = choiceEl.hidden = true;
+    invEl = el('div', 'hp-inv panel-box');
+  shopEl.hidden = invEl.hidden = true;
   const kule = new Map((content?.modes ?? []).flatMap(m => m.td?.towers ?? []).map(d => [d.id, d]));
   const tdp = createTdPanel({ send, info: id => kule.get(id), lang: getLang, keys: true });
   // panel izabrane kule: desno od nje (levo kad nema mesta), uvek ceo na ekranu
@@ -53,7 +51,7 @@ export function createHostPanels({ root, map = null, content = null, send = () =
     box.style.top = `${Math.round(Math.max(64, Math.min(H - h - 8, y)))}px`;
   };
   const tds = createTdSel({ send, lang: getLang, keys: true, place: placeSel });
-  root.append(shopEl, invEl, choiceEl, tdp.el, tds.el);
+  root.append(shopEl, invEl, tdp.el, tds.el);
   let view = null,
     shopOpen = false,
     shopId = undefined, // id kule koja je otvorena klikom ili karticom (undefined = prva u dometu)
@@ -75,7 +73,7 @@ export function createHostPanels({ root, map = null, content = null, send = () =
     if (a === 'close') shopOpen = false;
     if (a === 'sel' || a === 'tab' || a === 'close') api.update(view);
   };
-  for (const e of [shopEl, invEl, choiceEl]) e.addEventListener('click', act);
+  for (const e of [shopEl, invEl]) e.addEventListener('click', act);
   // dvoklik na predmet = kupi; prelaz misem = pokazi opis (bez klika, citljivo sa kauca)
   shopEl.addEventListener('dblclick', e => {
     const b = e.target.closest('[data-act="sel"]');
@@ -213,29 +211,12 @@ export function createHostPanels({ root, map = null, content = null, send = () =
     );
   }
 
-  function drawChoice() {
-    const c = view.choice;
-    setHidden(choiceEl, !c);
-    if (!c) return;
-    setHtml(
-      choiceEl,
-      `<div class="ph"><b>${esc(tx('choose'))}</b><span class="lvl-chip">${esc(tx('levelShort'))}${c.level ?? ''}</span></div>` +
-        `<div class="choices">${(c.options ?? [])
-          .slice(0, 3)
-          .map(
-            (o, i) =>
-              `<button class="choice" data-act="choose" data-option="${esc(o.id)}"><kbd>${i + 7}</kbd><b>${esc(o.name)}</b><small>${esc(o.desc ?? '')}</small></button>`,
-          )
-          .join('')}</div><p class="keys">${esc(tx('chooseHint'))}</p>`,
-    );
-  }
-
   const api = {
     // v = viewFor(s, hostId) ili null (racunar ne igra / nema junaka)
     update(v) {
       view = v;
       if (!v) {
-        for (const e of [shopEl, invEl, choiceEl]) setHidden(e, true);
+        for (const e of [shopEl, invEl]) setHidden(e, true);
         tdp.update(null);
         tds.update(null);
         return;
@@ -247,7 +228,6 @@ export function createHostPanels({ root, map = null, content = null, send = () =
       wasNear = near;
       drawShop();
       drawInv();
-      drawChoice();
       tdp.update(v.td, v.hero.gold);
       // panel izabrane kule samo dok traka gradnje nije otvorena
       tds.update(tdp.open ? null : (v.td?.sel ?? null), v.hero.gold);
@@ -283,23 +263,13 @@ export function createHostPanels({ root, map = null, content = null, send = () =
       if (view) api.update(view);
       return true;
     },
-    // tasteri koje desktop ne koristi: 7/8/9 izbor poboljsanja; vraca true ako je obradjen
-    key(code) {
-      if (!view) return false;
-      const c = CHOICE_KEYS.indexOf(code);
-      if (c >= 0 && view.choice?.options?.[c]) {
-        send({ k: 'choose', option: view.choice.options[c].id });
-        return true;
-      }
-      return false;
-    },
     reset() {
       shopOpen = invOpen = false;
       view = null;
       sel = null;
       tdp.reset();
       tds.reset();
-      for (const e of [shopEl, invEl, choiceEl]) setHidden(e, true);
+      for (const e of [shopEl, invEl]) setHidden(e, true);
     },
     // nova mapa (mod igre bira mapu): klik na kulu prodavnice gleda nju
     setMap(m) {

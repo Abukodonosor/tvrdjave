@@ -14,6 +14,7 @@ import { POJACANJA, MAX, buy, cost, cleanUp, cleanGold, reward, starsOf, cleanSt
 import { OBLASTI, relicsOf, relicEffect } from '../public/svet/oblasti.js';
 import { spawnEnemy } from '../public/engine/sim/spawn.js';
 import { OSOBINE, OPASNOSTI, traitOf, hazardOf } from '../public/svet/osobine.js';
+import { createPicks } from '../public/engine/ui/izbori.js';
 import { playMatch } from '../public/engine/sim/bot.js';
 
 const setup = (fort, kind) => {
@@ -170,4 +171,25 @@ test('ovan ne gleda junaka nego kapiju, a strelci stoje iza nje; srusena kapija 
   T.foes = [];
   siegeTick(s, STEP);
   assert.ok(T.act === 1 && !T.posts[0].dead && T.posts[0].hp < T.posts[0].maxHp);
+});
+test('izbori: jedan spisak za sve ponude, bez samootvaranja, zatvara se posle poslednjeg', () => {
+  const sent = [],
+    P = createPicks({ send: m => sent.push(m), now: () => sent.length * 1000 });
+  const vote = { opts: [{ id: 'a', name: 'A', desc: '' }], left: 12, mine: null },
+    choice = { level: 4, options: [{ id: 'x', name: 'X', desc: '' }] };
+  P.set({ vote, choice });
+  assert.equal(P.open, false, 'ponuda ne otvara panel');
+  assert.equal(P.count, 2);
+  assert.deepEqual(P.list().groups.map(g => g.id), ['vote', 'choice']);
+  P.toggle();
+  assert.ok(P.mark(0) && P.take());
+  assert.deepEqual(sent[0], { k: 'vote', option: 0 });
+  P.set({ vote: { ...vote, mine: 0 }, choice });
+  assert.ok(P.open && P.take(`c4:x`));
+  P.set({});
+  assert.equal(P.open, false);
+});
+test('ponude ne uzimaju same usred borbe', () => {
+  const md = makeBattle({ fort: FORTS[1], kind: 'napad' });
+  assert.ok(md.upgrades.auto >= 300 && md.talents.first >= md.phases[0].first && md.wishes.vote >= 30);
 });

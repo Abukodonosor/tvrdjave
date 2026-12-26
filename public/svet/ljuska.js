@@ -138,9 +138,8 @@ function drawTreasury() {
         const n = S.up[id],
           top = n >= MAX;
         return (
-          `<li><div><b>${p.name}</b> <span class="meta">nivo ${n} od ${MAX}</span><p>${n ? p.text(n) : 'Još nema pojačanja.'}</p>` +
-          (top ? '' : `<p class="meta">Sledeći nivo: ${p.text(n + 1)}</p>`) +
-          `</div><button data-up="${id}"${top || S.gold < cost(n) ? ' disabled' : ''}>${top ? 'Najviši nivo' : `Kupi za ${cost(n)}`}</button></li>`
+          `<li><div><b>${p.name}</b> <span class="pips" aria-label="nivo ${n} od ${MAX}">${'●'.repeat(n)}${'○'.repeat(MAX - n)}</span><p class="meta">${p.text(top ? n : n + 1)}</p>` +
+          `</div><button data-up="${id}"${top || S.gold < cost(n) ? ' disabled' : ''}>${top ? 'Najviši' : `Kupi ${cost(n)}`}</button></li>`
         );
       })
       .join('') +

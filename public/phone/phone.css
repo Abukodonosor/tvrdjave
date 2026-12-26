@@ -1662,109 +1662,6 @@ button.sell {
   opacity: 0.85;
 }
 
-/* glasanje: traka gore u sredini; palice i magije ostaju slobodne */
-.ov.vote {
-  position: absolute;
-  top: 56px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(500px, calc(100vw - 330px)); /* izmedju mini-mape i torbe */
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 5px 7px 6px;
-  background: #1b2036f2;
-  border: 3px solid var(--gold);
-  border-radius: 12px;
-  z-index: 6;
-}
-.vh {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.vh h2 {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--gold);
-  font-size: 15px;
-  text-shadow: 2px 2px 0 var(--ink);
-}
-.vote-count {
-  font-size: 12px;
-  white-space: nowrap;
-}
-.vote-left {
-  min-width: 46px;
-  padding: 1px 6px;
-  text-align: center;
-  background: #3a4a8a;
-  border: 3px solid var(--ink);
-  border-radius: 8px;
-  font-size: 24px;
-  line-height: 1.15;
-}
-.ov.vote.hurry .vote-left {
-  background: var(--red);
-}
-.vote-ok {
-  min-width: 64px;
-  min-height: 40px;
-  padding: 0 10px;
-  background: #3f8f4a;
-  font-size: 17px;
-}
-.vote-ok:disabled {
-  opacity: 0.4;
-}
-.vote-opts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-}
-.vote-opts[hidden] {
-  display: none;
-}
-.vote-opt {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-height: 62px;
-  padding: 5px 4px;
-  background: var(--panel2);
-  text-align: center;
-}
-.vote-opt b {
-  color: var(--gold);
-  font-size: 14px;
-}
-.vote-opt span {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.vote-opt i {
-  min-height: 10px;
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 2px;
-  color: #9be07a;
-}
-.vote-opt.mine {
-  background: #3a4a8a;
-  outline: 4px solid var(--gold);
-  outline-offset: -2px;
-}
-.ov.vote > small {
-  text-align: center;
-  font-size: 11px;
-}
-
 .toast {
   position: absolute;
   left: 50%;
@@ -1835,11 +1732,6 @@ button.sell {
   .scr-play .panel {
     top: 104px;
   }
-  .scr-play .ov.vote,
-  .scr-play .ov.choice {
-    top: 104px;
-    width: calc(100% - 8px);
-  }
   .panel.mapp {
     inset: 104px 6px 38% 6px;
     transform: none;
@@ -1885,48 +1777,6 @@ button.sell {
 }
 .swap .hint-r {
   left: 22%;
-}
-
-/* ---------- izbor poboljsanja: tri kartice u sredini, palice ostaju slobodne */
-.ov.choice {
-  position: absolute;
-  left: 50%;
-  top: 56px;
-  transform: translateX(-50%);
-  width: min(500px, calc(100vw - 330px)); /* kao glasanje: izmedju mini-mape i torbe */
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 10px;
-  background: var(--panel);
-  border: 3px solid var(--gold);
-  border-radius: 14px;
-  box-shadow: 0 6px 0 var(--ink);
-  z-index: 6;
-  text-align: center;
-}
-.ov.choice h2 {
-  color: var(--gold);
-  font-size: 18px;
-  text-shadow: 2px 2px 0 var(--ink);
-}
-.choice-opts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.choice-opt {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 6px;
-  text-align: center;
-  background: #3a4a8a;
-}
-.choice-opt span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--dim);
 }
 
 /* ---------- podesavanja: mali panel desno gore; igra i palice rade dok je otvoren */
@@ -2088,15 +1938,13 @@ button.sell {
    ===================================================================================================== */
 .card,
 .panel,
-.ov.vote,
-.ov.choice {
+.picks {
   box-shadow:
     inset 0 0 0 2px var(--bronze),
     inset 0 0 0 4px var(--ink),
     0 5px 0 var(--ink);
 }
-.panel::before,
-.ov.choice::before {
+.panel::before {
   /* ukras: tanka zlatna linija ispod naslova okvira */
   content: '';
   position: absolute;
@@ -2108,16 +1956,14 @@ button.sell {
   opacity: 0.6;
   pointer-events: none;
 }
-.panel,
-.ov.choice {
+.panel {
   position: absolute;
 }
 .panel.settings {
   position: fixed;
 }
 .logo,
-.ph h2,
-.ov.choice h2 {
+.ph h2 {
   color: var(--gold);
   letter-spacing: 1px;
 }
@@ -2245,126 +2091,173 @@ button.sell {
 }
 
 /* =====================================================================================================
-   talenti: ekran stabla (5 grana), izbor prve magije i zakljucane magije
+   izbor (picks.js): uzak spisak preko torbe; iznad luka magija, pa palice i magije rade dok je otvoren
    ===================================================================================================== */
-.tal-btn > canvas {
-  opacity: 0.6;
-}
-.tal-btn.near {
-  background: #3f7a46;
-  animation: pulse-auto 1s steps(2) infinite;
-}
-.tal-btn.near > canvas {
-  opacity: 1;
-}
-.scr-play .panel.tal {
-  inset: 52px auto auto 50%;
-  transform: translateX(-50%);
-  width: min(620px, calc(100vw - 16px));
-  max-height: calc(100% - 56px);
-  gap: 4px;
-  padding: 4px 6px 6px;
-  z-index: 7;
-}
-.panel.tal .ph h2 {
-  font-size: 15px;
-}
-.panel.tal .close {
-  min-width: 36px;
-  min-height: 32px;
-}
-.tal-p {
-  font-size: 13px;
-}
-.tal-p.on {
-  color: var(--gold);
-}
-.tal-cols {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 5px;
-}
-.tal-col {
+.picks {
+  position: absolute;
+  top: 50px;
+  right: 6px;
+  width: 232px;
+  max-height: 146px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+  padding: 4px 6px 6px;
+  background: #18141df2;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  z-index: 8;
 }
-.tal-n {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 38px;
-  padding: 2px 3px;
-  background: #1d1a24;
-  border: 2px solid #4a4250;
-  border-radius: 8px;
-  color: #8d8696;
-  font-size: 11px;
-  line-height: 1.05;
+.picks[hidden],
+.mates[hidden] {
+  display: none;
 }
-.tal-n b {
-  overflow: hidden;
-  overflow-wrap: anywhere;
+.swap .picks {
+  right: auto;
+  left: 6px;
 }
-.tal-n small {
-  font-size: 10px;
-  white-space: nowrap;
-}
-.tal-n.t-rank b,
-.tal-n.t-transform b {
-  font-size: 15px;
-}
-.tal-n.can {
-  color: #f2ead8;
-  border-color: #6ac06a;
-  background: #24402a;
-}
-.tal-n.part {
-  color: #d9c08a;
-  border-color: #8a6f3a;
-}
-.tal-n.done {
-  color: var(--ink);
-  text-shadow: none;
-  background: var(--gold);
-  border-color: var(--ink);
-}
-.tal-n.sel {
-  outline: 3px solid #fff;
-}
-.tal-info {
-  display: flex;
-  align-items: center;
+.picks .ph {
   gap: 8px;
-  min-height: 46px;
-  padding: 4px 8px;
-  background: var(--panel2);
-  border-radius: 8px;
-  font-size: 12px;
 }
-.tal-info div {
-  flex: 1;
-  min-width: 0;
-}
-.tal-info b {
-  display: block;
-  color: var(--gold);
+.picks .ph h2 {
   font-size: 13px;
 }
-.tal-info .go {
-  min-height: 40px;
-  min-width: 74px;
-  font-size: 14px;
+.picks .close {
+  min-width: 40px;
+  min-height: 28px;
+  padding: 0;
 }
-.ov.vote.first .vote-opt span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
+.pk-left {
+  font-size: 11px;
+}
+.pk-list {
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.pk-list h4 {
+  margin: 4px 0 2px;
+  font-size: 11px;
+  color: var(--gold);
+}
+.pk-none {
+  margin: 4px 0;
+  font-size: 11px;
+}
+.pk-row {
+  margin-bottom: 3px;
+  background: #26212e;
+  border-left: 3px solid #6ac06a;
+  border-radius: 4px;
+}
+.pk-row.locked,
+.pk-row.part,
+.pk-row.done {
+  border-left-color: #5a5262;
+  opacity: 0.7;
+}
+.pk-row.done {
+  border-left-color: var(--gold);
+}
+.pk-row.on {
+  display: flex;
+  align-items: center;
+  background: #3a3346;
+  opacity: 1;
+}
+.pk-row button.pk-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 5px;
+  width: 100%;
+  min-height: 36px;
+  padding: 3px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  touch-action: pan-y;
+}
+.pk-row b {
+  font-size: 12px;
+}
+.pk-row i {
+  margin-left: auto;
+  font-size: 10px;
+  font-style: normal;
+}
+.pk-row small {
+  flex: 1 0 100%;
   overflow: hidden;
   font-size: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pk-row.on small {
+  white-space: normal;
+}
+.picks button.pk-take {
+  flex: none;
+  min-width: 56px;
+  min-height: 40px;
+  margin: 3px 5px;
+  padding: 0 6px;
+  font-size: 13px;
+  background: #3f8f4a;
+}
+.picks button.pk-all {
+  width: 100%;
+  min-height: 34px;
+  font-size: 11px;
+  background: #26212e;
+}
+/* saigraci: ispod mini-mape, providno i bez dodira */
+.mates {
+  position: absolute;
+  top: 186px;
+  left: 8px;
+  width: 116px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+}
+.swap .mates {
+  left: auto;
+  right: 8px;
+}
+.mate {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 0 4px;
+  padding: 1px 4px 2px;
+  font-size: 10px;
+  line-height: 1.2;
+  background: #18141da6;
+  border-radius: 4px;
+}
+.mate span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mate i {
+  grid-column: 1 / -1;
+  height: 4px;
+  background: #000;
+}
+.mate u {
+  display: block;
+  height: 100%;
+  background: #67d15a;
+}
+.mate.low u {
+  background: var(--red);
+}
+.mate.down {
+  opacity: 0.45;
 }
 .abil.locked {
   filter: grayscale(1);
@@ -2375,14 +2268,12 @@ button.sell {
   display: none;
 }
 @media (orientation: portrait) {
-  .scr-play .panel.tal {
+  .picks {
     top: 104px;
-    max-height: calc(100% - 108px);
+    max-height: 190px;
   }
-  .tal-n {
-    min-height: 48px;
-    flex-direction: column;
-    gap: 1px;
+  .mates {
+    top: 238px;
   }
 }
 
@@ -2423,43 +2314,6 @@ button.sell {
   }
 }
 
-/* ---------- posle glasa: mala traka u uglu, pored mini-mape */
-.scr-play .ov.vote.done {
-  left: 100px;
-  transform: none;
-  width: 190px;
-  padding: 3px 6px;
-  border-width: 2px;
-  opacity: 0.9;
-  pointer-events: none;
-}
-.ov.vote.done .vh h2 {
-  font-size: 12px;
-}
-.ov.vote.done .vote-left {
-  min-width: 30px;
-  font-size: 14px;
-  border-width: 2px;
-}
-.ov.vote.done .vote-count {
-  font-size: 10px;
-}
-.swap .ov.vote.done {
-  left: auto;
-  right: 100px;
-}
-@media (orientation: portrait) {
-  .scr-play .ov.vote.done {
-    left: 132px;
-    top: 106px;
-    width: calc(100% - 140px);
-  }
-  .scr-play.swap .ov.vote.done {
-    left: 8px;
-    right: auto;
-  }
-}
-
 /* ---------- racunar u tudjoj igri (tastatura i mis): isti prikaz B, sa oznakama tastera */
 .desk .abil kbd,
 .desk .kombo kbd,
@@ -2494,13 +2348,6 @@ button.sell {
 .desk button {
   cursor: pointer;
 }
-/* na racunaru palice ne postoje, pa izbor stoji dole i ne pokriva junaka i njegov natpis */
-.desk .scr-play .ov.choice,
-.desk .scr-play .ov.vote:not(.done) {
-  top: auto;
-  bottom: 10px;
-}
-
 /* =====================================================================================================
    pozadina pre partije: ista nocna scena (Bunar, zamak, mesec) kao na pocetnoj, iste slike (lobby/img), preko nje
    tamni sloj da tekst ostane citljiv. Samo staticna slika: telefon nista ne crta.

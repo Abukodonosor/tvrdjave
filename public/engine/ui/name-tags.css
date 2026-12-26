@@ -57,10 +57,7 @@
   cursor: pointer;
 }
 .nt-lv.pick {
-  color: #1a1206;
-  background: linear-gradient(180deg, #ffe9a6, #e0a93a);
-  box-shadow: 0 0 10px #ffd46a;
-  animation: nt-pulse 1s ease-in-out infinite alternate;
+  color: #ffd46a;
 }
 .nt-name {
   font:
@@ -76,41 +73,26 @@
     0 0 4px #000;
 }
 .nt-mark {
-  padding: 1px 8px;
   font:
-    800 13px 'Trebuchet MS',
+    700 11px 'Trebuchet MS',
     Verdana,
     'DejaVu Sans',
     sans-serif;
-  color: #1a1206;
-  background: linear-gradient(180deg, #ffe9a6, #e0a93a);
-  border: 2px solid #1a1206;
-  border-radius: 10px;
-  box-shadow: 0 0 10px #ffd46a;
-  animation: nt-pulse 1s ease-in-out infinite alternate;
+  color: #ffd46a;
+  text-shadow: 0 1px 2px #000;
 }
 .nt-level {
   font:
-    900 26px Georgia,
+    800 14px Georgia,
     'DejaVu Serif',
     serif;
   color: #ffe9a6;
   text-shadow:
-    2px 0 0 #3a2406,
-    -2px 0 0 #3a2406,
-    0 2px 0 #3a2406,
-    0 -2px 0 #3a2406,
-    0 0 16px #ffcf4a,
-    0 0 30px #ff9a2a;
+    1px 0 0 #3a2406,
+    -1px 0 0 #3a2406,
+    0 1px 0 #3a2406,
+    0 0 4px #000;
   animation: nt-level 2.2s ease-out forwards;
-}
-@keyframes nt-pulse {
-  from {
-    box-shadow: 0 0 4px #ffd46a88;
-  }
-  to {
-    box-shadow: 0 0 16px #ffd46a;
-  }
 }
 @keyframes nt-level {
   0% {
@@ -130,10 +112,5 @@
   100% {
     transform: translateY(-34px);
     opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .nt-mark {
-    animation: none;
   }
 }

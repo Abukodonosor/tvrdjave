@@ -25,10 +25,9 @@ import { abilityArc, stickAnchors, inventoryGrid, topBarH, komboBtn } from './la
 import { createTdSel } from '../engine/ui/td-sel.js';
 import { sideShort, gateText } from '../logic/sides.js';
 import { alertText } from '../logic/boss-alerts.js';
-import { createTalents } from './talents.js';
+import { createPickList } from './picks.js';
 import { createNameTags } from '../engine/ui/name-tags.js';
 import { createDesktop, bindDesktop, CAST_LABELS, ITEM_LABELS, GUARD_LABEL } from '../engine/input/desktop.js';
-import { createDouble } from '../engine/ui/double.js';
 import {
   loadStickPrefs,
   saveStickPrefs,
@@ -66,7 +65,6 @@ export function createPhoneUI(root, opts = {}) {
     screen = null,
     panel = null, // 'inv' | 'shop' | null
     invSel = null,
-    myVote = null,
     tapMark = null, // { qx, qz, t } trenutni odziv na tap mini-mape
     lastLvl = 0,
     wasDead = false,
@@ -74,7 +72,6 @@ export function createPhoneUI(root, opts = {}) {
     ext = parseViewExt(null), // dopune v2 (prodavnice-kule, brzi napici, povratak, izbor, kapije, kule)
     lastShut = null, // kula koju cudovista ruse (poruka samo kad se promeni)
     shopSel = null, // id kule cija je prodavnica otvorena
-    choiceSent = null, // izbor poslat za ovaj nivo (popup se skriva dok domacin ne javi novi)
     viewMode = desk ? 'B' : (opts.viewMode ?? loadView()), // 'A' | 'B'
     stickPrefs = loadStickPrefs(),
     gfxLevel = PLAYER_CHOICES.graphics ? loadGfx() : 'auto', // sakriven izbor: automatski kvalitet
@@ -210,7 +207,7 @@ export function createPhoneUI(root, opts = {}) {
     send({ k: 'recall' });
     buzz(20);
   });
-  // talenti: zasvetli kad ima poen koji moze da se potrosi
+  // izbor: otvara ga samo ovo dugme; mirna brojka kaze koliko toga ceka
   const talBtn = ico('tal-btn', 'star', 'tal.title', () => openPanel('tal'));
   const gear = ico('gear', 'gear', 'set.title', () => toggleSettings());
   // auto: junak igra sam dok igrac ne dodirne palicu ili magiju (tada domacin sam gasi auto); telefon samo
@@ -499,40 +496,14 @@ export function createPhoneUI(root, opts = {}) {
     shopFar,
     shopList,
   );
-  // glasanje za zelju: traka ispod ikonica; igra tece, palice i magije ostaju slobodne. Dodir samo oznaci, a OK ili
-  // dupli dodir potvrdi; posle potvrde ostaje samo jedan red (sta si izabrao, koliko ih je glasalo, odbrojavanje).
-  const voteTitle = h('h2');
-  const voteCount = h('span', { class: 'vote-count' });
-  const voteLeft = h('b', { class: 'vote-left' });
-  const voteOk = press(h('button', { class: 'vote-ok', text: 'OK' }), () => confirmVote());
-  const voteOpts = h('div', { class: 'vote-opts' });
-  const voteHint = h('small', { class: 'dim', 'data-t': 'vote.hint' });
-  const voteOv = h(
-    'div',
-    { class: 'ov vote', hidden: '' },
-    h('div', { class: 'vh' }, voteTitle, voteCount, voteLeft, voteOk),
-    voteOpts,
-    voteHint,
-  );
-  const voteTaps = createDouble();
-  let voteKey = null, // ponuda koja je nacrtana
-    voteMark = null; // oznacena, jos nepotvrdjena zelja
   // smrt
   const deadText = h('p');
   const deadOv = h('div', { class: 'ov dead', hidden: '' }, h('h2', { 'data-t': 'dead.title' }), deadText);
 
-  // izbor poboljsanja na nivou (7.4): tri kartice, ne pokriva palice
-  const choiceTitle = h('h2');
-  const choiceOpts = h('div', { class: 'choice-opts' });
-  const choiceOv = h(
-    'div',
-    { class: 'ov choice', hidden: '' },
-    choiceTitle,
-    choiceOpts,
-    h('small', { class: 'dim', 'data-t': 'choice.auto' }),
-  );
+  // saigraci: ime i zivot, samo kad ih ima
+  const mates = h('div', { class: 'mates', hidden: '' });
 
-  const talents = createTalents({ send, buzz, close: closeBtn() });
+  const picks = createPickList({ send, buzz, close: closeBtn() });
 
   // podesavanja: mali panel, igra tece i palice rade dok je otvoren
   const setBody = h('div', { class: 'set-body' });
@@ -567,10 +538,8 @@ export function createPhoneUI(root, opts = {}) {
     gateNote,
     bossAlert,
     bossHint,
-    talents.panel,
-    talents.first,
-    voteOv,
-    choiceOv,
+    mates,
+    picks.panel,
     loadingOv,
     rotateOv,
   );
@@ -615,9 +584,9 @@ export function createPhoneUI(root, opts = {}) {
           if (!tapTower(x, y)) tapWorld(x, y);
           return null;
         },
-        // 7 8 9 prvo pripadaju otvorenom izboru (zelja, prva magija, poboljsanje)
+        // 7 8 9 pripadaju panelu izbora dok je otvoren
         onKey: code =>
-          !(/^Digit[789]$/.test(code) && (view.vote || talents.picking || ext.choice)) &&
+          !picks.open &&
           (tdp.key(code) || tds.key(code)),
         canUse: i => !!view.inv[i]?.use,
         onPanel: deskPanel,
@@ -652,30 +621,13 @@ export function createPhoneUI(root, opts = {}) {
     if (p) return openPanel(p);
     if (panel) openPanel(null); // Esc
   }
-  // 7 8 9 i Enter: zelja, pa prva magija, pa poboljsanje nivoa (isti red kao na racunaru domacina); F2 Auto
+  // 7 8 9 i Enter: panel izbora, samo dok je otvoren; F2 Auto
   function deskKey(code) {
     if (code === 'F2') {
       send({ k: 'auto', v: !view.auto });
       return true;
     }
-    const enter = code === 'Enter' || code === 'NumpadEnter',
-      i = ['Digit7', 'Digit8', 'Digit9'].indexOf(code);
-    if (!enter && i < 0) return false;
-    if (view.vote && (view.vote.mine ?? myVote) === null) {
-      if (enter) confirmVote();
-      else if (view.vote.opts[i]) markVote(i);
-      return true;
-    }
-    if (talents.picking) {
-      if (enter) talents.confirmFirst();
-      else talents.markFirst(i);
-      return true;
-    }
-    if (i >= 0 && !choiceOv.hidden && ext.choice?.options[i]) {
-      pickChoice(ext.choice.options[i].id);
-      return true;
-    }
-    return false;
+    return picks.key(code);
   }
 
   const ensureSticks = () => {
@@ -774,10 +726,6 @@ export function createPhoneUI(root, opts = {}) {
     if (tds.open) tds.close();
     return false;
   }
-  // panel glasanja ili izbora zauzima gornju polovinu prikaza B: kamera tada pokazuje junaka nize (ne ispod panela)
-  function focusBelow() {
-    g3d?.setFocus?.(!voteOv.hidden || !choiceOv.hidden ? 0.2 : 0);
-  }
   function tapWorld(x, y) {
     const p = g3d?.pick(x, y);
     if (!p) return null;
@@ -829,7 +777,7 @@ export function createPhoneUI(root, opts = {}) {
         const box = h('div', { class: 'ntags' });
         g3d.canvas.after(box);
         const tags = createNameTags(box, {
-          text: { level: n => tr('lvl.up', { n }), pick: n => `★ ${n > 1 ? `${n} · ` : ''}${tr('lvl.pick')}` },
+          text: { level: n => tr('lvl.up', { n }), pick: n => `★ ${n}` },
         });
         g3d.onFrame = (ents, toScreen) => {
           const at = new Map(ents.filter(e => e.type === 'hero').map(e => [e.id, e]));
@@ -1086,31 +1034,22 @@ export function createPhoneUI(root, opts = {}) {
     acts.replaceChildren(...btns);
   }
 
-  function pickChoice(id) {
-    const c = ext.choice;
-    if (!c) return;
-    send({ k: 'choose', option: id });
-    choiceSent = `${c.level}:${c.options.map(o => o.id).join(',')}`;
-    buzz([20, 20, 20]);
-    renderChoice();
-  }
-  // izbor poboljsanja: popup dok domacin nudi izbor; posle dodira ceka sledeci nivo
-  function renderChoice() {
-    const c = ext.choice;
-    const key = c ? `${c.level}:${c.options.map(o => o.id).join(',')}` : null;
-    // prvo zelja (krace traje), pa izbor nivoa: dva prozora se nikad ne preklapaju
-    const voting = view.vote && (view.vote.mine ?? myVote) === null;
-    choiceOv.hidden = !c || choiceSent === key || !!voting || talents.picking || panel === 'tal';
-    focusBelow();
-    if (choiceOv.hidden) return;
-    choiceTitle.textContent = tr('choice.title', { n: c.level });
-    choiceOpts.replaceChildren(
-      ...c.options.map(o =>
-        press(h('button', { class: 'choice-opt' }, h('b', { text: o.name }), h('span', { text: o.desc })), () =>
-          pickChoice(o.id),
-        ),
-      ),
-    );
+  // saigraci (bez svog junaka): zbijeni redovi ispod mini-mape, ne hvataju dodir
+  function renderMates() {
+    const list = view.team.filter(m => !m.me).slice(0, 7);
+    mates.hidden = !list.length;
+    while (mates.childElementCount > list.length) mates.lastChild.remove();
+    while (mates.childElementCount < list.length)
+      mates.append(h('div', { class: 'mate' }, h('b'), h('span'), h('i', {}, h('u'))));
+    list.forEach((m, i) => {
+      const [lv, name, bar] = mates.children[i].children;
+      lv.textContent = m.level;
+      name.textContent = m.name;
+      name.style.color = m.color;
+      bar.firstChild.style.width = `${Math.round(100 * m.hp)}%`;
+      mates.children[i].classList.toggle('down', m.hp <= 0);
+      mates.children[i].classList.toggle('low', m.hp > 0 && m.hp < 0.3);
+    });
   }
 
   function renderHud() {
@@ -1150,11 +1089,10 @@ export function createPhoneUI(root, opts = {}) {
     renderRecall();
     renderBag();
     renderActs();
-    talents.render(panel === 'tal', { hideFirst: !!view.vote });
+    picks.toggle(panel === 'tal');
     talBtn.hidden = !view.tal;
-    talBtn.classList.toggle('near', talents.ready);
-    badge(talBtn, talents.points ? String(talents.points) : '');
-    renderChoice();
+    badge(talBtn, picks.count ? String(picks.count) : '');
+    renderMates();
     renderKombo();
     // magije
     view.abil.forEach((a, i) => {
@@ -1314,55 +1252,6 @@ export function createPhoneUI(root, opts = {}) {
         ),
       ].filter(Boolean),
     );
-  }
-
-  function renderVote() {
-    const v = view.vote,
-      key = v ? v.opts.map(o => o.id).join() : null;
-    if (key !== voteKey) {
-      voteKey = key;
-      myVote = voteMark = null;
-      voteTaps.reset();
-      // dugmad se prave jednom po ponudi: pogled stize 10x/s, a prst je mozda bas na njima
-      voteOpts.replaceChildren(
-        ...(v?.opts ?? []).map((o, i) =>
-          press(h('button', { class: 'vote-opt' }, h('b', { text: o.name }), h('span', { text: o.desc }), h('i')), () =>
-            markVote(i),
-          ),
-        ),
-      );
-      if (v) buzz([20, 30, 20]);
-    }
-    voteOv.hidden = !v;
-    focusBelow();
-    if (!v) return;
-    const mine = v.mine ?? myVote,
-      done = mine !== null;
-    voteOv.classList.toggle('done', done);
-    voteOv.classList.toggle('hurry', v.left <= 4);
-    voteTitle.textContent = done ? tr('vote.mine', { name: v.opts[mine]?.name ?? '' }) : tr('vote.title');
-    voteCount.textContent = tr('vote.count', { n: v.voted, of: v.of });
-    voteLeft.textContent = tr('vote.left', { s: Math.ceil(v.left) });
-    voteOk.hidden = done;
-    voteOk.disabled = voteMark === null;
-    voteOpts.hidden = voteHint.hidden = done;
-    [...voteOpts.children].forEach((b, i) => {
-      b.classList.toggle('mine', voteMark === i);
-      b.lastChild.textContent = v.by[i].length ? v.by[i].join(', ') : '●'.repeat(v.counts[i]);
-    });
-  }
-  function markVote(i) {
-    voteMark = i;
-    buzz(10);
-    if (voteTaps.tap(i)) confirmVote();
-    else renderVote();
-  }
-  function confirmVote() {
-    if (voteMark === null || myVote !== null || !view.vote) return;
-    myVote = voteMark;
-    send({ k: 'vote', option: myVote });
-    buzz([15, 20, 15]);
-    renderVote();
   }
 
   // mini-mapa: pikseli kao kockice, tamne konture (stil Adventure Pack-a)
@@ -1599,7 +1488,6 @@ export function createPhoneUI(root, opts = {}) {
       b.classList.toggle('on', panel === p);
     if (panel === 'inv') renderInv();
     if (panel === 'shop') renderShop();
-    renderVote();
     drawMap();
   }
 
@@ -1612,8 +1500,8 @@ export function createPhoneUI(root, opts = {}) {
     ext = parseViewExt(raw);
     if (v.phase === 'pick' && v.pick) savePick(v.pick);
     meta = itemMeta(raw);
-    talents.setView(v);
-    if (!ext.choice) choiceSent = null;
+    picks.setView(v, ext.choice);
+    if (panel === 'tal' && !picks.open) panel = null; // poslednji izbor je uzet
     if (v.wish && v.wish.name !== prevWish)
       showToast(`${tr('wish.done', { name: v.wish.name })}: ${v.wish.desc}`, 4500);
     else if (v.msg && v.msg !== prevMsg && !v.wish) showToast(v.msg, 2200 + Math.max(0, v.msg.length - 40) * 60);
@@ -1667,7 +1555,6 @@ export function createPhoneUI(root, opts = {}) {
       codeIn.value = code ?? '';
     },
     openPanel: p => ((panel = null), openPanel(p)),
-    selectTalent: i => (talents.select(i), render()),
     selectItem: i => ((invSel = i), render()),
     resendInput: () => (keyboard ? keyboard.resend(performance.now()) : input.resend()),
     // posle (ponovnog) ulaska: domacin mora znati prikaz (B = salje snimke, celu tabelu niski iznova)

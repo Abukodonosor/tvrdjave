@@ -47,10 +47,9 @@ export function actionModel(v, open = {}, lang = 'sr') {
     row.on = !!open[a.id];
     row.off = false;
     if (a.id === 'talents') {
-      const tp = v.talents?.points ?? 0;
+      // broj svega sto ceka na izbor (talenti, poboljsanje, zelja): miran broj, bez tacke i sjaja
       if (!v.talents) continue;
-      row.count = tp > 0 ? String(tp) : '';
-      row.attn = tp > 0 && (v.talents.can?.length ?? 0) > 0;
+      row.count = open.picks > 0 ? String(open.picks) : '';
     } else if (a.id === 'build') {
       const td = v.td;
       if (!td) continue;

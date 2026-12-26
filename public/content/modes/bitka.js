@@ -135,6 +135,11 @@ export function makeBattle({ fort, kind, owned = 1, up, relics, round = 0, foe: 
     objective: hold ? 'obj.hold' : 'obj.trek',
     economy: { ...pohod.economy, startGold: 500 + (d - 1) * 800 + U.junak * 150 },
     fortDiff: d,
+    // ponude za izbor ne iskacu, nego cekaju igraca: poboljsanja se ne uzimaju sama usred borbe, prva magija tek kad
+    // bitka krene, a zelja bunara ima vise vremena
+    talents: { first: 20 + d * 3 },
+    upgrades: { ...pohod.upgrades, auto: 600 },
+    wishes: { ...pohod.wishes, vote: 45 },
     par: parOf(kind, d),
     team: R.team,
     arenaWipe: { wellDamage: 0.34, retry: 15 },

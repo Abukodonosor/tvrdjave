@@ -388,7 +388,7 @@ function viewOf(id, { full = false } = {}) {
     msgText: f && f.until > performance.now() ? f.reason : hud.banner,
     auto: auto.has(id),
     tree: full ? treeOf(s.players[id]) : null,
-    team: s.heroes.map(h => [h.id, nameOf(h.pid), h.color, h.level, markOf(h)]),
+    team: s.heroes.map(h => [h.id, nameOf(h.pid) || h.name, h.color, h.level, markOf(h), h.dead ? 0 : Math.round((100 * h.hp) / h.maxHp) / 100, h.pid === id ? 1 : 0]),
     nameOf: pid => nameOf(pid) || s.players[pid]?.name,
   });
 }
@@ -826,7 +826,7 @@ const tags = createNameTags(tagBox, {
   onPick: id => s?.players?.[HOST]?.id === id && hud.panel('talents'),
   text: {
     level: n => tx('levelPop', { n }),
-    pick: n => (n > 1 ? `★ ${n} · ${tx('pickTalent')}` : `★ ${tx('pickTalent')}`),
+    pick: n => `★ ${n}`,
   },
 });
 const HEAD = 2.7; // iznad modela i trake zivota
