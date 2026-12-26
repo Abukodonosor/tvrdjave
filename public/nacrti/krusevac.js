@@ -37,7 +37,7 @@ export default {"plan":true,"grid":["TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 "TTT............~~~...ZZ.................Z..........cccccccccccccccccvv...ZZZZZZZkkkkkkZZZZZZZZ........~~~",
 "TTT............~~~~...Z................ZZ..........cccccccccccccccccvvv.......ZZkkkkkkZZ.....ZZ......T~~~",
 "TTT.............~~~...ZZZ.............ZZ...........cccccccccccccccccvvv...........,,....Z.....ZZ......T~~",
-"TTT.............~~~T...ZZZ............Z............cccccccccccccccccvvv...........,,...ZZ......ZZ.....T~~",
+"TTT.............~~~....ZZZ............Z............cccccccccccccccccvvv...........,,...ZZ......ZZ.....T~~",
 "TTT.........T....~~~...ZZZ...........ZZ............ccccccccccccccccc.vvvvvvvvvvvMMM,..ZZ........Z.....T~~",
 "TT...............~~b....kk..........ZZ.............ccccccccccccccccc.vvvvvvvvvvvMMMMMMZvvvv....ZZ.....T~~",
 "T................~~bb...kk..........Z..............ccccccccccccccccc..vvvvvvvvvvMMMMM,Zvvvv....Z......~~~",

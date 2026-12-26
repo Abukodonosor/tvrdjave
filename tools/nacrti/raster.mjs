@@ -24,7 +24,17 @@ const segDist = ([x, y], [a, b], [c, d]) => {
 };
 const noise = (x, z) => (((Math.imul(x + 11, 374761393) ^ Math.imul(z + 7, 668265263)) >>> 7) % 1000) / 1000;
 
-export function raster(cfg, osm) {
+export function raster(cfg0, osm) {
+  const cfg = { ...cfg0 };
+  // Ulaz 9 do 13 polja ispred spoljnog pojasa: ni u njemu, ni usred praznog polja. `far` = pravi razlog za dalji (most na reci)
+  if (cfg.outer && !cfg.far) {
+    const g = cfg.gates[0],
+      [dx, dy] = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[g.dir],
+      have = (cfg.entry[0] - g.m[0]) * dx + (cfg.entry[1] - g.m[1]) * dy,
+      d = cfg.outer.d ?? 8,
+      move = Math.max((d + 9) * cfg.scale, Math.min(have, (d + 13) * cfg.scale)) - have;
+    cfg.entry = [cfg.entry[0] + dx * move, cfg.entry[1] + dy * move];
+  }
   const k = cfg.scale,
     rot = ((cfg.rot ?? 0) * Math.PI) / 180,
     turn = ([x, y]) => [x * Math.cos(rot) - y * Math.sin(rot), x * Math.sin(rot) + y * Math.cos(rot)];
@@ -49,7 +59,9 @@ export function raster(cfg, osm) {
     return { m: [(a + c) / 2, (b + d) / 2], size: Math.max(c - a, d - b), round: cfg.round === true || cfg.round?.includes?.(l.id) || (l.pts.length > 8 && cfg.round !== false) };
   });
   for (const t of cfg.towers ?? []) tw.push({ m: turn(t.m), size: t.size ?? 10, round: !!t.round, keep: !!t.keep });
-  const pad = { n: 5, s: 5, e: 5, w: 5, ...cfg.pad },
+  const more = cfg.outer ? (cfg.outer.d ?? 8) + 1 : 0,
+    pad0 = { n: 5, s: 5, e: 5, w: 5, ...cfg.pad },
+    pad = Object.fromEntries(Object.entries(pad0).map(([q, v]) => [q, v + (cfg.outer?.no?.includes(q) ? 0 : more)])),
     // ulaz uvek staje u okvir, sa pet polja iza sebe
     e0 = turn(cfg.entry),
     all = [...walls.flat(), ...tw.map(t => t.m)],
@@ -122,6 +134,54 @@ export function raster(cfg, osm) {
     const [cx, cz] = cell(turn(o.m));
     for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) if (Math.hypot(x + 0.5 - cx, z + 0.5 - cz) < o.r / k && g[z][x] === 'Z') g[z][x] = o.c ?? cfg.yardChar ?? '.';
   }
+  // Spoljni pojas (outer: { d, no?, gate? }): bedem na `d` polja oko stvarnog, i unutrasnji grad (inner: { w, h, dir }) oko
+  // izvora. Oba su pretpostavka i to pise u note.
+  const DIR = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  if (cfg.outer || cfg.ditch) {
+    const d = cfg.outer?.d ?? 8,
+      D = cfg.ditch,
+      out = new Uint8Array(w * h),
+      q = [],
+      wallCells = [];
+    for (let z = 0; z < h; z++) for (let x = 0; x < w; x++) {
+      if ('Z'.includes(g[z][x])) wallCells.push([x, z]);
+      if (!x || !z || x === w - 1 || z === h - 1) if (g[z][x] !== 'Z') ((out[z * w + x] = 1), q.push([x, z]));
+    }
+    const shut = new Set(gates.flatMap(o => Array.from({ length: 12 }, (_, i) => (DIR[o.dir][0] ? `${o.x - (i % 2)},${o.z - 3 + (i >> 1)}` : `${o.x - 3 + (i >> 1)},${o.z - (i % 2)}`))));
+    while (q.length) {
+      const [x, z] = q.pop();
+      for (const [a, b] of Object.values(DIR)) {
+        const X = x + a,
+          Z = z + b;
+        if (X < 0 || Z < 0 || X >= w || Z >= h || out[Z * w + X] || g[Z][X] === 'Z' || [...court, ...(cfg.yardIn ? yard : [])].some(q => inPoly(q, mid(X, Z))) || shut.has(`${X},${Z}`)) continue;
+        out[Z * w + X] = 1;
+        q.push([X, Z]);
+      }
+    }
+    for (let z = 1; z < h - 1; z++) for (let x = 1; x < w - 1; x++) {
+      if (!out[z * w + x] || g[z][x] === '~' || cfg.outer?.skip?.some(p => inPoly(p.map(turn), mid(x, z)))) continue;
+      let m = 99;
+      for (const [a, b] of wallCells) m = Math.min(m, Math.hypot(a - x, b - z));
+      if (D && m >= (D.from ?? 2.6) && m < (D.to ?? 5)) g[z][x] = D.dry ? 'v' : '~';
+      else if (cfg.outer && m < d && g[z][x] !== 'v') g[z][x] = cfg.outer.c ?? '.';
+      if (cfg.outer && m >= d && m < d + 1.45) g[z][x] = 'Z';
+    }
+    const o = gates[0],
+      [dx, dz] = DIR[o.dir];
+    if (cfg.outer) {
+    let step = 3; // kod otvora u zidu pojas udje blize kapiji
+    while (step < 40 && g[o.z + dz * step]?.[o.x + dx * step] !== 'Z') step++;
+    const [ax, az] = cfg.outer.gate ? at(cfg.outer.gate.m) : [o.x + dx * step, o.z + dz * step];
+    gates.unshift({ x: ax, z: az, dir: cfg.outer.gate?.dir ?? o.dir, name: 'kapija spoljnog bedema' });
+    }
+  }
+  if (cfg.inner) {
+    const { w: iw = 11, h: ih = 9, dir = 'S', dx = 0, dz = 0 } = cfg.inner,
+      [cx, cz] = [core[0] + dx, core[1] + dz];
+    for (let z = cz - ih; z <= cz + ih; z++) for (let x = cx - iw; x <= cx + iw; x++) if ((Math.abs(x - cx) === iw || Math.abs(z - cz) === ih) && '.,=c'.includes(g[z]?.[x] ?? '_')) g[z][x] = 'Z';
+    const [ox, oz] = DIR[dir];
+    gates.push({ x: cx + ox * iw + (cfg.inner.gx ?? 0), z: cz + oz * ih + (cfg.inner.gz ?? 0), dir, name: 'kapija unutrašnjeg grada' });
+  }
   // zid sa obe strane kapije, da ne moze da se obidje
   for (const q of gates) {
     const flat = q.dir === 'S' || q.dir === 'N';
@@ -170,12 +230,13 @@ export function raster(cfg, osm) {
   }
   // put od ulaza do kapije i kroz tvrdjavu (samo izgled; rute racuna motor)
   for (const p of cfg.path ?? [])
-    for (let i = 1; i < p.length; i++) lineCells(turn(p[i - 1]), turn(p[i]), (x, z) => [0, 1].forEach(d => '.,=c#T~v'.includes(g[z]?.[x + d] ?? '_') && put(x + d, z, g[z][x + d] === '~' ? 'b' : g[z][x + d] === 'v' ? 'M' : ',')));
+    for (let i = 1; i < p.length; i++) lineCells(turn(p[i - 1]), turn(p[i]), (x, z) => (g[z]?.[x] === '~' || g[z]?.[x] === 'v' ? [-1, 0, 1, 2] : [0, 1]).forEach(d => '.,=c#T~v'.includes(g[z]?.[x + d] ?? '_') && put(x + d, z, g[z][x + d] === '~' ? 'b' : g[z][x + d] === 'v' ? 'M' : ',')));
   // drvece po obodu i retko po polju
   for (let z = 0; z < h; z++)
     for (let x = 0; x < w; x++) {
       const rim = Math.min(x, z, w - 1 - x, h - 1 - z);
       if (g[z][x] !== '.' && g[z][x] !== ',') continue;
+      if (gates.some(q => Math.hypot(x - q.x, z - q.z) < 9)) continue; // pred kapijom se bori, ne raste suma
       const inside = [...yard, ...court].some(q => inPoly(q, mid(x, z)));
       if (!inside && rim < 3 && Math.hypot(x - entry[0], z - entry[1]) > 5) g[z][x] = cfg.rim ?? 'T';
       else if (!inside && noise(x, z) < (cfg.trees ?? 0.03) && Math.hypot(x - entry[0], z - entry[1]) > 5) g[z][x] = 'T';

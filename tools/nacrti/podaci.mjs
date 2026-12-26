@@ -1,10 +1,15 @@
 // Stvarne tvrdjave: sredina (WGS84), sta se uzima iz OpenStreetMap linija i sta je dopunjeno rukom. Metri: x = istok,
 // y = jug, nula je `at`. note: { izvor, verno, pretpostavka } ide u docs/TVRDJAVE.md. Pokretanje: node tools/nacrti/napravi.mjs <id>
+import { OSTALE } from './podaci-ostale.mjs';
+
 export const NACRT = {
   smederevo: {
     at: [44.66983, 20.92711],
-    scale: 6,
-    pad: { n: 4, s: 15, e: 3, w: 3 },
+    scale: 5.3,
+    yardIn: true, // dvoriste je celo unutar bedema (kod nekih `yard` obuhvata i prilaz)
+    outer: { d: 6, gate: { m: [-17, 209], dir: 'S' } }, // niski spoljni bedem je stvarno postojao; ovde je odmaknut da izmedju stane borba
+    pad: { n: 1, s: 5, e: 1, w: 1 },
+    rise: [2, 3, 4, 6],
     // spoljni niski bedem uz Dunav i ispred kopna (5522, 3418, 3419, 2751) je tanji od jednog polja uz glavni zid; ostatak
     // su rusevine crkve i hamama u dvoristu i danasnja ograda
     skip: [536615522, 176113418, 176113419, 537832751, 1136495245, 537153596, 241186461, 536615768, 536615769, 536615770, 536616012, 536616014, 536616015, 536616017, 1351520877, 536617156, 536617157, 536615526, 1220647502],
@@ -16,7 +21,7 @@ export const NACRT = {
     yard: [[[-245, 160], [-215, 95], [65, -120], [105, -168], [168, -130], [190, -128], [245, 190], [0, 175]]],
     court: [[[108, -166], [150, -186], [186, -180], [190, -128], [168, -132]]],
     moat: [
-      { line: [[-310, 200], [-60, 208], [60, 216], [300, 232]], width: 14 },
+      { line: [[-360, 226], [-60, 238], [60, 246], [340, 264]], width: 15 },
       { line: [[92, -152], [120, -138], [165, -118], [192, -112]], width: 10 },
     ],
     towers: [
@@ -34,7 +39,7 @@ export const NACRT = {
     note: {
       izvor: 'OpenStreetMap (zidine, kule, reka); sr.wikipedia: Smederevska tvrđava; galaxytravel.rs (šanac oko 14 m); vukovisadunava.com (donžon i izlaz na reku)',
       verno: 'Trougao na ušću, Dunav i Jezava, šanac s kopna, Mali grad u severnom temenu iza vodenog rova, položaj svih kula, donžon uz Dunav, glavna kapija na kopnenom zidu',
-      pretpostavka: 'Kapija Malog grada je na jugozapadnom zidu, ali tačno mesto nije potvrđeno; druge kapije Velikog grada (izvori navode i pet) nisu ucrtane; niski spoljni bedem je izostavljen',
+      pretpostavka: 'Kapija Malog grada je na jugozapadnom zidu, ali tačno mesto nije potvrđeno; druge kapije Velikog grada (izvori navode i pet) nisu ucrtane; niski spoljni bedem je odmaknut od glavnog i dobio je kapiju, da bi mogao da se brani',
     },
   },
   krusevac: {
@@ -120,6 +125,7 @@ export const NACRT = {
   },
   maglic: {
     at: [43.61371, 20.55237],
+    outer: { d: 9 },
     scale: 1.7,
     pad: { n: 14, s: 5, e: 6, w: 6 },
     ground: 'T',
@@ -137,11 +143,12 @@ export const NACRT = {
     note: {
       izvor: 'OpenStreetMap (obris bedema i kula, kapija); N1 i ekapija.com (110 m dužine, osam kula, donžon iznad rova)',
       verno: 'Izduženi greben, sedam kula i donžon na severoistočnom kraju, severna kapija, šuma na strminama sa svih strana',
-      pretpostavka: 'Izvori pominju i drugu, manju kapiju, bez mesta, pa nije ucrtana; crkva i dvorac su samo dvorište',
+      pretpostavka: 'Spoljni pojas je pretpostavka; izvori pominju i drugu, manju kapiju, bez mesta, pa nije ucrtana; crkva i dvorac su samo dvorište',
     },
   },
   beograd: {
     at: [44.8235, 20.44973],
+    outer: { d: 8 },
     scale: 6.5,
     pad: { n: 5, s: 8, e: 14, w: 6 },
     only: [450824126, 967197274, 972579833, 967193830, 967193392, 972579832],
@@ -163,7 +170,7 @@ export const NACRT = {
     note: {
       izvor: 'OpenStreetMap (Beogradska tvrđava, imenovane kapije i kule); en.wikipedia: Belgrade Fortress',
       verno: 'Oblik Gornjeg grada nad ušćem, ulaz kroz Sahat i Baroknu kapiju sa jugoistoka, Despotova, Defterdarova i Mala kapija na svojim mestima, Sava sa zapada, rov prema varoši',
-      pretpostavka: 'Prikazan je samo Gornji grad: Donji grad i spoljni bastionski pojas sa Karađorđevom i Stambol kapijom ne staju u istu razmeru; ostale kapije su zatvorene',
+      pretpostavka: 'Prikazan je Gornji grad, a spoljni pojas zamenjuje bastionski front: Donji grad i spoljni bastionski pojas sa Karađorđevom i Stambol kapijom ne staju u istu razmeru; ostale kapije su zatvorene',
     },
   },
   petrovaradin: {
@@ -200,6 +207,7 @@ export const NACRT = {
   },
   bac: {
     at: [45.39288, 19.22164],
+    inner: { w: 9, h: 8, dir: 'S' },
     scale: 2,
     pad: { n: 7, s: 12, e: 7, w: 7 },
     skip: [],
@@ -216,11 +224,12 @@ export const NACRT = {
     note: {
       izvor: 'OpenStreetMap (bedemi, kule, donžon, barbakan); en.wikipedia i vreme.com: Bač (četiri kule i donžon, most i ulazna kula, rukavac Mostonge)',
       verno: 'Nepravilan petougao, dve oble i četvrtasta ugaona kula, donžon u dvorištu, ulaz sa juga preko barbakana i mosta',
-      pretpostavka: 'Voda je vraćena oko cele tvrđave, jer je rukavac danas isušen; širina rova je procena',
+      pretpostavka: 'Ograđeno dvorište oko izvora je pretpostavka; voda je vraćena oko cele tvrđave, jer je rukavac danas isušen; širina rova je procena',
     },
   },
   ram: {
     at: [44.8125, 21.33073],
+    outer: { d: 9 },
     scale: 1.25,
     pad: { n: 6, s: 9, e: 16, w: 7 },
     only: [535685234],
@@ -238,9 +247,10 @@ export const NACRT = {
     note: {
       izvor: 'OpenStreetMap (bedemi, pet kula, obala Dunava); vreme.com i danas.rs: Ram (petougao, suvi rov, ulaz kroz glavnu kulu na jugozapadu)',
       verno: 'Petougaona osnova, pet kula, Dunav odmah ispod zapadnog zida, rov sa kopnene strane, izvor u sredini dvorišta',
-      pretpostavka: 'Ulaz je vodio kroz samu glavnu kulu, sa više skretanja; ovde je kapija odmah uz nju',
+      pretpostavka: 'Spoljni pojas iza rova je pretpostavka; ulaz je vodio kroz samu glavnu kulu, sa više skretanja; ovde je kapija odmah uz nju',
     },
   },
+  ...OSTALE,
 };
 
 // Zasto tvrdjava jos nema stvarni nacrt

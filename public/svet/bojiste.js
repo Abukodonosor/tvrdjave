@@ -64,7 +64,7 @@ export function baseLayout(fort, seed = seedOf(fort.id)) {
 }
 
 // osnova iz editora je 46x62; stvarni nacrti (public/nacrti) imaju velicinu po tvrdjavi
-export const okGrid = g => Array.isArray(g) && g.length >= 40 && g.length <= 110 && g.every(r => typeof r === 'string' && r.length === g[0].length && r.length >= 40 && r.length <= 120);
+export const okGrid = g => Array.isArray(g) && g.length >= 40 && g.length <= 120 && g.every(r => typeof r === 'string' && r.length === g[0].length && r.length >= 40 && r.length <= 120);
 // smer u kom kapija gleda napolje
 export const SMER = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
 // polja kapije: 6 duz zida, 2 u dubinu
@@ -122,7 +122,7 @@ function slotsFor(get, L, gates, ax, az, foot) {
       for (let z = 2; z < AH - 3; z++)
         for (let x = 2; x < AW - 3; x++) {
           const d = Math.hypot(x + 1 - g.x, z + 1 - g.z);
-          if (d < 5.5 || d > 15 || !inside[z * AW + x] || !ok(x, z) || !walled(x, z)) continue;
+          if (d < 5.5 || d > 22 || !inside[z * AW + x] || !ok(x, z) || !walled(x, z)) continue;
           const t = Math.min(6, ...(L.towers ?? []).map(q => Math.hypot(q.x - x - 1, q.z - z - 1)));
           list.push({ x, z, s: d + t * 0.6 });
         }
@@ -144,7 +144,7 @@ function slotsFor(get, L, gates, ax, az, foot) {
       const d = Math.hypot(x + 1 - L.core.x, z + 1 - L.core.z);
       if (d >= 5 && d <= 10 && last[z * AW + x] && ok(x, z)) near.push({ x, z, s: Math.abs(d - 6.5) + (z + 1 < L.core.z ? 2 : 0) - walled(x, z) * 0.3 });
     }
-  pick(3, near, -1);
+  pick(4, near, -1);
   return out;
 }
 

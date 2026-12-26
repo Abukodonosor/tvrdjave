@@ -124,13 +124,14 @@ export function fortify({ get, set, AW, AH, gates, core, entry, L, inside, dirOf
 
   // ---- setnica: unutrasnja strana bedema koji deli prstenove, ako iza nje ostaje dovoljno mesta
   const free = flood(where(i => !ground(i) && !'bM'.includes(k[i]) && k[i] !== 'k'), () => true),
-    low = new Uint8Array(n).fill(9);
-  for (const i of where(c => k[c] === 'Z')) around(i, 2, j => k[j] !== 'Z' && (low[i] = Math.min(low[i], '~#Tv_'.includes(k[j]) ? 0 : ring[j])));
+    low = new Uint8Array(n).fill(9),
+    deep = new Uint8Array(n); // najdublji prsten uz taj zid: setnica je samo na njegovoj strani
+  for (const i of where(c => k[c] === 'Z')) around(i, 2, j => k[j] !== 'Z' && ((low[i] = Math.min(low[i], '~#Tv_'.includes(k[j]) ? 0 : ring[j])), (deep[i] = Math.max(deep[i], ring[j]))));
   let way = where(i => {
     if (!ring[i] || !ground(i) || atGate(i, 4.2, 9, 9) || dist(i, core) < 5 || taken.has(i)) return false;
     let wall = false,
       room = false;
-    around(i, 1, j => k[j] === 'Z' && low[j] < ring[i] && (wall = true));
+    around(i, 1, j => k[j] === 'Z' && low[j] < ring[i] && deep[j] <= ring[i] && (wall = true));
     if (wall) around(i, 3, j => ring[j] === ring[i] && free[j] >= 3 && (room = true));
     return wall && room;
   });
@@ -210,8 +211,9 @@ export function fortify({ get, set, AW, AH, gates, core, entry, L, inside, dirOf
       round = t.model === 'kula-obla';
     for (let z = t.z - 2; z < t.z + 2; z++) for (let x = t.x - 2; x < t.x + 2; x++) if (ok(x, z) && !(round && Math.abs(x + 0.5 - t.x) + Math.abs(z + 0.5 - t.z) > 2.5)) c.push(I(x, z));
     let l = 0;
-    for (const i of c) around(i, 1, j => k[j] === 'p' && way.includes(j) && (l = Math.max(l, lv[j])));
-    const bad = c.length < 12 || t.model === 'donzon' || !l || t.x < 4 || t.z < 4 || t.x > AW - 4 || t.z > AH - 4 || c.some(i => taken.has(i) || 'kbMXBK'.includes(k[i]) || foot.has(i) || isStair.has(i) || (k[i] === 'p' && lv[i] < l - 1) || atGate(i, 4.2, 9, 9)) || dist(c[0], core) < 7;
+    const own = new Set(); // prstenovi cije setnice dodiruje: preko kule na spoju dva bedema zaobisla bi se kapija
+    for (const i of c) around(i, 1, j => k[j] === 'p' && (own.add(ring[j]), way.includes(j)) && (l = Math.max(l, lv[j])));
+    const bad = c.length < 12 || t.model === 'donzon' || !l || own.size > 1 || t.x < 4 || t.z < 4 || t.x > AW - 4 || t.z > AH - 4 || c.some(i => taken.has(i) || 'kbMXBK'.includes(k[i]) || foot.has(i) || isStair.has(i) || (k[i] === 'p' && lv[i] < l - 1) || atGate(i, 4.2, 9, 9)) || dist(c[0], core) < 7;
     if (bad) {
       if (!t.auto) plain.push(t);
       continue;
